@@ -9,6 +9,7 @@ use App\Sso\OidcClient;
 use App\Sso\SsoException;
 use App\Sso\SsoProvisioner;
 use App\Sso\SsoSession;
+use App\Support\EmailCodes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -105,6 +106,16 @@ class SsoController extends Controller
             $session->put(['login.id' => $user->getKey(), 'login.remember' => false]);
 
             return redirect()->route('two-factor.login');
+        }
+
+        if ($current === null && $provider->requires_second_factor && $user->usesEmailCodes()) {
+            // Or to the code by email, for whoever uses that instead.
+            if (($problem = app(EmailCodes::class)->send($user, $session, 'login')) !== null) {
+                return $this->fail($request, $provider, SsoException::because('email-code', $problem));
+            }
+            $session->put(['login.id' => $user->getKey(), 'login.remember' => false]);
+
+            return redirect()->route('email-code.show');
         }
 
         if ($current === null) {

@@ -11,6 +11,7 @@ use App\Models\SsoIdentity;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,7 +25,7 @@ class UserController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $users = User::query()
-            ->withCount('assignedSites')
+            ->withCount(['assignedSites', 'passkeys'])
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
                 $query->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
@@ -43,6 +44,8 @@ class UserController extends Controller
                 'role' => $user->role?->value,
                 'locale' => $user->preferredLocale(),
                 'two_factor_enabled' => $user->hasEnabledTwoFactorAuthentication(),
+                'email_codes' => $user->usesEmailCodes(),
+                'passkeys' => $user->passkeys_count,
                 'sites_count' => $user->isAdmin() ? null : $user->assigned_sites_count,
                 'sso' => $sso->get($user->id, collect())->pluck('provider')->unique()->values()->all(),
                 'last_login_at' => $user->last_login_at?->toIso8601String(),
@@ -167,5 +170,21 @@ class UserController extends Controller
     private function toUserRole(UserRole|string $value): UserRole
     {
         return $value instanceof UserRole ? $value : UserRole::from($value);
+    }
+
+    /**
+     * For somebody who lost the phone or the mailbox: takes away every second factor — the
+     * authenticator app with its recovery codes, codes by email, passkeys — so that the password is
+     * enough to get back in. Not on oneself: Settings → Security is the place for that.
+     */
+    public function resetSecondFactor(Request $request, User $user): RedirectResponse
+    {
+        $this->authorize('update', $user);
+        abort_if($user->is($request->user()), 422, __('Use Settings → Security for your own account.'));
+
+        $passkeys = $user->removeSecondFactors();
+        Log::info('users.second-factor-reset', ['user' => $user->id, 'by' => $request->user()->id, 'passkeys_removed' => $passkeys]);
+
+        return back()->with('success', __('Second factor removed: :name now signs in with the password alone.', ['name' => $user->name]));
     }
 }

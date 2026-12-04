@@ -44,6 +44,13 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('password.confirm')
         ->name('security.edit');
 
+    // Codes by email as a second factor: a code proves the mailbox before they are switched on.
+    Route::middleware(['password.confirm', 'throttle:12,1'])->group(function (): void {
+        Route::post('settings/security/email-codes', [SecurityController::class, 'sendEmailCode'])->name('security.email-codes.send');
+        Route::put('settings/security/email-codes', [SecurityController::class, 'enableEmailCodes'])->name('security.email-codes.enable');
+        Route::delete('settings/security/email-codes', [SecurityController::class, 'disableEmailCodes'])->name('security.email-codes.disable');
+    });
+
     Route::get('settings/api-tokens', [ApiTokenController::class, 'index'])->name('api-tokens.index');
     Route::post('settings/api-tokens', [ApiTokenController::class, 'store'])
         ->middleware('throttle:20,1')

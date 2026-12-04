@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Enums\UserRole;
+use App\Mail\SignInCode;
 use App\Models\AppSetting;
 use App\Models\SsoIdentity;
 use App\Models\SsoProvider;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -422,6 +424,21 @@ class SingleSignOnTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('login'));
 
         $this->post('/two-factor-challenge', ['code' => (new Google2FA)->getCurrentOtp($secret)])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_a_provider_that_asks_for_the_second_factor_hands_over_to_the_code_by_email(): void
+    {
+        Mail::fake();
+        $user = User::factory()->create(['email' => 'ada@example.com']);
+        $user->forceFill(['email_two_factor_at' => now()])->save();
+
+        $this->signInThrough($this->provider(['requires_second_factor' => true]))->assertRedirect(route('email-code.show'));
+        $this->assertGuest();
+
+        $code = Mail::sent(SignInCode::class)->sole()->code;
+        $this->post(route('email-code.store'), ['code' => $code])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
     }

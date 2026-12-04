@@ -23,7 +23,10 @@ class UserResource extends JsonResource
             'role' => $this->role?->value,
             'locale' => $this->preferredLocale(),
             'timezone' => $this->timezone ?: 'UTC',
+            // The second factors: an authenticator app, codes by email, passkeys.
             'two_factor_enabled' => $this->hasEnabledTwoFactorAuthentication(),
+            'email_codes_enabled' => $this->usesEmailCodes(),
+            'passkeys' => $this->passkeys()->count(),
             // Administrators see every site: only base users have a list.
             'sites' => $this->when(! $this->isAdmin(), fn () => $this->assignedSites()->orderBy('name')->pluck('public_key')->all()),
             'last_login_at' => $this->last_login_at?->toIso8601String(),
