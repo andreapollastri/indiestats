@@ -1,0 +1,170 @@
+[
+    {
+        "slug": "404.html",
+        "title": "Page not found",
+        "kicker": "IndieStats",
+        "path": "/404.html"
+    },
+    {
+        "slug": "home",
+        "title": "Know your visitors. {Not who they are.}",
+        "kicker": "Web analytics you host yourself",
+        "path": "/"
+    },
+    {
+        "slug": "docs",
+        "title": "Overview",
+        "kicker": "Docs · Start",
+        "path": "/docs/"
+    },
+    {
+        "slug": "requirements",
+        "title": "Requirements",
+        "kicker": "Docs · Start",
+        "path": "/docs/requirements/"
+    },
+    {
+        "slug": "installation",
+        "title": "Installation",
+        "kicker": "Docs · Start",
+        "path": "/docs/installation/"
+    },
+    {
+        "slug": "demo",
+        "title": "Try the demo",
+        "kicker": "Docs · Start",
+        "path": "/docs/demo/"
+    },
+    {
+        "slug": "tracking",
+        "title": "Tracking your sites",
+        "kicker": "Docs · Tracking",
+        "path": "/docs/tracking/"
+    },
+    {
+        "slug": "events-goals",
+        "title": "Events and goals",
+        "kicker": "Docs · Tracking",
+        "path": "/docs/events-goals/"
+    },
+    {
+        "slug": "what-is-collected",
+        "title": "What is collected",
+        "kicker": "Docs · Tracking",
+        "path": "/docs/what-is-collected/"
+    },
+    {
+        "slug": "statistics",
+        "title": "Reading the statistics",
+        "kicker": "Docs · Analytics",
+        "path": "/docs/statistics/"
+    },
+    {
+        "slug": "filters",
+        "title": "Filters",
+        "kicker": "Docs · Analytics",
+        "path": "/docs/filters/"
+    },
+    {
+        "slug": "exports",
+        "title": "Excel exports",
+        "kicker": "Docs · Analytics",
+        "path": "/docs/exports/"
+    },
+    {
+        "slug": "users-roles",
+        "title": "Users and roles",
+        "kicker": "Docs · People and security",
+        "path": "/docs/users-roles/"
+    },
+    {
+        "slug": "sign-in-security",
+        "title": "Sign-in and security",
+        "kicker": "Docs · People and security",
+        "path": "/docs/sign-in-security/"
+    },
+    {
+        "slug": "single-sign-on",
+        "title": "Single sign-on",
+        "kicker": "Docs · People and security",
+        "path": "/docs/single-sign-on/"
+    },
+    {
+        "slug": "rest-api",
+        "title": "REST API",
+        "kicker": "Docs · Developers",
+        "path": "/docs/rest-api/"
+    },
+    {
+        "slug": "languages-time-zones",
+        "title": "Languages and time zones",
+        "kicker": "Docs · Run",
+        "path": "/docs/languages-time-zones/"
+    },
+    {
+        "slug": "configuration",
+        "title": "Configuration",
+        "kicker": "Docs · Run",
+        "path": "/docs/configuration/"
+    },
+    {
+        "slug": "geolocation",
+        "title": "Geolocation",
+        "kicker": "Docs · Run",
+        "path": "/docs/geolocation/"
+    },
+    {
+        "slug": "scheduler-queue-backups",
+        "title": "Scheduler, queue and backups",
+        "kicker": "Docs · Run",
+        "path": "/docs/scheduler-queue-backups/"
+    },
+    {
+        "slug": "updates",
+        "title": "Updates",
+        "kicker": "Docs · Run",
+        "path": "/docs/updates/"
+    },
+    {
+        "slug": "production",
+        "title": "Production",
+        "kicker": "Docs · Run",
+        "path": "/docs/production/"
+    },
+    {
+        "slug": "cipi",
+        "title": "Deploying with Cipi",
+        "kicker": "Docs · Run",
+        "path": "/docs/cipi/"
+    },
+    {
+        "slug": "public-endpoints",
+        "title": "Public endpoints",
+        "kicker": "Docs · Developers",
+        "path": "/docs/public-endpoints/"
+    },
+    {
+        "slug": "development",
+        "title": "Development",
+        "kicker": "Docs · Developers",
+        "path": "/docs/development/"
+    },
+    {
+        "slug": "troubleshooting",
+        "title": "Troubleshooting",
+        "kicker": "Docs · Run",
+        "path": "/docs/troubleshooting/"
+    },
+    {
+        "slug": "upgrading",
+        "title": "Upgrading to 2",
+        "kicker": "Docs · Version 2",
+        "path": "/docs/upgrading/"
+    },
+    {
+        "slug": "changelog",
+        "title": "What’s new",
+        "kicker": "Docs · Version 2",
+        "path": "/docs/changelog/"
+    }
+]

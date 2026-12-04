@@ -1,1400 +1,323 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IndieStats — Privacy-friendly, self-hosted analytics</title>
-  <meta name="description"
-    content="Self-hosted web analytics on Laravel 13. Real-time dashboards, advanced filters, country map, ASN detection, and localized Excel export — no cookies, no consent banners.">
-  <meta property="og:title" content="IndieStats — Privacy-friendly, self-hosted analytics">
-  <meta property="og:description"
-    content="Privacy-friendly analytics on your own infrastructure. Multiple sites, real-time dashboards, and localized exports — without handing data to third parties.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://indiestats.web.ap.it">
-  <meta name="theme-color" content="#0d9488">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
-    rel="stylesheet">
-  <style>
-    :root {
-      --ink: #0c1929;
-      --ink-soft: #243647;
-      --muted: #5a6b7a;
-      --line: #c5d3de;
-      --paper: #e8f0f4;
-      --surface: #f2f7f9;
-      --white: #ffffff;
-      --signal: #0d9488;
-      --signal-deep: #0f766e;
-      --phosphor: #2dd4bf;
-      --terminal: #0c1929;
-      --mono: "IBM Plex Mono", ui-monospace, monospace;
-      --sans: "Source Sans 3", Georgia, sans-serif;
-      --display: "Space Grotesk", var(--sans);
-      --max: 1120px;
-      --docs-sidebar: 200px;
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 5rem;
-    }
-
-    body {
-      font-family: var(--sans);
-      color: var(--ink);
-      background: var(--paper);
-      line-height: 1.55;
-      font-size: 1.0625rem;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-      color: inherit;
-    }
-
-    code,
-    pre {
-      font-family: var(--mono);
-    }
-
-    .atmosphere {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 70% 45% at 8% -8%, rgba(13, 148, 136, 0.14), transparent 55%),
-        radial-gradient(ellipse 55% 40% at 95% 15%, rgba(12, 25, 41, 0.06), transparent 50%),
-        linear-gradient(180deg, var(--surface) 0%, var(--paper) 42%, var(--paper) 100%);
-    }
-
-    .atmosphere::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(12, 25, 41, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(12, 25, 41, 0.035) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: linear-gradient(180deg, #000 0%, transparent 65%);
-    }
-
-    /* Nav */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.85rem 1.5rem;
-      background: rgba(242, 247, 249, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .nav-brand {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: 1.25rem;
-      letter-spacing: -0.04em;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      color: var(--ink);
-    }
-
-    .nav-brand svg {
-      width: 1.55rem;
-      height: 1.55rem;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 1.35rem;
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--ink-soft);
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--signal);
-    }
-
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.45rem 0.85rem;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--white) !important;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 600;
-      transition: background 0.2s, border-color 0.2s;
-    }
-
-    .nav-cta:hover {
-      background: var(--signal);
-      border-color: var(--signal);
-    }
-
-    .hamburger {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      background: none;
-      border: 0;
-      cursor: pointer;
-      padding: 0.35rem;
-    }
-
-    .hamburger span {
-      display: block;
-      width: 22px;
-      height: 2px;
-      background: var(--ink);
-      transition: transform 0.2s, opacity 0.2s;
-    }
-
-    .hamburger.open span:nth-child(1) {
-      transform: translateY(7px) rotate(45deg);
-    }
-
-    .hamburger.open span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .hamburger.open span:nth-child(3) {
-      transform: translateY(-7px) rotate(-45deg);
-    }
-
-    /* Hero */
-    .hero {
-      position: relative;
-      min-height: calc(100vh - 3.6rem);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      overflow: hidden;
-    }
-
-    .hero-plane {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 90% 70% at 70% 40%, rgba(45, 212, 191, 0.14), transparent 55%),
-        linear-gradient(165deg, #07131f 0%, #0c1929 45%, #123044 100%);
-    }
-
-    .hero-plane::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(45, 212, 191, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
-      background-size: 40px 40px;
-      mask-image: linear-gradient(180deg, #000 20%, transparent 90%);
-      animation: grid-drift 28s linear infinite;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-      max-width: var(--max);
-      width: 100%;
-      margin: 0 auto;
-      padding: 4rem 1.5rem 2.25rem;
-    }
-
-    .hero-brand {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: clamp(3.4rem, 12vw, 7.5rem);
-      line-height: 0.9;
-      letter-spacing: -0.06em;
-      color: var(--white);
-      animation: rise 0.75s ease both;
-    }
-
-    .hero-brand span {
-      color: var(--phosphor);
-    }
-
-    .hero-content h1 {
-      font-family: var(--display);
-      font-weight: 600;
-      font-size: clamp(1.35rem, 3vw, 1.85rem);
-      letter-spacing: -0.03em;
-      line-height: 1.25;
-      color: rgba(255, 255, 255, 0.92);
-      margin: 1.15rem 0 0.65rem;
-      max-width: 34rem;
-      animation: rise 0.75s 0.08s ease both;
-    }
-
-    .hero-content>p {
-      color: rgba(220, 236, 244, 0.72);
-      max-width: 34rem;
-      font-size: 1.05rem;
-      animation: rise 0.75s 0.14s ease both;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-      animation: rise 0.75s 0.2s ease both;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      padding: 0.7rem 1.1rem;
-      font-family: var(--sans);
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background: var(--phosphor);
-      color: var(--ink);
-      border-color: var(--phosphor);
-    }
-
-    .btn-primary:hover {
-      background: #5eead4;
-      border-color: #5eead4;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: rgba(255, 255, 255, 0.9);
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-
-    .btn-ghost:hover {
-      border-color: rgba(255, 255, 255, 0.55);
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .hero-terminal {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      margin-top: auto;
-      background: rgba(5, 12, 20, 0.92);
-      border-top: 1px solid rgba(45, 212, 191, 0.22);
-      animation: rise 0.85s 0.22s ease both;
-    }
-
-    .hero-terminal-inner {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 1.25rem 1.5rem 1.5rem;
-      font-family: var(--mono);
-      font-size: clamp(0.78rem, 1.6vw, 0.92rem);
-      line-height: 1.65;
-      color: rgba(220, 236, 244, 0.88);
-      overflow-x: auto;
-    }
-
-    .hero-terminal .prompt {
-      color: var(--phosphor);
-    }
-
-    .hero-terminal .dim {
-      color: rgba(220, 236, 244, 0.45);
-    }
-
-    .hero-terminal .ok {
-      color: var(--phosphor);
-    }
-
-    .hero-terminal .val {
-      color: #7dd3fc;
-    }
-
-    .caret {
-      display: inline-block;
-      width: 0.55ch;
-      height: 1.05em;
-      background: var(--phosphor);
-      vertical-align: text-bottom;
-      margin-left: 2px;
-      animation: blink 1.05s step-end infinite;
-    }
-
-    @keyframes blink {
-      50% {
-        opacity: 0;
-      }
-    }
-
-    @keyframes rise {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes grid-drift {
-      from {
-        background-position: 0 0;
-      }
-
-      to {
-        background-position: 40px 40px;
-      }
-    }
-
-    /* Docs shell */
-    .docs {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 3.5rem 1.5rem 5rem;
-      display: grid;
-      grid-template-columns: var(--docs-sidebar) minmax(0, 1fr);
-      gap: 3rem;
-    }
-
-    .docs-nav {
-      position: sticky;
-      top: 5rem;
-      align-self: start;
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .docs-nav-label {
-      font-family: var(--display);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.55rem;
-    }
-
-    .docs-nav a {
-      text-decoration: none;
-      color: var(--ink-soft);
-      font-size: 0.92rem;
-      font-weight: 500;
-      padding: 0.35rem 0.5rem;
-      border-left: 2px solid transparent;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-
-    .docs-nav a:hover,
-    .docs-nav a.active {
-      color: var(--signal-deep);
-      border-left-color: var(--signal);
-      background: rgba(13, 148, 136, 0.06);
-    }
-
-    .docs-main {
-      min-width: 0;
-    }
-
-    .docs-main section {
-      padding-bottom: 2.75rem;
-      margin-bottom: 2.75rem;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .docs-main section:last-of-type {
-      border-bottom: 0;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
-
-    .docs-main h2 {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: clamp(1.55rem, 2.8vw, 1.9rem);
-      letter-spacing: -0.035em;
-      margin-bottom: 0.55rem;
-    }
-
-    .docs-main h3 {
-      font-family: var(--display);
-      font-weight: 600;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-      margin: 1.75rem 0 0.55rem;
-    }
-
-    .docs-main p,
-    .docs-main li {
-      color: var(--ink-soft);
-    }
-
-    .docs-main p+p {
-      margin-top: 0.85rem;
-    }
-
-    .docs-main .lead {
-      font-size: 1.12rem;
-      color: var(--muted);
-      max-width: 40rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .docs-main ul,
-    .docs-main ol {
-      margin: 0.85rem 0 0 1.2rem;
-    }
-
-    .docs-main li+li {
-      margin-top: 0.35rem;
-    }
-
-    .docs-main code {
-      font-size: 0.88em;
-      background: rgba(12, 25, 41, 0.06);
-      padding: 0.12em 0.35em;
-      border-radius: 3px;
-    }
-
-    .feature-list {
-      display: grid;
-      gap: 0;
-      border-top: 1px solid var(--line);
-      margin-top: 1.25rem;
-    }
-
-    .feature-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.35rem;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    @media (min-width: 700px) {
-      .feature-row {
-        grid-template-columns: 11rem 1fr;
-        gap: 1.25rem;
-        align-items: baseline;
-      }
-    }
-
-    .feature-row .name {
-      font-weight: 600;
-      font-size: 1rem;
-      color: var(--ink);
-    }
-
-    .feature-row .desc {
-      color: var(--muted);
-      font-size: 0.97rem;
-    }
-
-    .shots {
-      display: grid;
-      gap: 1.5rem;
-      margin-top: 1.25rem;
-    }
-
-    .shot {
-      margin: 0;
-    }
-
-    .shot img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--line);
-      background: var(--surface);
-    }
-
-    .shot figcaption {
-      margin-top: 0.65rem;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .code-block {
-      position: relative;
-      margin: 1rem 0;
-      background: var(--terminal);
-      color: #d7e8ef;
-      border: 1px solid #1a3344;
-      overflow: hidden;
-    }
-
-    .code-block pre {
-      margin: 0;
-      padding: 1rem 1.1rem;
-      overflow-x: auto;
-      font-size: 0.86rem;
-      line-height: 1.6;
-      white-space: pre;
-    }
-
-    .code-block .copy {
-      position: absolute;
-      top: 0.55rem;
-      right: 0.55rem;
-      border: 1px solid rgba(45, 212, 191, 0.35);
-      background: rgba(12, 25, 41, 0.85);
-      color: var(--phosphor);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      padding: 0.28rem 0.5rem;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .code-block .copy:hover,
-    .code-block .copy.copied {
-      background: var(--phosphor);
-      color: var(--ink);
-      border-color: var(--phosphor);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      margin: 1rem 0;
-      border: 1px solid var(--line);
-      background: var(--surface);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.95rem;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 0.7rem 0.9rem;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
-
-    th {
-      font-family: var(--display);
-      font-weight: 600;
-      font-size: 0.82rem;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      color: var(--muted);
-      background: rgba(12, 25, 41, 0.03);
-    }
-
-    tr:last-child td {
-      border-bottom: 0;
-    }
-
-    td code {
-      white-space: nowrap;
-    }
-
-    .note {
-      margin: 1.1rem 0;
-      padding: 0.9rem 1rem;
-      border-left: 3px solid var(--signal);
-      background: rgba(13, 148, 136, 0.08);
-      color: var(--ink-soft);
-      font-size: 0.97rem;
-    }
-
-    .note strong {
-      color: var(--ink);
-    }
-
-    .steps {
-      display: grid;
-      gap: 0;
-      border-top: 1px solid var(--line);
-      margin-top: 1.25rem;
-    }
-
-    .step {
-      display: grid;
-      grid-template-columns: 2.5rem 1fr;
-      gap: 1rem;
-      padding: 1.1rem 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .step .n {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--muted);
-      padding-top: 0.2rem;
-    }
-
-    .step h3 {
-      margin: 0 0 0.35rem;
-      font-size: 1.05rem;
-    }
-
-    .step p {
-      margin: 0;
-    }
-
-    .pair {
-      margin-top: 3rem;
-      padding: 1.75rem 0 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .pair h2 {
-      margin-bottom: 0.4rem;
-    }
-
-    .pair .btn {
-      margin-top: 1.1rem;
-      background: var(--ink);
-      color: var(--white);
-      border-color: var(--ink);
-    }
-
-    .pair .btn:hover {
-      background: var(--signal);
-      border-color: var(--signal);
-    }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 2rem 1.5rem 2.75rem;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    footer a {
-      color: var(--signal-deep);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-
-    footer p+p {
-      margin-top: 0.35rem;
-    }
-
-    @media (max-width: 880px) {
-      .docs {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-        padding-top: 2.5rem;
-      }
-
-      .docs-nav {
-        position: static;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 0.35rem;
-        padding-bottom: 0.5rem;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .docs-nav-label {
-        width: 100%;
-      }
-
-      .docs-nav a {
-        border-left: 0;
-        border-bottom: 2px solid transparent;
-        padding: 0.3rem 0.55rem;
-      }
-
-      .docs-nav a:hover,
-      .docs-nav a.active {
-        border-left-color: transparent;
-        border-bottom-color: var(--signal);
-      }
-    }
-
-    @media (max-width: 720px) {
-      .hamburger {
-        display: flex;
-      }
-
-      .nav-links {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        padding: 0.5rem 1rem 1rem;
-        background: rgba(242, 247, 249, 0.97);
-        border-bottom: 1px solid var(--line);
-      }
-
-      .nav-links.open {
-        display: flex;
-      }
-
-      .nav-links a {
-        padding: 0.75rem 0.25rem;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .nav-cta {
-        justify-content: center;
-        margin-top: 0.5rem;
-        border: 0;
-      }
-
-      .hero {
-        min-height: auto;
-      }
-
-      .hero-content {
-        padding-top: 3rem;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <div class="atmosphere" aria-hidden="true"></div>
-
-  <nav class="nav">
-    <a class="nav-brand" href="/">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="7" fill="#0C1929" />
-        <path d="M7.5 21.5 L12.5 14.5 L17 18.5 L24.5 9.5" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round"
-          stroke-linejoin="round" fill="none" />
-        <circle cx="24.5" cy="9.5" r="1.6" fill="#2DD4BF" />
-      </svg>
-      IndieStats
-    </a>
-    <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-    <div class="nav-links" id="nav-links">
-      <a href="#features">Features</a>
-      <a href="#install">Install</a>
-      <a href="#tracking">Tracking</a>
-      <a href="#production">Production</a>
-      <a class="nav-cta" href="https://github.com/andreapollastri/indiestats" target="_blank" rel="noopener">GitHub</a>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IndieStats — Privacy-friendly, self-hosted web analytics for Laravel</title>
+<meta name="description" content="IndieStats is open-source, self-hosted web analytics built with Laravel: many sites, real time, 21 filters, events and goals, Excel exports, single sign-on and a REST API — no cookies, no third parties.">
+<link rel="canonical" href="https://indiestats.web.ap.it/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#f5f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071117" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IndieStats">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Know your visitors. Not who they are.">
+<meta property="og:description" content="IndieStats is open-source, self-hosted web analytics built with Laravel: many sites, real time, 21 filters, events and goals, Excel exports, single sign-on and a REST API — no cookies, no third parties.">
+<meta property="og:url" content="https://indiestats.web.ap.it/">
+<meta property="og:image" content="https://indiestats.web.ap.it/og/home.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Know your visitors. Not who they are. — IndieStats, privacy-friendly web analytics you host yourself">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Know your visitors. Not who they are.">
+<meta name="twitter:description" content="IndieStats is open-source, self-hosted web analytics built with Laravel: many sites, real time, 21 filters, events and goals, Excel exports, single sign-on and a REST API — no cookies, no third parties.">
+<meta name="twitter:image" content="https://indiestats.web.ap.it/og/home.png">
+<meta name="twitter:image:alt" content="Know your visitors. Not who they are. — IndieStats, privacy-friendly web analytics you host yourself">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/img/shots/dashboard.webp?v=92cd8d7fd5" fetchpriority="high">
+<link rel="stylesheet" href="/assets/site.css?v=c984f968e3">
+<script>(function(){try{var t=localStorage.getItem('indiestats-docs-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script src="/assets/legacy.js?v=527de7bb99"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://indiestats.web.ap.it/#website","url":"https://indiestats.web.ap.it/","name":"IndieStats","description":"Privacy-friendly web analytics you host yourself.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"SoftwareApplication","name":"IndieStats","url":"https://indiestats.web.ap.it/","applicationCategory":"BusinessApplication","operatingSystem":"Linux","softwareVersion":"2.0.0","license":"https://opensource.org/licenses/MIT","description":"IndieStats is open-source, self-hosted web analytics built with Laravel: many sites, real time, 21 filters, events and goals, Excel exports, single sign-on and a REST API — no cookies, no third parties.","image":"https://indiestats.web.ap.it/og/home.png","screenshot":"https://indiestats.web.ap.it/img/shots/dashboard.webp?v=92cd8d7fd5","downloadUrl":"https://github.com/andreapollastri/indiestats","codeRepository":"https://github.com/andreapollastri/indiestats","programmingLanguage":"PHP","author":{"@id":"https://web.ap.it/#andrea"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is IndieStats free?","acceptedAnswer":{"@type":"Answer","text":"Yes. IndieStats is open source under the MIT license. Install it on as many servers as you like and measure as many sites and pageviews as they can hold: no price per site, no price per pageview, no plan to outgrow. You pay your server."}},{"@type":"Question","name":"Does it use cookies?","acceptedAnswer":{"@type":"Answer","text":"No. Each browser keeps a random ID in localStorage, one per site, and a random ID per tab in sessionStorage — nothing that names a person, and nothing shared with anyone else. IP addresses are kept only to find the country and the network, and are deleted with the pageviews. Every field is documented; what your privacy notice says is still yours to get right."}},{"@type":"Question","name":"What do I need to run it?","acceptedAnswer":{"@type":"Answer","text":"A server with PHP 8.4 and Composer, a database Laravel supports (SQLite is fine to start; MySQL, MariaDB or PostgreSQL for busy sites), a queue worker for the exports and a cron entry for the scheduler. Node is needed only to change the interface: the built files are part of every release. Cipi sets a server up with one command."}},{"@type":"Question","name":"Which sites can I measure?","acceptedAnswer":{"@type":"Answer","text":"Any page that can load a script: static sites, WordPress, Laravel and other frameworks, single-page apps, documentation, shops. Each site lists the domains allowed to send data, so nobody else can fill your statistics."}},{"@type":"Question","name":"I run version 1. What happens to my data?","acceptedAnswer":{"@type":"Answer","text":"It stays where it is, and so does the tracking code on your sites. An installation of 1.0.0 or newer updates itself to 2.0.0 — the update adds three tables for tokens and single sign-on, and nothing else changes in the database. The upgrade guide says what is new and what to check."}},{"@type":"Question","name":"Can my team sign in with their company accounts?","acceptedAnswer":{"@type":"Answer","text":"Yes: any OpenID Connect provider — Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and others. Accounts can be created at the first sign-in, limited to your email domains, with roles read from groups. Or keep passwords, with two-factor authentication."}},{"@type":"Question","name":"Can I get the numbers out?","acceptedAnswer":{"@type":"Answer","text":"As an Excel file for any period and filters, in your language; and through a REST API described with OpenAPI, with tokens that can only do what you allow them."}}]}]}</script></head>
+<body class="layout-home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="IndieStats — home"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span><span class="ver">v2.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/">Docs</a><a href="/docs/installation/">Install</a><a href="/docs/tracking/">Tracking</a><a href="/docs/statistics/">Analytics</a><a href="/docs/rest-api/">API</a><a href="/docs/changelog/">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/indiestats" aria-label="IndieStats on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
+  </div>
+</header>
+<nav class="docs-nav mobile-only" aria-label="Menu">
+  <h5>IndieStats</h5>
+  <ul><li><a href="/docs/">Docs</a></li><li><a href="/docs/installation/">Install</a></li><li><a href="/docs/tracking/">Tracking</a></li><li><a href="/docs/statistics/">Analytics</a></li><li><a href="/docs/rest-api/">API</a></li><li><a href="/docs/changelog/">What’s new</a></li><li><a href="https://github.com/andreapollastri/indiestats">GitHub</a></li></ul>
+      <h5>Start</h5>
+    <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/requirements/">Requirements</a></li><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li></ul>
+      <h5>Tracking</h5>
+    <ul><li><a href="/docs/tracking/">Tracking your sites</a></li><li><a href="/docs/events-goals/">Events and goals</a></li><li><a href="/docs/what-is-collected/">What is collected</a></li></ul>
+      <h5>Analytics</h5>
+    <ul><li><a href="/docs/statistics/">Reading the statistics</a></li><li><a href="/docs/filters/">Filters</a></li><li><a href="/docs/exports/">Excel exports</a></li></ul>
+      <h5>People and security</h5>
+    <ul><li><a href="/docs/users-roles/">Users and roles</a></li><li><a href="/docs/sign-in-security/">Sign-in and security</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li></ul>
+      <h5>Developers</h5>
+    <ul><li><a href="/docs/rest-api/">REST API</a></li><li><a href="/docs/public-endpoints/">Public endpoints</a></li><li><a href="/docs/development/">Development</a></li></ul>
+      <h5>Run</h5>
+    <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/geolocation/">Geolocation</a></li><li><a href="/docs/languages-time-zones/">Languages and time zones</a></li><li><a href="/docs/scheduler-queue-backups/">Scheduler, queue and backups</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/production/">Production</a></li><li><a href="/docs/cipi/">Deploying with Cipi</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li></ul>
+      <h5>Version 2</h5>
+    <ul><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul>
   </nav>
-
-  <header class="hero">
-    <div class="hero-plane" aria-hidden="true"></div>
-    <div class="hero-content">
-      <div class="hero-brand">IndieStats<span>.</span></div>
-      <h1>Privacy-friendly analytics on your own infrastructure.</h1>
-      <p>Self-hosted Laravel analytics: real-time dashboards, advanced filters, and localized exports — multiple sites,
-        no cookies, no mandatory consent banners.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#install">Quick start</a>
-        <a class="btn btn-ghost" href="https://github.com/andreapollastri/indiestats" target="_blank"
-          rel="noopener">View on GitHub</a>
-      </div>
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-in">
+    <a class="pill" href="/docs/changelog/"><b>v2.0.0</b><span>A new interface, single sign-on and a REST API</span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <h1>Know your visitors.<span class="line2"><span class="mark draw">Not who they are.</span></span></h1>
+    <p class="lede">IndieStats is <strong>web analytics you host yourself</strong>: every site you run in one place, pageviews and sources, campaigns and countries, <strong>events and goals</strong>, in real time and over any period. No cookies, no third parties — a Laravel app on your server, open source, yours.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="/docs/installation/">Install IndieStats <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="#tour" data-play-clips="tour"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg> Watch it work</a>
     </div>
-    <div class="hero-terminal" aria-hidden="true">
-      <div class="hero-terminal-inner">
-        <div><span class="prompt">$</span> composer run setup</div>
-        <div class="dim">Installing · building assets · migrating…</div>
-        <div class="ok">✓ App ready on APP_URL</div>
-        <div><span class="prompt">$</span> composer run dev</div>
-        <div class="dim">Dashboard · Last 30 days</div>
-        <div>&nbsp;&nbsp;pageviews <span class="val">12.4k</span> &nbsp; uniques <span class="val">3.2k</span> &nbsp;
-          avg time <span class="val">48s</span></div>
-        <div><span class="prompt">$</span> <span class="caret"></span></div>
-      </div>
+    <div class="install-wrap">
+      <div class="install"><span class="prompt" aria-hidden="true">$</span><code id="install-hero">git clone https://github.com/andreapollastri/indiestats.git &amp;&amp; cd indiestats &amp;&amp; composer run setup</code><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>      <div class="install-note hand" aria-hidden="true">then paste one line on your pages<svg viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M66 40 C 46 36, 26 24, 8 8 M8 22 L7 8 L20 7"/></svg></div>
     </div>
-  </header>
-
-  <div class="docs" id="docs">
-    <aside class="docs-nav" aria-label="Documentation">
-      <div class="docs-nav-label">Documentation</div>
-      <a href="#features">Features</a>
-      <a href="#screenshots">Screenshots</a>
-      <a href="#install">Install</a>
-      <a href="#quickstart">Quick start</a>
-      <a href="#demo">Demo</a>
-      <a href="#tracking">Tracking</a>
-      <a href="#dashboard">Dashboard</a>
-      <a href="#filters">Filters</a>
-      <a href="#production">Production</a>
-      <a href="#scheduler">Scheduler</a>
-      <a href="#queue">Queue</a>
-      <a href="#updates">Updates</a>
-    </aside>
-
-    <div class="docs-main">
-      <section id="features">
-        <h2>Features</h2>
-        <p class="lead">Everything you need in one place — without handing visitor data to third parties or weighing
-          down the sites you track.</p>
-        <div class="feature-list">
-          <div class="feature-row">
-            <div class="name">Pageviews &amp; context</div>
-            <div class="desc">localStorage visitor IDs (no cookies), time on page, <code>document.title</code>, query
-              string, language, timezone, search terms, and bot detection.</div>
-          </div>
-          <div class="feature-row">
-            <div class="name">Real-time</div>
-            <div class="desc">Active visitors, last-5-minute pageviews, a 30-minute activity chart, and a live feed — on
-              the dashboard and per site.</div>
-          </div>
-          <div class="feature-row">
-            <div class="name">Nine analytics tabs</div>
-            <div class="desc">Summary, Real-time, Content, Traffic, UTM, Technology, Geography, Visitor, and Events —
-              each with server-side DataTables.</div>
-          </div>
-          <div class="feature-row">
-            <div class="name">Advanced filters</div>
-            <div class="desc">Tom Select type-ahead across source, path, title, UTM, device, country, ASN, visitor, and
-              more — applied to every tab and export.</div>
-          </div>
-          <div class="feature-row">
-            <div class="name">Geography &amp; ASN</div>
-            <div class="desc">Choropleth country map via MaxMind GeoLite2. ISP / hosting provider via DB-IP ASN Lite.
-            </div>
-          </div>
-          <div class="feature-row">
-            <div class="name">Events &amp; outbound</div>
-            <div class="desc">Custom events with up to 20 properties, goals, and clicks to external domains.</div>
-          </div>
-          <div class="feature-row">
-            <div class="name">Localized export</div>
-            <div class="desc">Background XLSX jobs with sheet titles and headers in IT, EN, DE, FR, or ES.</div>
-          </div>
-          <div class="feature-row">
-            <div class="name">Multi-site</div>
-            <div class="desc">Multiple sites per account, domain allowlists, Cloudflare-aware client IP, noscript pixel,
-              and scheduled pruning.</div>
-          </div>
-        </div>
-      </section>
-
-      <section id="screenshots">
-        <h2>Screenshots</h2>
-        <p class="lead">From the multi-site overview down to the snippet you paste on your pages. Every screenshot
-          comes from the built-in <a href="#demo">demo data</a>.</p>
-        <div class="shots">
-          <figure class="shot">
-            <img src="img/dashboard.jpg" width="1600" height="1000" loading="lazy" decoding="async"
-              alt="IndieStats dashboard with real-time activity across all sites and a trend for each site">
-            <figcaption>Multi-site overview — live visitors across sites, then unique visitors and trends for each one.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/site.jpg" width="1600" height="1000" loading="lazy" decoding="async"
-              alt="Per-site summary with visitors, pageviews, time on page, outbound clicks, top pages and top sources">
-            <figcaption>Per-site summary — headline metrics, top pages, top sources and the daily trend.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/realtime.jpg" width="1600" height="878" loading="lazy" decoding="async"
-              alt="Real-time tab with active visitors, pageviews in the last five minutes and a live activity feed">
-            <figcaption>Real-time — active visitors, a 30-minute chart and the pages being viewed right now.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/filters.jpg" width="1600" height="1000" loading="lazy" decoding="async"
-              alt="Filter panel with source and device filters applied">
-            <figcaption>Filters — 21 dimensions with type-ahead search, applied to every tab, table and export.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/geography.jpg" width="1600" height="1000" loading="lazy" decoding="async"
-              alt="Geography tab with a world map shaded by visits">
-            <figcaption>Geography — a choropleth map and country breakdown in the user's language.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/events.jpg" width="1600" height="1000" loading="lazy" decoding="async"
-              alt="Events tab with goals for purchases, add to cart, subscriptions and newsletter signups">
-            <figcaption>Events &amp; goals — custom events with properties, and goals to follow conversions.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/conf.jpg" width="1600" height="1000" loading="lazy" decoding="async"
-              alt="New site confirmation with the tracking snippet ready to copy">
-            <figcaption>Sites &amp; snippets — add a site, set allowed domains, and copy the tracking code.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/mobile.jpg" width="1600" height="1577" loading="lazy" decoding="async"
-              alt="Dashboard and site summary on a phone">
-            <figcaption>Responsive — the dashboard and every site tab work on a phone.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="install">
-        <h2>Install</h2>
-        <p class="lead">One command. PHP 8.4+, Composer, and Node 20+. SQLite by default — MySQL and PostgreSQL work
-          too.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>git clone https://github.com/andreapollastri/indiestats.git
-cd indiestats
-composer run setup</pre>
-        </div>
-        <p>The <code>setup</code> script installs dependencies, runs the Vite build, creates <code>.env</code>,
-          generates the app key, and runs migrations.</p>
-        <h3>Manual install</h3>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>composer install
-npm install
-npm run build
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate
-php artisan db:seed</pre>
-        </div>
-      </section>
-
-      <section id="quickstart">
-        <h2>Quick start</h2>
-        <p class="lead">From zero to your first metrics in three steps.</p>
-        <div class="steps">
-          <div class="step">
-            <div class="n">01</div>
-            <div>
-              <h3>Install &amp; run</h3>
-              <p>Clone the repo, run <code>composer run setup</code> and <code>php artisan db:seed</code> to create
-                the first admin (<code>admin@users.test</code> / <code>password</code> — change it), then serve the app
-                with <code>php artisan serve</code> or Laravel Herd.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="n">02</div>
-            <div>
-              <h3>Create a site &amp; paste the snippet</h3>
-              <p>Add a site with a name and allowed domains. Copy the async script and <code>noscript</code> fallback
-                before the closing <code>body</code> tag — the base URL is your <code>APP_URL</code>.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="n">03</div>
-            <div>
-              <h3>Open the dashboard</h3>
-              <p>Multi-site overview with live visitor counts, then nine per-site tabs — all narrowed by the same
-                filters and exportable to localized Excel.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="demo">
-        <h2>Demo</h2>
-        <p class="lead">Explore every screen without installing the snippet anywhere: one command builds a realistic
-          year of traffic.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>php artisan migrate:fresh --seed --seeder=DemoDataSeeder</pre>
-        </div>
-        <p>Sign in as <code>admin@users.test</code> / <code>password</code>. The demo creates five fictional sites — a
-          developer blog, open-source docs, a coffee shop, a SaaS landing page and a design studio — with about 230,000
-          pageviews, growth and seasonality, returning visitors, UTM campaigns, a Hacker News spike, purchase funnels,
-          crawlers, a small team with roles and live activity. It takes about 10 seconds on SQLite and only uses
-          <code>.example</code> domains.</p>
-        <p>Real-time views show the last few minutes. Refresh them right before a demo:</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>php artisan db:seed --class=DemoLiveTrafficSeeder</pre>
-        </div>
-        <div class="note">
-          <strong>Safe by default:</strong> both demo seeders refuse to run when <code>APP_ENV=production</code>, and
-          re-running the demo replaces only the demo sites.
-        </div>
-      </section>
-
-      <section id="tracking">
-        <h2>Tracking</h2>
-        <p class="lead">A lightweight async snippet plus a 1×1 pixel for visitors without JavaScript.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>&lt;script async src="https://your-indiestats-url/i/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.js"&gt;&lt;/script&gt;
-&lt;noscript&gt;&lt;img src="https://your-indiestats-url/collect/pixel.gif?k=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx&amp;p=/" width="1" height="1" /&gt;&lt;/noscript&gt;</pre>
-        </div>
-        <p>The script tracks pageviews, time on page, outbound clicks, UTM parameters, on-site search queries, page
-          title, query string, language, timezone, and a per-tab session ID.</p>
-        <h3>Custom events</h3>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>indiestats.track('signup');
-
-indiestats.track('purchase', {
-  plan: 'pro',
-  price: '29.99',
-  currency: 'USD'
-});</pre>
-        </div>
-        <p>Up to 20 key–value properties per event. Tie events to goals in the dashboard to watch conversions.</p>
-        <div class="note">
-          <strong>Allowlist:</strong> only domains listed on the site can send data (validated via <code>Origin</code> /
-          <code>Referer</code>). Always set allowed domains in production.
-        </div>
-      </section>
-
-      <section id="dashboard">
-        <h2>Dashboard</h2>
-        <p class="lead">A multi-site overview, then dedicated tabs for every angle of traffic.</p>
-        <ul>
-          <li><strong>Overview</strong> — unique visitors, pageviews, sparklines, live counts, and date ranges (today →
-            1 year).</li>
-          <li><strong>Summary</strong> — headline metrics, top pages, and top sources.</li>
-          <li><strong>Real-time</strong> — active visitors, last 5 minutes, 30-minute chart, live activity feed.</li>
-          <li><strong>Content / Traffic / UTM</strong> — paths, titles, referrers, search queries, and campaigns.</li>
-          <li><strong>Technology</strong> — device, browser, OS, language, timezone, and ASN.</li>
-          <li><strong>Geography</strong> — country table plus interactive choropleth map.</li>
-          <li><strong>Visitor / Events</strong> — visitor IDs, human vs bot, custom events and goals.</li>
-        </ul>
-        <p>UI is localized in IT, EN, DE, FR, and ES — including DataTables, country names, and export sheets.</p>
-      </section>
-
-      <section id="filters">
-        <h2>Filters</h2>
-        <p class="lead">One filter bar. Every tab, chart, realtime count, DataTables AJAX call, and Excel export
-          respects it.</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Filter</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Source</td>
-                <td>Referrer / engine</td>
-              </tr>
-              <tr>
-                <td>Search term</td>
-                <td>On-site search query</td>
-              </tr>
-              <tr>
-                <td>Page / Page title</td>
-                <td>Path and <code>document.title</code></td>
-              </tr>
-              <tr>
-                <td>Query string</td>
-                <td>Full landing-page query</td>
-              </tr>
-              <tr>
-                <td>UTM (5)</td>
-                <td>source, medium, campaign, term, content</td>
-              </tr>
-              <tr>
-                <td>Event</td>
-                <td>Custom event name</td>
-              </tr>
-              <tr>
-                <td>Device / Browser / OS</td>
-                <td>From User-Agent</td>
-              </tr>
-              <tr>
-                <td>Language / Timezone</td>
-                <td>From the tracker script</td>
-              </tr>
-              <tr>
-                <td>Visitor / type</td>
-                <td>Persistent ID · human vs bot</td>
-              </tr>
-              <tr>
-                <td>Country / ASN</td>
-                <td>GeoIP and network</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="production">
-        <h2>Production</h2>
-        <p class="lead">Deploy without surprises. Set <code>APP_URL</code> to HTTPS, build assets, run the scheduler and
-          a queue worker.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>npm run build
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache</pre>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Variable</th>
-                <th>Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>APP_URL</code></td>
-                <td>Required. Public HTTPS URL used by the tracker snippet.</td>
-              </tr>
-              <tr>
-                <td><code>APP_ENV</code> / <code>APP_DEBUG</code></td>
-                <td><code>production</code> / <code>false</code></td>
-              </tr>
-              <tr>
-                <td><code>QUEUE_CONNECTION</code></td>
-                <td>Needed for Excel exports (default <code>database</code>)</td>
-              </tr>
-              <tr>
-                <td><code>ANALYTICS_RETENTION_DAYS</code></td>
-                <td>Raw data pruning window (default <code>375</code>)</td>
-              </tr>
-              <tr>
-                <td><code>GEOIP_*</code></td>
-                <td>Optional MaxMind / ASN database paths and license key</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="note">
-          <strong>Proxies:</strong> behind Cloudflare, <code>CF-Connecting-IP</code> is used for GeoIP and ASN. For
-          other reverse proxies, configure Laravel trusted proxies.
-        </div>
-      </section>
-
-      <section id="scheduler">
-        <h2>Scheduler</h2>
-        <p class="lead">One cron entry drives backups, pruning, weekly GeoIP updates, monthly ASN downloads, and
-          self-updates.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>* * * * * cd /path-to-indiestats &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</pre>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Command</th>
-                <th>Schedule</th>
-                <th>Purpose</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>backup:run</code></td>
-                <td>Daily 00:00</td>
-                <td>Back up the database, <code>.env</code> and <code>storage/app</code> to <code>BACKUP_DISK</code></td>
-              </tr>
-              <tr>
-                <td><code>backup:clean</code></td>
-                <td>Daily 01:00</td>
-                <td>Remove old backups</td>
-              </tr>
-              <tr>
-                <td><code>analytics:prune</code></td>
-                <td>Daily 02:00</td>
-                <td>Remove raw pageviews, events, and outbound clicks past retention</td>
-              </tr>
-              <tr>
-                <td><code>geoip:update</code></td>
-                <td>Mondays 04:15</td>
-                <td>Download GeoLite2-Country when a MaxMind key is set</td>
-              </tr>
-              <tr>
-                <td><code>dbip-asn:update</code></td>
-                <td>3rd of month 04:30</td>
-                <td>Download DB-IP ASN Lite</td>
-              </tr>
-              <tr>
-                <td><code>app:update pending</code></td>
-                <td>Every minute</td>
-                <td>Start the update an admin asked for on the <a href="#updates">Updates</a> page</td>
-              </tr>
-              <tr>
-                <td><code>app:update apply --auto</code></td>
-                <td>Daily at <code>APP_UPDATE_TIME</code> (04:00)</td>
-                <td>Install the newest build of the channel, while automatic updates are on</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="queue">
-        <h2>Queue</h2>
-        <p class="lead">Excel exports run as background jobs. Locally, run <code>php artisan queue:listen</code> next to the server.
-          In production, keep one running:</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>php artisan queue:work --sleep=3 --tries=3</pre>
-        </div>
-        <p>Use Supervisor (or equivalent) so the worker restarts automatically.</p>
-      </section>
-
-      <section id="updates">
-        <h2>Updates</h2>
-        <p class="lead">A production installation updates itself from GitHub, from the scheduler.</p>
-        <p>Admins manage it on the <strong>Updates</strong> page: the installed release, the channel, the nightly
-          update (<code>APP_UPDATE_TIME</code>, 04:00) and an update on demand, which starts within a minute. The
-          <a href="#scheduler">cron entry</a> is required.</p>
-        <ul>
-          <li><strong>Stable</strong> installs the release tags (<code>1.2.3</code>; <code>v1.2.3</code> and
-            <code>1.2</code> count too); <strong>Beta</strong> follows the head of <code>main</code>.</li>
-          <li>An update never goes backwards. <strong>Force update</strong> installs the channel's newest build again
-            (or one whose history differs), never an older one.</li>
-          <li>Each update backs up the database (<code>storage/app/updates/backups</code>, the newest 5 are kept),
-            installs the build, runs <code>composer install --no-dev</code> (assets are committed, so no Node),
-            migrates, refreshes the caches, restarts the queue workers and checks that IndieStats boots. If a step
-            fails, the previous code and the database come back; the log is in
-            <code>storage/app/updates/update.log</code>.</li>
-          <li>A git checkout is updated in place; a releases deploy (<a href="#cipi">Cipi</a>, Deployer) gets a new
-            <code>releases/&lt;build&gt;</code> next to the running one, sharing its <code>.env</code> and
-            <code>storage</code>, and <code>current</code> is switched to it.</li>
-        </ul>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>php artisan app:update status          # the last check and the last run (JSON)
-php artisan app:update check           # what the channel would install
-php artisan app:update apply [--force] # update now
-php artisan app:update channel stable  # or beta
-php artisan app:update auto off        # or on</pre>
-        </div>
-        <p>The scheduler's user needs <code>git</code>, <code>composer</code> and the database client. Settings:
-          <code>APP_UPDATES</code> (on in production), <code>APP_UPDATE_REPOSITORY</code>,
-          <code>APP_UPDATE_CHANNEL</code>, <code>APP_UPDATE_AUTO</code>, <code>APP_UPDATE_TIME</code>,
-          <code>APP_UPDATE_BACKUP</code>, <code>APP_UPDATE_ASSETS</code>, and <code>APP_UPDATE_PHP</code>,
-          <code>APP_UPDATE_COMPOSER</code>, <code>APP_UPDATE_NPM</code>, <code>APP_UPDATE_GIT</code> for tools missing
-          from its <code>PATH</code>.
-          Installations from before 1.0.0 need one last manual update (<code>git pull</code> or
-          <code>cipi deploy</code>).</p>
-      </section>
-
-      <div class="pair" id="cipi">
-        <h2>Deploy with Cipi</h2>
-        <p class="lead" style="margin-bottom:0">Run IndieStats on any Ubuntu VPS with <a href="https://cipi.sh"
-            target="_blank" rel="noopener"
-            style="color:var(--signal-deep);font-weight:600;text-decoration:none">cipi.sh</a> — PHP-FPM, MariaDB, Nginx,
-          Let's Encrypt, zero-downtime releases, and queue workers.</p>
-        <p>Updates work there too: IndieStats builds the new release next to the running one, switches
-          <code>current</code> to it and restarts Cipi's workers. A later <code>cipi deploy</code> keeps working as
-          before.</p>
-        <a class="btn" href="https://cipi.sh" target="_blank" rel="noopener">Explore cipi.sh →</a>
+    <p class="tagline">Add a site. <strong>Paste the snippet. Read the numbers.</strong></p>
+  </div>
+  <div class="wrap">
+    <div class="showcase reveal">
+      <div class="clips" data-clips id="tour"><ol class="clips-list" role="tablist" aria-label="Chapters"><li><button type="button" role="tab" data-clip="glance" aria-selected="true"><span class="clips-n">01</span><b>Every site at a glance</b><small>The period, who is online, a trend per site</small><i class="clips-prog"></i></button></li><li><button type="button" role="tab" data-clip="site" aria-selected="false"><span class="clips-n">02</span><b>Open a site</b><small>Six figures, a chart, the top pages and sources</small><i class="clips-prog"></i></button></li><li><button type="button" role="tab" data-clip="narrow" aria-selected="false"><span class="clips-n">03</span><b>Narrow it down</b><small>Any period, 21 filters, every figure follows</small><i class="clips-prog"></i></button></li><li><button type="button" role="tab" data-clip="live" aria-selected="false"><span class="clips-n">04</span><b>Watch it live</b><small>The last five minutes, the last thirty</small><i class="clips-prog"></i></button></li><li><button type="button" role="tab" data-clip="setup" aria-selected="false"><span class="clips-n">05</span><b>Add a site</b><small>A name, its domains, one line of code</small><i class="clips-prog"></i></button></li><li><button type="button" role="tab" data-clip="team" aria-selected="false"><span class="clips-n">06</span><b>Bring the team</b><small>Roles, single sign-on, API tokens</small><i class="clips-prog"></i></button></li></ol><figure class="clips-player"><div class="clips-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="clips-url" data-clips-url>stats.example.com/dashboard</span><span class="clips-ctl"><button type="button" data-clips-prev aria-label="Previous screen"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" data-clips-pp aria-label="Pause"><svg class="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h3v16H7zM14 4h3v16h-3z"/></svg><svg class="play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button type="button" data-clips-next aria-label="Next screen"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" data-clips-full aria-label="Full screen"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span></div><div class="clips-stage" role="img" aria-label="IndieStats at work, in short clips over its real screens"><img class="clips-img on" src="/img/shots/dashboard.webp?v=92cd8d7fd5" alt="" decoding="async"><img class="clips-img" alt="" decoding="async"><div class="clips-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.8 19 5 3z" fill="#fff" stroke="#0c1929" stroke-width="1.4" stroke-linejoin="round"/></svg></div><button type="button" class="clips-big" data-clips-pp aria-label="Play"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button></div><figcaption class="clips-cap"><span class="clips-steps" data-clips-steps></span><span class="clips-title" data-clips-title>Every site at a glance</span><span class="clips-text" aria-live="polite" data-clips-cap>All your sites together: visitors and pageviews against the period before.</span></figcaption></figure><ul class="clips-fallback"><li>All your sites together: visitors and pageviews against the period before.</li><li>A card per site, with its trend and who is on it right now.</li><li>And the latest pageviews, across every site, as they come.</li><li>Visitors, pageviews, time on page, pages per visitor, outbound clicks and rate.</li><li>Each one against the period just before: up, down, by how much.</li><li>Day by day — or hour by hour for a single day — in your time zone.</li><li>Nine tabs: content, traffic, campaigns, technology, geography, visitors, events.</li><li>Today, yesterday, the last 7 or 30 days, 3, 6 or 12 months — or any two days.</li><li>Filter by page, source, campaign, event, device, country, network…</li><li>The values come from your own data: pick one, or type to search.</li><li>One campaign, on phones only: every figure, chart and table follows.</li><li>Who is on the site right now, refreshed every ten seconds.</li><li>The last thirty minutes, minute by minute.</li><li>The latest pageviews: which page, from which country, how long ago.</li><li>And where the visitors are, on a map shaded by visits.</li><li>Every site, its allowed domains and when it last heard from a visitor.</li><li>A name, and the domains allowed to send data.</li><li>Paste the code before &lt;/body&gt;: one line, and no cookies.</li><li>Send events from your pages, and follow them as goals.</li><li>Administrators see everything; base users, the sites assigned to them.</li><li>Sign in with Entra ID, Google, Okta, Keycloak — any OpenID Connect provider.</li><li>Tokens for the REST API, with only the permissions you give them.</li><li>Light or dark, in five languages, on a phone too.</li></ul><script type="application/json" class="clips-data">{"clips":{"glance":{"title":"Every site at a glance","sub":"The period, who is online, a trend per site","shots":[{"img":"dashboard","cam":[1,0.5,0],"cur":[0.28,0.24],"cap":"All your sites together: visitors and pageviews against the period before.","ms":2800},{"img":"dashboard","cam":[1.5,0.5,0.42],"cur":[0.32,0.43],"cap":"A card per site, with its trend and who is on it right now.","ms":2800},{"img":"dashboard","cam":[1.5,0.6,0.9],"cur":[0.85,0.93],"cap":"And the latest pageviews, across every site, as they come.","ms":2800}]},"site":{"title":"Open a site","sub":"Six figures, a chart, the top pages and sources","shots":[{"img":"site","cam":[1,0.5,0],"cur":[0.26,0.36],"cap":"Visitors, pageviews, time on page, pages per visitor, outbound clicks and rate.","ms":2800},{"img":"site","cam":[1.7,0.4,0.34],"cur":[0.3,0.39],"cap":"Each one against the period just before: up, down, by how much.","ms":2800},{"img":"site","cam":[1.3,0.59,0.7],"cur":[0.79,0.58],"cap":"Day by day — or hour by hour for a single day — in your time zone.","ms":2800},{"img":"site","cam":[1.6,0.5,0.2],"cur":[0.53,0.204],"click":true,"cap":"Nine tabs: content, traffic, campaigns, technology, geography, visitors, events.","ms":2800}]},"narrow":{"title":"Narrow it down","sub":"Any period, 21 filters, every figure follows","shots":[{"img":"site-period","cam":[1.7,0.66,0.25],"cur":[0.614,0.388],"click":true,"cap":"Today, yesterday, the last 7 or 30 days, 3, 6 or 12 months — or any two days.","ms":2800},{"img":"site-filter-menu","cam":[1.8,0.3,0.4],"cur":[0.295,0.59],"click":true,"cap":"Filter by page, source, campaign, event, device, country, network…","ms":2800},{"img":"site-filter-values","cam":[1.8,0.3,0.35],"cur":[0.295,0.387],"click":true,"cap":"The values come from your own data: pick one, or type to search.","ms":2600},{"img":"site-filtered","cam":[1,0.5,0],"cur":[0.426,0.256],"cap":"One campaign, on phones only: every figure, chart and table follows.","ms":3000}]},"live":{"title":"Watch it live","sub":"The last five minutes, the last thirty","shots":[{"img":"site-realtime","cam":[1,0.5,0],"cur":[0.33,0.41],"cap":"Who is on the site right now, refreshed every ten seconds.","ms":2600},{"img":"site-realtime","cam":[1.6,0.45,0.55],"cur":[0.45,0.6],"cap":"The last thirty minutes, minute by minute.","ms":2600},{"img":"site-realtime","cam":[1.8,0.86,0.45],"cur":[0.85,0.45],"cap":"The latest pageviews: which page, from which country, how long ago.","ms":2800},{"img":"site-geo","cam":[1,0.5,0],"cur":[0.47,0.26],"cap":"And where the visitors are, on a map shaded by visits.","ms":2800}]},"setup":{"title":"Add a site","sub":"A name, its domains, one line of code","shots":[{"img":"sites","cam":[1,0.5,0],"cur":[0.947,0.109],"click":true,"cap":"Every site, its allowed domains and when it last heard from a visitor.","ms":2600},{"img":"site-create","cam":[1.6,0.5,0.45],"cur":[0.5,0.55],"cap":"A name, and the domains allowed to send data.","ms":2800},{"img":"site-snippet","cam":[1.6,0.5,0.5],"cur":[0.674,0.51],"click":true,"cap":"Paste the code before \u003C/body\u003E: one line, and no cookies.","ms":3000},{"img":"site-events","cam":[1.3,0.5,0.4],"cur":[0.944,0.324],"cap":"Send events from your pages, and follow them as goals.","ms":2800}]},"team":{"title":"Bring the team","sub":"Roles, single sign-on, API tokens","shots":[{"img":"users","cam":[1,0.5,0],"cur":[0.6,0.4],"cap":"Administrators see everything; base users, the sites assigned to them.","ms":2600},{"img":"sso","cam":[1.3,0.55,0.35],"cur":[0.43,0.242],"cap":"Sign in with Entra ID, Google, Okta, Keycloak — any OpenID Connect provider.","ms":3000},{"img":"api-tokens","cam":[1.3,0.55,0.4],"cur":[0.6,0.6],"cap":"Tokens for the REST API, with only the permissions you give them.","ms":2800},{"img":"dashboard-dark","cam":[1,0.5,0],"cur":null,"cap":"Light or dark, in five languages, on a phone too.","ms":2400}]}},"order":["glance","site","narrow","live","setup","team"],"imgs":{"dashboard":{"src":"/img/shots/dashboard.webp?v=92cd8d7fd5","ar":0.625,"url":"stats.example.com/dashboard"},"site":{"src":"/img/shots/site.webp?v=950aa99487","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…"},"site-period":{"src":"/img/shots/site-period.webp?v=a1e3b36b27","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…"},"site-filter-menu":{"src":"/img/shots/site-filter-menu.webp?v=843067b5e8","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…"},"site-filter-values":{"src":"/img/shots/site-filter-values.webp?v=8cce006e8f","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…"},"site-filtered":{"src":"/img/shots/site-filtered.webp?v=2243c1a293","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…?range=3m&filter_utm_campaign=autumn-blend…"},"site-realtime":{"src":"/img/shots/site-realtime.webp?v=020648b38a","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…?tab=realtime"},"site-geo":{"src":"/img/shots/site-geo.webp?v=b7d5a506db","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…?tab=geo"},"sites":{"src":"/img/shots/sites.webp?v=bba6b8ebc8","ar":0.625,"url":"stats.example.com/sites"},"site-create":{"src":"/img/shots/site-create.webp?v=4767d6bf9e","ar":0.625,"url":"stats.example.com/sites"},"site-snippet":{"src":"/img/shots/site-snippet.webp?v=31ace59ff4","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…"},"site-events":{"src":"/img/shots/site-events.webp?v=e43d421282","ar":0.625,"url":"stats.example.com/sites/1f9e81d5…?tab=events"},"users":{"src":"/img/shots/users.webp?v=bee63531be","ar":0.625,"url":"stats.example.com/users"},"sso":{"src":"/img/shots/sso.webp?v=41a8a4b2b8","ar":0.625,"url":"stats.example.com/settings/sso"},"api-tokens":{"src":"/img/shots/api-tokens.webp?v=aab65f297b","ar":0.625,"url":"stats.example.com/settings/api-tokens"},"dashboard-dark":{"src":"/img/shots/dashboard-dark.webp?v=39324c4c80","ar":0.625,"url":"stats.example.com/dashboard"}}}</script></div>      <div class="annot annot-l" aria-hidden="true">real screens, in motion<svg viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8 C 22 10, 44 22, 60 40 M47 40 L61 41 L60 28"/></svg></div>
+    </div>
+    <div class="agents">
+      Measures
+      <ul><li>static sites</li><li>WordPress</li><li>Laravel</li><li>single-page apps</li><li>docs</li><li>shops</li><li>any page with a script tag</li></ul>
+    </div>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why</span>
+      <h2 id="your-visitors-are-your-business-not-somebody-else-s">Your visitors are your business,<br>not somebody else’s.</h2>
+      <p>Hosted analytics send every visit to a third party, and the free ones pay for themselves with what they learn. IndieStats is a Laravel app like yours: it runs next to your sites, keeps every pageview in your database, and answers the questions you actually ask — in two clicks.</p>
+    </div>
+    <div class="trio">
+      <div class="card reveal">
+        <div class="was">“who else sees my visitors?”</div>
+        <h3 id="nobody-else">Nobody else</h3>
+        <p>No cookies and no third parties: a random ID per browser, and IP addresses kept only to find the country, deleted with the pageviews.</p>
+      </div>
+      <div class="card reveal">
+        <div class="was">“can I see all my sites together?”</div>
+        <h3 id="every-site-one-place">Every site, one place</h3>
+        <p>As many sites as you run, each with its own domains and code, side by side on one dashboard. No price per site or per pageview.</p>
+      </div>
+      <div class="card reveal">
+        <div class="was">“did the campaign work on phones?”</div>
+        <h3 id="answers-in-two-clicks">Answers in two clicks</h3>
+        <p>Pick the period, add a filter: every figure, chart and table follows, and every number is set against the period before.</p>
       </div>
     </div>
   </div>
-
-  <footer>
-    <p>Version <a href="https://github.com/andreapollastri/indiestats/releases/tag/1.0.1" target="_blank"
-        rel="noopener">1.0.1</a> · Open source · MIT · <a href="https://github.com/andreapollastri/indiestats"
-        target="_blank" rel="noopener">GitHub</a></p>
-    <p>Made by <a href="https://web.ap.it" target="_blank" rel="noopener">Andrea Pollastri</a></p>
-  </footer>
-
-  <script>
-    (function () {
-      const hamburger = document.getElementById('hamburger');
-      const navLinks = document.getElementById('nav-links');
-
-      hamburger.addEventListener('click', () => {
-        const open = navLinks.classList.toggle('open');
-        hamburger.classList.toggle('open', open);
-        hamburger.setAttribute('aria-expanded', open);
-      });
-
-      navLinks.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          navLinks.classList.remove('open');
-          hamburger.classList.remove('open');
-          hamburger.setAttribute('aria-expanded', 'false');
-        });
-      });
-
-      async function copyText(text, button) {
-        try {
-          if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          }
-          button.textContent = 'Copied';
-          button.classList.add('copied');
-          setTimeout(() => {
-            button.textContent = 'Copy';
-            button.classList.remove('copied');
-          }, 1600);
-        } catch (_) {
-          button.textContent = 'Select manually';
-        }
-      }
-
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', () => {
-          const pre = button.parentElement.querySelector('pre');
-          if (pre) copyText(pre.textContent, button);
-        });
-      });
-
-      const sections = [...document.querySelectorAll('.docs-main section[id]')];
-      const sideLinks = [...document.querySelectorAll('.docs-nav a')];
-
-      function setActive() {
-        const y = window.scrollY + 120;
-        let current = sections[0]?.id;
-        for (const section of sections) {
-          if (section.offsetTop <= y) current = section.id;
-        }
-        sideLinks.forEach((link) => {
-          link.classList.toggle('active', link.getAttribute('href') === '#' + current);
-        });
-      }
-
-      setActive();
-      window.addEventListener('scroll', setActive, { passive: true });
-    })();
-  </script>
-  <script async src="https://stats.misterdev.it/i/d5ae6205-94b4-4fe8-b031-9e514a54f401.js"></script>
-  <noscript><img src="https://stats.misterdev.it/collect/pixel.gif?k=d5ae6205-94b4-4fe8-b031-9e514a54f401&p=/" width="1"
-      height="1" /></noscript>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="feature">
+      <div class="feature-text reveal">
+        <span class="eyebrow">01 — Analytics</span>
+        <h2 id="one-site-nine-ways-to-look-at-it">One site, nine ways to look at it</h2>
+        <p>The Summary puts six figures against the period before, a chart day by day, the top pages and sources. Then a tab for each question: what was read, where people came from, which campaign brought them, on what device, from which country, and what they did.</p>
+        <ul class="ticks">
+          <li><strong>Periods</strong> — today and yesterday hour by hour, up to a year, or any two days</li>
+          <li><strong>Your time zone</strong> — “today” starts at your midnight, not the server’s</li>
+          <li><strong>Tables on the server</strong> — sorted, searched and paginated, quick on millions of rows</li>
+          <li><strong>⌘K</strong> — any site or page, from anywhere</li>
+        </ul>
+        <a class="more" href="/docs/statistics/">Reading the statistics <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="feature-media reveal">
+        <div class="frame" data-video><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/1f9e81d5…</span></div><video autoplay loop muted playsinline preload="metadata" poster="/media/explore.jpg?v=4d28792fb9" width="1280" height="800" aria-label="A recording of a site in IndieStats: the period goes from 7 to 30 days, a filter on one source is added, then the Geography and Real time tabs open"><source src="/media/explore.webm?v=621062003c" type="video/webm"><source src="/media/explore.mp4?v=d723c71ba2" type="video/mp4"></video><button type="button" class="video-toggle" aria-label="Pause the video"><svg class="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h3v16H7zM14 4h3v16h-3z"/></svg><svg class="play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span class="label">Pause</span></button></div>
+        <div class="media-note" style="left:-30px;bottom:-70px" aria-hidden="true">recorded, not drawn<svg viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40 C 24 34, 44 22, 62 8 M50 6 L63 7 L60 20"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="feature flip">
+      <div class="feature-text reveal">
+        <span class="eyebrow">02 — Filters</span>
+        <h2 id="twenty-one-filters-and-everything-follows">Twenty-one filters, and everything follows</h2>
+        <p>Page, source, campaign, event, device, browser, language, country, network, a single visitor: pick a filter, choose among the values found in your data, and every tab, chart, real-time count and export narrows to it. A click on a row of any table filters by it too.</p>
+        <ul class="ticks">
+          <li>Filters stack, and stay in the address — bookmark a view, send it</li>
+          <li>Visitors who sent an event: the funnel behind a goal</li>
+          <li>Humans and crawlers told apart</li>
+        </ul>
+        <a class="more" href="/docs/filters/">Every filter <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="feature-media reveal">
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/1f9e81d5…?range=3m&amp;filter_utm_campaign=autumn-blend…</span></div><a href="/img/shots/site-filtered.webp?v=2243c1a293" data-zoom aria-label="Open the full screenshot: A site filtered by one campaign and by mobile devices: the figures, the chart and the tables follow"><img src="/img/shots/site-filtered.webp?v=2243c1a293" srcset="/img/shots/site-filtered-1080.webp?v=4a7200351e 1080w, /img/shots/site-filtered.webp?v=2243c1a293 2880w" sizes="(max-width: 980px) 100vw, 780px" width="2880" height="1800" alt="A site filtered by one campaign and by mobile devices: the figures, the chart and the tables follow" loading="lazy" decoding="async"></a></div>        <div class="media-note" style="left:-30px;bottom:-70px" aria-hidden="true">one campaign, phones only<svg viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40 C 24 34, 44 22, 62 8 M50 6 L63 7 L60 20"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="feature">
+      <div class="feature-text reveal">
+        <span class="eyebrow">03 — Events and goals</span>
+        <h2 id="what-people-do-not-only-what-they-read">What people do, not only what they read</h2>
+        <p>One line from any page sends an event, with up to twenty properties. A goal follows an event and counts its conversions and the visitors who reached it — for any period, with any filter.</p>
+        <ul class="ticks">
+          <li>Add to cart, checkout, purchase: a funnel in three goals</li>
+          <li>An event log with every occurrence and its properties</li>
+          <li>Outbound clicks and on-site searches, without a line of code</li>
+        </ul>
+        <a class="more" href="/docs/events-goals/">Events and goals <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="feature-media reveal">
+        <div class="term" data-term data-prompt="&gt;"><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" data-term-title>your page — the browser console</span><span class="term-actions"><button type="button" data-term-replay aria-label="Replay"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span></button><button type="button" data-term-copy aria-label="Copy the commands" data-text="indiestats.track(&#039;purchase&#039;, {"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copy</span></button></span></div><pre class="term-body" tabindex="0" aria-label="your page — the browser console"><span class="term-line"><span class="term-prompt">&gt;</span> <span class="term-cmd">indiestats.track(&#039;purchase&#039;, {</span></span><span class="term-line"><span class="t-dim">    plan: </span><span class="t-lime">&#039;pro&#039;</span><span class="t-dim">,</span></span><span class="term-line"><span class="t-dim">    price: </span><span class="t-key">29.99</span><span class="t-dim">,</span></span><span class="term-line"><span class="t-dim">    currency: </span><span class="t-lime">&#039;EUR&#039;</span><span class="t-dim">,</span></span><span class="term-line"><span class="t-dim">});</span></span><span class="term-line"><span class="t-dim">POST </span><span class="t-key">/collect/event</span><span class="t-ok">  200 </span><span class="t-dim">{&quot;ok&quot;: true}</span></span><span class="term-line"><span class="t-dim">Goal </span><span class="t-key">Purchases</span><span class="t-dim"> · 214 conversions · 202 visitors in 30 days</span></span></pre><script type="application/json" class="term-script">[{"c":"indiestats.track('purchase', {"},{"o":[["    plan: ","dim"],["'pro'","lime"],[",","dim"]],"d":120},{"o":[["    price: ","dim"],["29.99","key"],[",","dim"]],"d":120},{"o":[["    currency: ","dim"],["'EUR'","lime"],[",","dim"]],"d":120},{"o":[["});","dim"]],"d":120},{"wait":500},{"o":[["POST ","dim"],["/collect/event","key"],["  200 ","ok"],["{\"ok\": true}","dim"]],"d":600},{"o":[["Goal ","dim"],["Purchases","key"],[" · 214 conversions · 202 visitors in 30 days","dim"]],"d":700}]</script></div>      </div>
+    </div>
+  </div>
+</section>
+<section class="section section-alt" id="screens">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">04 — The interface</span>
+      <h2 id="a-new-interface-light-and-dark-on-a-phone-too">A new interface, light and dark, on a phone too</h2>
+      <p>Version 2 is written again on <a href="https://ui.shadcn.com/">shadcn/ui</a>, in five languages, with <kbd>⌘K</kbd> to jump anywhere and every date in your time zone.</p>
+    </div>
+        <div class="tour-tabs" role="tablist" aria-label="The interface" data-tabs>
+      <button type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true" tabindex="0">Dashboard</button><button type="button" role="tab" id="tab-site" aria-controls="panel-site" aria-selected="false" tabindex="-1">A site</button><button type="button" role="tab" id="tab-site-content" aria-controls="panel-site-content" aria-selected="false" tabindex="-1">Content</button><button type="button" role="tab" id="tab-site-utm" aria-controls="panel-site-utm" aria-selected="false" tabindex="-1">Campaigns</button><button type="button" role="tab" id="tab-site-tech" aria-controls="panel-site-tech" aria-selected="false" tabindex="-1">Technology</button><button type="button" role="tab" id="tab-site-events" aria-controls="panel-site-events" aria-selected="false" tabindex="-1">Events</button><button type="button" role="tab" id="tab-site-geo-dark" aria-controls="panel-site-geo-dark" aria-selected="false" tabindex="-1">Dark</button>    </div>
+          <div class="tour-panel" role="tabpanel" id="panel-dashboard" aria-labelledby="tab-dashboard">
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/dashboard</span></div><a href="/img/shots/dashboard.webp?v=92cd8d7fd5" data-zoom aria-label="Open the full screenshot: The Dashboard screen of IndieStats"><img src="/img/shots/dashboard.webp?v=92cd8d7fd5" srcset="/img/shots/dashboard-1080.webp?v=ae0d9d723b 1080w, /img/shots/dashboard.webp?v=92cd8d7fd5 2880w" sizes="(max-width: 1200px) 100vw, 1150px" width="2880" height="1800" alt="The Dashboard screen of IndieStats" loading="lazy" decoding="async"></a></div>        <p>Every site: the figures of the period, who is online, a trend per site, the latest pageviews.</p>
+      </div>
+          <div class="tour-panel" role="tabpanel" id="panel-site" aria-labelledby="tab-site" hidden>
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/1f9e81d5…</span></div><a href="/img/shots/site.webp?v=950aa99487" data-zoom aria-label="Open the full screenshot: The A site screen of IndieStats"><img src="/img/shots/site.webp?v=950aa99487" srcset="/img/shots/site-1080.webp?v=34f25c904c 1080w, /img/shots/site.webp?v=950aa99487 2880w" sizes="(max-width: 1200px) 100vw, 1150px" width="2880" height="1800" alt="The A site screen of IndieStats" loading="lazy" decoding="async"></a></div>        <p>Six figures against the period before, a chart day by day, the top pages and sources.</p>
+      </div>
+          <div class="tour-panel" role="tabpanel" id="panel-site-content" aria-labelledby="tab-site-content" hidden>
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/73698cea…?tab=content</span></div><a href="/img/shots/site-content.webp?v=33c00c2261" data-zoom aria-label="Open the full screenshot: The Content screen of IndieStats"><img src="/img/shots/site-content.webp?v=33c00c2261" srcset="/img/shots/site-content-1080.webp?v=fa1e69df1b 1080w, /img/shots/site-content.webp?v=33c00c2261 2880w" sizes="(max-width: 1200px) 100vw, 1150px" width="2880" height="1800" alt="The Content screen of IndieStats" loading="lazy" decoding="async"></a></div>        <p>Pages, titles and on-site searches, with bars that show each one’s share.</p>
+      </div>
+          <div class="tour-panel" role="tabpanel" id="panel-site-utm" aria-labelledby="tab-site-utm" hidden>
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/1f9e81d5…?tab=utm</span></div><a href="/img/shots/site-utm.webp?v=1993891c3a" data-zoom aria-label="Open the full screenshot: The Campaigns screen of IndieStats"><img src="/img/shots/site-utm.webp?v=1993891c3a" srcset="/img/shots/site-utm-1080.webp?v=502a4ad254 1080w, /img/shots/site-utm.webp?v=1993891c3a 2880w" sizes="(max-width: 1200px) 100vw, 1150px" width="2880" height="1800" alt="The Campaigns screen of IndieStats" loading="lazy" decoding="async"></a></div>        <p>UTM source, medium, campaign, term and content, side by side.</p>
+      </div>
+          <div class="tour-panel" role="tabpanel" id="panel-site-tech" aria-labelledby="tab-site-tech" hidden>
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/1f9e81d5…?tab=tech</span></div><a href="/img/shots/site-tech.webp?v=683544ef7f" data-zoom aria-label="Open the full screenshot: The Technology screen of IndieStats"><img src="/img/shots/site-tech.webp?v=683544ef7f" srcset="/img/shots/site-tech-1080.webp?v=4ef46d0145 1080w, /img/shots/site-tech.webp?v=683544ef7f 2880w" sizes="(max-width: 1200px) 100vw, 1150px" width="2880" height="1800" alt="The Technology screen of IndieStats" loading="lazy" decoding="async"></a></div>        <p>Browsers and versions, systems, devices, languages, time zones and networks.</p>
+      </div>
+          <div class="tour-panel" role="tabpanel" id="panel-site-events" aria-labelledby="tab-site-events" hidden>
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/1f9e81d5…?tab=events</span></div><a href="/img/shots/site-events.webp?v=e43d421282" data-zoom aria-label="Open the full screenshot: The Events screen of IndieStats"><img src="/img/shots/site-events.webp?v=e43d421282" srcset="/img/shots/site-events-1080.webp?v=d5ce9246fa 1080w, /img/shots/site-events.webp?v=e43d421282 2880w" sizes="(max-width: 1200px) 100vw, 1150px" width="2880" height="1800" alt="The Events screen of IndieStats" loading="lazy" decoding="async"></a></div>        <p>Goals with their conversions, the events of the period and the event log.</p>
+      </div>
+          <div class="tour-panel" role="tabpanel" id="panel-site-geo-dark" aria-labelledby="tab-site-geo-dark" hidden>
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/1f9e81d5…?tab=geo</span></div><a href="/img/shots/site-geo-dark.webp?v=fca6ac0d67" data-zoom aria-label="Open the full screenshot: The Dark screen of IndieStats"><img src="/img/shots/site-geo-dark.webp?v=fca6ac0d67" srcset="/img/shots/site-geo-dark-1080.webp?v=b9085c79b4 1080w, /img/shots/site-geo-dark.webp?v=fca6ac0d67 2880w" sizes="(max-width: 1200px) 100vw, 1150px" width="2880" height="1800" alt="The Dark screen of IndieStats" loading="lazy" decoding="async"></a></div>        <p>Light, dark, or the system’s.</p>
+      </div>
+      </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="feature flip">
+      <div class="feature-text reveal">
+        <span class="eyebrow">05 — The team</span>
+        <h2 id="sign-in-with-the-account-you-already-have">Sign in with the account you already have</h2>
+        <p>Connect any OpenID Connect provider: people sign in with their company account, are created at their first sign-in if you want, and get their role from a group. Or keep passwords, with two-factor authentication.</p>
+        <ul class="ticks">
+          <li><strong>Presets</strong> — Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel</li>
+          <li><strong>Single sign-on only</strong> — passwords stay for administrators, as the way back in</li>
+          <li><strong>Base users</strong> — see only the sites assigned to them</li>
+        </ul>
+        <a class="more" href="/docs/single-sign-on/">Single sign-on <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="feature-media reveal">
+        <div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/settings/sso</span></div><a href="/img/shots/sso.webp?v=41a8a4b2b8" data-zoom aria-label="Open the full screenshot: Settings, single sign-on: a Keycloak provider with its callback address, and the switch for single sign-on only"><img src="/img/shots/sso.webp?v=41a8a4b2b8" srcset="/img/shots/sso-1080.webp?v=7f4cb51dac 1080w, /img/shots/sso.webp?v=41a8a4b2b8 2880w" sizes="(max-width: 980px) 100vw, 780px" width="2880" height="1800" alt="Settings, single sign-on: a Keycloak provider with its callback address, and the switch for single sign-on only" loading="lazy" decoding="async"></a></div>      </div>
+    </div>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="feature">
+      <div class="feature-text reveal">
+        <span class="eyebrow">06 — REST API</span>
+        <h2 id="the-same-numbers-for-your-own-code">The same numbers, for your own code</h2>
+        <p>A versioned REST API reads everything the interface shows — summary, time series, 21 breakdowns, countries, events, real time — and manages sites, goals, exports and users. Every route is described with OpenAPI.</p>
+        <ul class="ticks">
+          <li>One token per integration, with only the permissions you give it</li>
+          <li>The same periods and filters as the interface, in your time zone</li>
+          <li>A rate limit per token, and an expiry if you want one</li>
+        </ul>
+        <a class="more" href="/docs/rest-api/">The API <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="feature-media reveal">
+        <div class="term" data-term data-prompt="~$"><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" data-term-title>indiestats — api</span><span class="term-actions"><button type="button" data-term-replay aria-label="Replay"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span></button><button type="button" data-term-copy aria-label="Copy the commands" data-text="curl https://stats.example.com/api/v1/sites/$SITE/summary?range=30d \
+curl …/breakdowns/sources?range=30d&amp;per_page=3"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copy</span></button></span></div><pre class="term-body" tabindex="0" aria-label="indiestats — api"><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">curl https://stats.example.com/api/v1/sites/$SITE/summary?range=30d \</span></span><span class="term-line"><span class="t-dim">  -H </span><span class="t-lime">&quot;Authorization: Bearer $TOKEN&quot;</span></span><span class="term-line"><span class="t-dim">{</span><span class="t-key">&quot;data&quot;</span><span class="t-dim">: {</span><span class="t-key">&quot;totals&quot;</span><span class="t-dim">: {</span><span class="t-key">&quot;visitors&quot;</span><span class="t-dim">: 2526, </span><span class="t-key">&quot;pageviews&quot;</span><span class="t-dim">: 8288, …},</span></span><span class="term-line"><span class="t-dim">  </span><span class="t-key">&quot;previous&quot;</span><span class="t-dim">: {</span><span class="t-key">&quot;totals&quot;</span><span class="t-dim">: {</span><span class="t-key">&quot;visitors&quot;</span><span class="t-dim">: 2044, </span><span class="t-key">&quot;pageviews&quot;</span><span class="t-dim">: 6599, …}}, …}}</span></span><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">curl …/breakdowns/sources?range=30d&amp;per_page=3</span></span><span class="term-line"><span class="t-lime">google    </span><span class="t-dim">2,893 pageviews · 864 visitors</span></span><span class="term-line"><span class="t-lime">direct    </span><span class="t-dim">2,765 pageviews · 903 visitors</span></span><span class="term-line"><span class="t-lime">instagram </span><span class="t-dim">1,423 pageviews · 468 visitors</span></span></pre><script type="application/json" class="term-script">[{"c":"curl https://stats.example.com/api/v1/sites/$SITE/summary?range=30d \\"},{"o":[["  -H ","dim"],["\"Authorization: Bearer $TOKEN\"","lime"]],"d":100},{"o":[["{","dim"],["\"data\"","key"],[": {","dim"],["\"totals\"","key"],[": {","dim"],["\"visitors\"","key"],[": 2526, ","dim"],["\"pageviews\"","key"],[": 8288, …},","dim"]],"d":700},{"o":[["  ","dim"],["\"previous\"","key"],[": {","dim"],["\"totals\"","key"],[": {","dim"],["\"visitors\"","key"],[": 2044, ","dim"],["\"pageviews\"","key"],[": 6599, …}}, …}}","dim"]],"d":100},{"wait":500},{"c":"curl …/breakdowns/sources?range=30d&per_page=3"},{"o":[["google    ","lime"],["2,893 pageviews · 864 visitors","dim"]],"d":600},{"o":[["direct    ","lime"],["2,765 pageviews · 903 visitors","dim"]],"d":100},{"o":[["instagram ","lime"],["1,423 pageviews · 468 visitors","dim"]],"d":100}]</script></div>      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">And also</span>
+      <h2 id="what-running-it-needs">What running it needs</h2>
+    </div>
+    <div class="connectors">
+              <a class="connector reveal" href="/docs/exports/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg><span><b>Excel exports</b><span>Any period and filters, in your language</span></span></a>
+              <a class="connector reveal" href="/docs/geolocation/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg><span><b>Countries and networks</b><span>GeoLite2 and DB-IP, downloaded for you</span></span></a>
+              <a class="connector reveal" href="/docs/sign-in-security/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4M14 13.12c0 2.38 0 6.38-1 8.88M17.29 21.02c.12-.6.43-2.3.5-3.02M2 12a10 10 0 0 1 18-6M2 16h.01M21.8 16c.2-2 .131-5.354 0-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M8.65 22c.21-.66.45-1.32.57-2M9 6.8a6 6 0 0 1 9 5.2v2"/></svg><span><b>Two-factor</b><span>An authenticator app and recovery codes</span></span></a>
+              <a class="connector reveal" href="/docs/users-roles/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span><b>Roles</b><span>Administrators and base users with their sites</span></span></a>
+              <a class="connector reveal" href="/docs/languages-time-zones/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><b>Five languages</b><span>And every day in your time zone</span></span></a>
+              <a class="connector reveal" href="/docs/updates/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span><b>Self-updates</b><span>Nightly, with a backup and a way back</span></span></a>
+              <a class="connector reveal" href="/docs/scheduler-queue-backups/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span><b>Backups and retention</b><span>On the scheduler, to any disk</span></span></a>
+              <a class="connector reveal" href="/docs/cipi/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg><span><b>Cipi</b><span>A server and zero-downtime deploys, in one command</span></span></a>
+          </div>
+  </div>
+</section>
+<section class="section section-alt" id="quickstart">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Quickstart</span>
+      <h2 id="five-steps-a-few-minutes">Five steps, a few minutes</h2>
+      <p>Clone it, set it up, sign in, try the demo if you like — then run it and paste the snippet.</p>
+    </div>
+    <div class="qs" data-qs id="install-player-1"><div><ol class="qs-steps" role="tablist" aria-label="The installation, step by step"><li class="qs-step"><button type="button" role="tab" data-step="0" aria-selected="true" tabindex="0"><b>Clone</b><small>Get the code, on a server with PHP 8.4 and Composer.</small></button></li><li class="qs-step"><button type="button" role="tab" data-step="1" aria-selected="false" tabindex="-1"><b>Set up</b><small>Dependencies, the interface, <code>.env</code>, the key and the database, in one command.</small></button></li><li class="qs-step"><button type="button" role="tab" data-step="2" aria-selected="false" tabindex="-1"><b>Sign in</b><small>The first administrator, then the browser. Change the password at once.</small></button></li><li class="qs-step"><button type="button" role="tab" data-step="3" aria-selected="false" tabindex="-1"><b>Try the demo</b><small>Five sites, a year of traffic, campaigns, goals and live visitors. Optional.</small></button></li><li class="qs-step"><button type="button" role="tab" data-step="4" aria-selected="false" tabindex="-1"><b>Run it</b><small>A worker for the exports, one cron entry for the scheduler. Then paste the snippet.</small></button></li></ol><p class="qs-after">Click the terminal to skip to the end of a step. The full walkthrough is in <a href="/docs/installation/">Installation</a>, production in <a href="/docs/production/">Production</a>.</p></div><div><div class="term" data-term data-prompt="~$"><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" data-term-title>indiestats — clone</span><span class="term-actions"><button type="button" data-term-replay aria-label="Replay"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span></button><button type="button" data-term-copy aria-label="Copy the commands" data-text="git clone https://github.com/andreapollastri/indiestats.git &amp;&amp; cd indiestats"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copy</span></button></span></div><pre class="term-body" tabindex="0" aria-label="indiestats — clone"><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">git clone https://github.com/andreapollastri/indiestats.git &amp;&amp; cd indiestats</span></span><span class="term-line">Cloning into &#039;indiestats&#039;…</span><span class="term-line"><span class="t-dim">Receiving objects: 100%</span><span class="t-ok"> done.</span></span></pre><script type="application/json" class="term-script">[{"c":"git clone https://github.com/andreapollastri/indiestats.git && cd indiestats"},{"o":"Cloning into 'indiestats'…","d":300},{"o":[["Receiving objects: 100%","dim"],[" done.","ok"]],"d":500}]</script></div></div><script type="application/json" class="qs-data">[{"title":"indiestats — clone","script":[{"c":"git clone https://github.com/andreapollastri/indiestats.git && cd indiestats"},{"o":"Cloning into 'indiestats'…","d":300},{"o":[["Receiving objects: 100%","dim"],[" done.","ok"]],"d":500}]},{"title":"indiestats — set up","script":[{"c":"composer run setup"},{"bar":"Installing dependencies from lock file","ms":1200},{"o":[["✓","ok"]," vite build — built in 2.1s"],"d":300},{"o":[["INFO","ok"]," Application key set successfully."],"d":300},{"bar":"Running migrations","ms":900}]},{"title":"indiestats — first administrator","script":[{"c":"php artisan db:seed"},{"o":[["INFO","ok"]," Seeding database."],"d":300},{"o":[["Login: ","dim"],["admin@users.test","key"],[" / ","dim"],["password","key"]],"d":300},{"c":"php artisan serve"},{"o":[["INFO","ok"]," Server running on [http://127.0.0.1:8000]."],"d":400}]},{"title":"indiestats — demo data","script":[{"c":"php artisan migrate:fresh --seed --seeder=DemoDataSeeder"},{"bar":"Five sites, a year of pageviews, events and goals","ms":1600},{"o":[["  ≈ 230,000 pageviews · campaigns · crawlers · a team of five","dim"]],"d":200},{"c":"php artisan db:seed --class=DemoLiveTrafficSeeder"},{"o":[["✓","ok"]," Visitors on every site in the last 30 minutes"],"d":300}]},{"title":"indiestats — run","script":[{"c":"php artisan queue:work --sleep=3 --tries=3"},{"o":[["INFO","ok"]," Processing jobs from the [default] queue."],"d":400},{"c":"crontab -e","p":"~$"},{"o":[["* * * * * cd /path-to-indiestats && php artisan schedule:run \u003E\u003E /dev/null 2\u003E&1","key"]],"d":300},{"o":[["✓","ok"]," Retention, GeoIP downloads, backups and nightly updates run from here."],"d":300}]}]</script></div>    <p style="text-align:center;margin-top:44px"><a class="btn btn-primary" href="/docs/installation/">Read the full guide <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+  </div>
+</section>
+<section class="section" id="questions">
+  <div class="wrap">
+    <div class="section-head reveal"><span class="eyebrow">Questions</span><h2 id="asked-before-installing">Asked before installing</h2></div>
+    <div class="faq">
+      <details><summary>Is IndieStats free?</summary><p>Yes. IndieStats is open source under the MIT license. Install it on as many servers as you like and measure as many sites and pageviews as they can hold: no price per site, no price per pageview, no plan to outgrow. You pay your server.</p></details><details><summary>Does it use cookies?</summary><p>No. Each browser keeps a random ID in <code>localStorage</code>, one per site, and a random ID per tab in <code>sessionStorage</code> — nothing that names a person, and nothing shared with anyone else. IP addresses are kept only to find the country and the network, and are deleted with the pageviews. <a href="/docs/what-is-collected/">Every field</a> is documented; what your privacy notice says is still yours to get right.</p></details><details><summary>What do I need to run it?</summary><p>A server with PHP 8.4 and Composer, a database Laravel supports (SQLite is fine to start; MySQL, MariaDB or PostgreSQL for busy sites), a queue worker for the exports and a cron entry for the scheduler. Node is needed only to change the interface: the built files are part of every release. <a href="https://cipi.sh/">Cipi</a> sets a server up with one command.</p></details><details><summary>Which sites can I measure?</summary><p>Any page that can load a script: static sites, WordPress, Laravel and other frameworks, single-page apps, documentation, shops. Each site lists the domains allowed to send data, so nobody else can fill your statistics.</p></details><details><summary>I run version 1. What happens to my data?</summary><p>It stays where it is, and so does the tracking code on your sites. An installation of 1.0.0 or newer updates itself to 2.0.0 — the update adds three tables for tokens and single sign-on, and nothing else changes in the database. The <a href="/docs/upgrading/">upgrade guide</a> says what is new and what to check.</p></details><details><summary>Can my team sign in with their company accounts?</summary><p>Yes: any OpenID Connect provider — Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and others. Accounts can be created at the first sign-in, limited to your email domains, with roles read from groups. Or keep passwords, with two-factor authentication.</p></details><details><summary>Can I get the numbers out?</summary><p>As an Excel file for any period and filters, in your language; and through a REST API described with OpenAPI, with tokens that can only do what you allow them.</p></details>    </div>
+  </div>
+</section>
+<section class="cta-band">
+  <svg class="sketch-ring" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C76 3 97 22 96 50S74 97 48 96 3 76 4 49 26 5 52 6" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round"/></svg>
+  <svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg>  <h2 id="know-your-visitors-not-who-they-are">Know your visitors. Not who they are.</h2>
+  <p>Open source, MIT. One Laravel app, your server, your database.</p>
+  <div style="margin-top:32px"><div class="install"><span class="prompt" aria-hidden="true">$</span><code id="install-cta">git clone https://github.com/andreapollastri/indiestats.git &amp;&amp; cd indiestats &amp;&amp; composer run setup</code><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div></div>
+  <div class="hero-cta"><a class="btn btn-primary" href="/docs/installation/">Get started <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="https://github.com/andreapollastri/indiestats"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg> Star on GitHub</a></div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span></a>
+        <p>Web analytics from your own server, about visitors who stay anonymous.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/tracking/">Tracking</a></li><li><a href="/docs/statistics/">Statistics</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li><li><a href="/docs/rest-api/">REST API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/indiestats">GitHub</a></li><li><a href="https://github.com/andreapollastri/indiestats/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/andreapollastri/indiestats/releases">Releases</a></li><li><a href="https://github.com/andreapollastri/indiestats/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://larapilot.web.ap.it/">Larapilot</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li><li><a href="https://newsletter.web.ap.it/">Newsletter</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — snippet, filters, goals, API…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=01621b8d6f" defer></script>
 </body>
-
 </html>

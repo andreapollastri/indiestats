@@ -1,0 +1,1035 @@
+# IndieStats 2.0.0 — the documentation
+
+Source: https://indiestats.web.ap.it/
+
+# IndieStats — Web analytics you host yourself
+
+URL: https://indiestats.web.ap.it/
+
+IndieStats is open-source, self-hosted web analytics built with Laravel: many sites, real time, 21 filters, events and goals, Excel exports, single sign-on and a REST API — no cookies, no third parties.
+
+v2.0.0A new interface, single sign-on and a REST API
+ Know your visitors.Not who they are.
+
+ IndieStats is web analytics you host yourself: every site you run in one place, pageviews and sources, campaigns and countries, events and goals, in real time and over any period. No cookies, no third parties — a Laravel app on your server, open source, yours.
+
+ Install IndieStats
+ Watch it work
+
+ $git clone https://github.com/andreapollastri/indiestats.git && cd indiestats && composer run setup
+ then paste one line on your pages
+
+ Add a site. Paste the snippet. Read the numbers.
+
+ real screens, in motion
+
+ Measures
+ static sites
+WordPress
+Laravel
+single-page apps
+docs
+shops
+any page with a script tag
+
+ Why
+ Your visitors are your business,
+not somebody else’s.
+
+ Hosted analytics send every visit to a third party, and the free ones pay for themselves with what they learn. IndieStats is a Laravel app like yours: it runs next to your sites, keeps every pageview in your database, and answers the questions you actually ask — in two clicks.
+
+ “who else sees my visitors?”
+
+ Nobody else
+
+ No cookies and no third parties: a random ID per browser, and IP addresses kept only to find the country, deleted with the pageviews.
+
+ “can I see all my sites together?”
+
+ Every site, one place
+
+ As many sites as you run, each with its own domains and code, side by side on one dashboard. No price per site or per pageview.
+
+ “did the campaign work on phones?”
+
+ Answers in two clicks
+
+ Pick the period, add a filter: every figure, chart and table follows, and every number is set against the period before.
+
+ 01 — Analytics
+ One site, nine ways to look at it
+
+ The Summary puts six figures against the period before, a chart day by day, the top pages and sources. Then a tab for each question: what was read, where people came from, which campaign brought them, on what device, from which country, and what they did.
+
+ Periods — today and yesterday hour by hour, up to a year, or any two days
+
+ Your time zone — “today” starts at your midnight, not the server’s
+
+ Tables on the server — sorted, searched and paginated, quick on millions of rows
+
+ ⌘K — any site or page, from anywhere
+
+ Reading the statistics
+
+ recorded, not drawn
+
+ 02 — Filters
+ Twenty-one filters, and everything follows
+
+ Page, source, campaign, event, device, browser, language, country, network, a single visitor: pick a filter, choose among the values found in your data, and every tab, chart, real-time count and export narrows to it. A click on a row of any table filters by it too.
+
+ Filters stack, and stay in the address — bookmark a view, send it
+
+ Visitors who sent an event: the funnel behind a goal
+
+ Humans and crawlers told apart
+
+ Every filter
+
+ one campaign, phones only
+
+ 03 — Events and goals
+ What people do, not only what they read
+
+ One line from any page sends an event, with up to twenty properties. A goal follows an event and counts its conversions and the visitors who reached it — for any period, with any filter.
+
+ Add to cart, checkout, purchase: a funnel in three goals
+
+ An event log with every occurrence and its properties
+
+ Outbound clicks and on-site searches, without a line of code
+
+ Events and goals
+
+ your page — the browser console
+> indiestats.track('purchase', {
+ plan: 'pro',
+ price: 29.99,
+ currency: 'EUR',
+});
+POST /collect/event 200 {"ok": true}
+Goal Purchases · 214 conversions · 202 visitors in 30 days
+
+ 04 — The interface
+ A new interface, light and dark, on a phone too
+
+ Version 2 is written again on shadcn/ui, in five languages, with ⌘K to jump anywhere and every date in your time zone.
+
+ Every site: the figures of the period, who is online, a trend per site, the latest pageviews.
+
+ Six figures against the period before, a chart day by day, the top pages and sources.
+
+ Pages, titles and on-site searches, with bars that show each one’s share.
+
+ UTM source, medium, campaign, term and content, side by side.
+
+ Browsers and versions, systems, devices, languages, time zones and networks.
+
+ Goals with their conversions, the events of the period and the event log.
+
+ Light, dark, or the system’s.
+
+ 05 — The team
+ Sign in with the account you already have
+
+ Connect any OpenID Connect provider: people sign in with their company account, are created at their first sign-in if you want, and get their role from a group. Or keep passwords, with two-factor authentication.
+
+ Presets — Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel
+
+ Single sign-on only — passwords stay for administrators, as the way back in
+
+ Base users — see only the sites assigned to them
+
+ Single sign-on
+
+ 06 — REST API
+ The same numbers, for your own code
+
+ A versioned REST API reads everything the interface shows — summary, time series, 21 breakdowns, countries, events, real time — and manages sites, goals, exports and users. Every route is described with OpenAPI.
+
+ One token per integration, with only the permissions you give it
+
+ The same periods and filters as the interface, in your time zone
+
+ A rate limit per token, and an expiry if you want one
+
+ The API
+
+ indiestats — api
+~$ curl https://stats.example.com/api/v1/sites/$SITE/summary?range=30d \
+ -H "Authorization: Bearer $TOKEN"
+{"data": {"totals": {"visitors": 2526, "pageviews": 8288, …},
+ "previous": {"totals": {"visitors": 2044, "pageviews": 6599, …}}, …}}
+~$ curl …/breakdowns/sources?range=30d&per_page=3
+google 2,893 pageviews · 864 visitors
+direct 2,765 pageviews · 903 visitors
+instagram 1,423 pageviews · 468 visitors
+
+ And also
+ What running it needs
+
+ Excel exportsAny period and filters, in your language
+ Countries and networksGeoLite2 and DB-IP, downloaded for you
+ Two-factorAn authenticator app and recovery codes
+ RolesAdministrators and base users with their sites
+ Five languagesAnd every day in your time zone
+ Self-updatesNightly, with a backup and a way back
+ Backups and retentionOn the scheduler, to any disk
+ CipiA server and zero-downtime deploys, in one command
+
+ Quickstart
+ Five steps, a few minutes
+
+ Clone it, set it up, sign in, try the demo if you like — then run it and paste the snippet.
+
+Click the terminal to skip to the end of a step. The full walkthrough is in Installation, production in Production.
+
+indiestats — clone
+~$ git clone https://github.com/andreapollastri/indiestats.git && cd indiestats
+Cloning into 'indiestats'…
+Receiving objects: 100% done.
+
+ Read the full guide
+
+ QuestionsAsked before installing
+
+ Is IndieStats free?
+Yes. IndieStats is open source under the MIT license. Install it on as many servers as you like and measure as many sites and pageviews as they can hold: no price per site, no price per pageview, no plan to outgrow. You pay your server.
+Does it use cookies?
+No. Each browser keeps a random ID in localStorage, one per site, and a random ID per tab in sessionStorage — nothing that names a person, and nothing shared with anyone else. IP addresses are kept only to find the country and the network, and are deleted with the pageviews. Every field is documented; what your privacy notice says is still yours to get right.
+What do I need to run it?
+A server with PHP 8.4 and Composer, a database Laravel supports (SQLite is fine to start; MySQL, MariaDB or PostgreSQL for busy sites), a queue worker for the exports and a cron entry for the scheduler. Node is needed only to change the interface: the built files are part of every release. Cipi sets a server up with one command.
+Which sites can I measure?
+Any page that can load a script: static sites, WordPress, Laravel and other frameworks, single-page apps, documentation, shops. Each site lists the domains allowed to send data, so nobody else can fill your statistics.
+I run version 1. What happens to my data?
+It stays where it is, and so does the tracking code on your sites. An installation of 1.0.0 or newer updates itself to 2.0.0 — the update adds three tables for tokens and single sign-on, and nothing else changes in the database. The upgrade guide says what is new and what to check.
+Can my team sign in with their company accounts?
+Yes: any OpenID Connect provider — Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and others. Accounts can be created at the first sign-in, limited to your email domains, with roles read from groups. Or keep passwords, with two-factor authentication.
+Can I get the numbers out?
+As an Excel file for any period and filters, in your language; and through a REST API described with OpenAPI, with tokens that can only do what you allow them.
+
+ Know your visitors. Not who they are.
+
+ Open source, MIT. One Laravel app, your server, your database.
+
+ $git clone https://github.com/andreapollastri/indiestats.git && cd indiestats && composer run setup
+
+ Get started Star on GitHub
+
+---
+
+# Overview
+
+URL: https://indiestats.web.ap.it/docs/
+
+Everything IndieStats does, and where each part is explained.
+
+Install itClone, set up, sign in: a few minutes on a server with PHP 8.4.
+ Track a siteIts allowed domains and one line of code on its pages.
+ Read the numbersThe dashboard, nine tabs per site, periods, filters, real time.
+ IntegrateSingle sign-on for your team, a REST API for your scripts.
+
+AreaWhat you get
+TrackingA small async script with a pixel for browsers without JavaScript; no cookies — a random ID kept by each browser; pageviews, time on page, outbound clicks, UTM tags, on-site searches, page title, query string, language and time zone
+Events & goalsCustom events with up to 20 properties from any page; goals that follow an event, with conversions and the visitors who reached them
+Many sitesOne dashboard for all of them, with live visitor counts and a trend per site; each site with its own allowed domains and tracking code
+AnalyticsNine tabs per site — Summary, Real time, Content, Traffic, Campaigns, Technology, Geography, Visitors, Events — with every figure compared with the period before
+PeriodsToday and yesterday hour by hour, the last 7 or 30 days, 3, 6 or 12 months, or any two days you pick; days follow each user's time zone
+Filters21 filters with values from your own data, applied to every figure, chart, table, real-time view and export; a click on a row filters by it
+Real timeWho is on a site in the last five minutes, the last thirty minute by minute, and the latest pageviews
+Geography & networksA world map and a country table (MaxMind GeoLite2), and the provider of each connection (DB-IP ASN Lite) — both optional
+ExportsAn Excel file of the period and the filters, one sheet per breakdown, built in the background in the user's language
+PeopleAdministrators and base users who see only the sites assigned to them; two-factor authentication; single sign-on with any OpenID Connect provider
+REST APIVersioned (/api/v1), described with OpenAPI, personal tokens with only the permissions you give them
+Interfaceshadcn/ui on React: light and dark, ⌘K to jump anywhere, on a phone too, in English, Italian, French, German and Spanish
+OperationsData retention, GeoIP and ASN downloads, backups and self-updates on the scheduler; a realistic demo; a test suite that runs in CI
+
+---
+
+# Requirements
+
+URL: https://indiestats.web.ap.it/docs/requirements/
+
+PHP 8.4 or newer with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)Composer 2Node.js 22 (or 20.19+)…
+
+PHP 8.4 or newer with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)
+Composer 2
+Node.js 22 (or 20.19+) and npm — only to build the interface; the built files are part of every release
+SQLite (the default), MySQL/MariaDB or PostgreSQL
+A queue worker for the Excel exports and a cron entry for the scheduler
+tar, to unpack the GeoIP database
+
+---
+
+# Installation
+
+URL: https://indiestats.web.ap.it/docs/installation/
+
+From an empty folder to the first sign-in.
+
+Terminal
+git clone https://github.com/andreapollastri/indiestats.git
+cd indiestats
+composer run setup
+
+composer run setup installs the PHP and Node dependencies, builds the interface, creates .env, generates the application key and runs the migrations (SQLite by default: set DB_* in .env first for another database).
+
+Create the first administrator — nobody can sign up on their own, administrators add people from Users:
+
+Terminal
+php artisan db:seed # admin@users.test / password — change both after signing in
+
+Serve the application (php artisan serve, or Laravel Herd) and sign in. In production, set APP_URL to the address the tracking code will use, and start a queue worker and the scheduler: see Production.
+
+Step by step, without the setup script:
+
+Terminal
+composer install
+npm install && npm run build
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite # SQLite only
+php artisan migrate
+php artisan db:seed
+
+---
+
+# Try the demo
+
+URL: https://indiestats.web.ap.it/docs/demo/
+
+Five sites and a year of traffic, to see every screen at work.
+
+The demo seeder builds a realistic, self-contained dataset: every screen has something to show without installing the snippet anywhere.
+
+Terminal
+php artisan migrate:fresh --seed --seeder=DemoDataSeeder
+
+Sign in as admin@users.test / password. You get:
+
+Five fictional sites with different audiences: a developer blog (Pixel Notes), open-source docs (Trailhead Docs), a European coffee shop (Northwind Coffee), a SaaS landing page (Fieldnote) and a design studio (Lumen Studio).
+About 230,000 pageviews over the last year, with growth, weekly and seasonal patterns, local time of day, returning visitors and multi-page sessions.
+Coherent visitors: country, language, time zone, provider, device, operating system and browser match each other, and browser versions age over the year.
+Campaigns and spikes: newsletter and paid-social campaigns, search ads, a Hacker News front page, a Reddit post and a Product Hunt launch.
+Goals and funnels: add to cart → checkout → purchase, signups, downloads and contact forms, with event properties.
+Crawlers (Googlebot, Bingbot, Applebot…), on-site searches and outbound clicks.
+A team of four more people, administrators and base users, with their languages and sites.
+Live activity in the last 30 minutes, so the real-time views have something to show.
+
+Seeding takes about ten seconds on SQLite. The data is always the same, uses .example domains and documentation IP ranges, and never points at real websites or people. Running the seeder again replaces only the demo sites.
+
+The real-time views show the last few minutes, so they empty out after a while. Fill them again before showing IndieStats to somebody:
+
+Terminal
+php artisan db:seed --class=DemoLiveTrafficSeeder
+
+Both demo seeders refuse to run when APP_ENV=production. For random bulk data, FakeDataSeeder creates five sites with 3,000 pageviews each over 18 months; it runs with php artisan db:seed when SEED_FAKE_DATA=true.
+
+---
+
+# Tracking your sites
+
+URL: https://indiestats.web.ap.it/docs/tracking/
+
+A site, its allowed domains, and one line of code on its pages.
+
+Add a site
+
+Sites → Add site: a name, and the domains allowed to send data, separated by commas (example.com, shop.example.com). Subdomains of an allowed domain are accepted too. Data from any other origin is refused, so always list the domains in production.
+
+Install the snippet
+
+The tracking code comes right after, and is always one click away on the site's page (the </> button). Paste it before the closing </body> tag of every page, or once in your shared layout:
+
+html
+<script async src="https://stats.example.com/i/1f9e81d5-d8d4-4fe2-95bc-0d7c546d647b.js"></script>
+<noscript><img src="https://stats.example.com/collect/pixel.gif?k=1f9e81d5-d8d4-4fe2-95bc-0d7c546d647b&p=/" width="1" height="1" alt="" /></noscript>
+
+The address is your APP_URL; the UUID is the site's public key. IndieStats sets no cookies. The first visits show up within seconds.
+
+Local development
+
+When APP_ENV=local, localhost and 127.0.0.1 are accepted as extra origins for every site. TRACKING_EXTRA_ALLOWED_HOSTS replaces them (an empty value turns them off). If your pages are served over HTTPS, APP_URL must be HTTPS too, or the browser blocks the script as mixed content.
+
+---
+
+# Events and goals
+
+URL: https://indiestats.web.ap.it/docs/events-goals/
+
+What visitors do besides reading: sent from your pages, followed as goals.
+
+From any page with the snippet:
+
+javascript
+indiestats.track('signup');
+
+indiestats.track('purchase', {
+ plan: 'pro',
+ price: 29.99,
+ currency: 'EUR',
+});
+
+An event takes up to 20 properties — strings, numbers or booleans, stored as text. The Events tab lists the events of the period, the visitors who sent them, and an event log with every occurrence, newest first, and its properties.
+
+A goal follows one event: give it a name and the event it follows (Add goal on the Events tab). Its conversions and the visitors who reached it are counted for any period and with any filter; a filter on an event narrows every other tab to the visitors who sent it.
+
+---
+
+# What is collected
+
+URL: https://indiestats.web.ap.it/docs/what-is-collected/
+
+Every field IndieStats stores, where it comes from, and how long it stays.
+
+DataSourceNotes
+Visitor IDA random UUID in localStoragePer site and browser; no cookies
+Session IDA random UUID in sessionStoragePer tab; stored for analysis, not shown as a filter
+Path, page title, query stringThe pageSearch terms are read from the q, query and s parameters
+Referrer and sourcedocument.referrer at the first page of the sessionTold apart as direct, a known source (google, reddit, twitter…) or the referring host
+UTM tagsThe address of the first pageutm_source, utm_medium, utm_campaign, utm_term, utm_content
+Language, time zoneThe browsernavigator.language and the IANA time zone
+Browser, version, operating system, device, crawlerThe User-AgentCrawlers keep their name, such as Googlebot
+CountryA GeoLite2 lookup of the IP addressOptional: needs the GeoIP database
+Network (ASN and organization)A DB-IP ASN Lite lookup of the IP addressOptional: needs the ASN database
+IP addressThe requestStored with the pageview for the lookups above, and deleted with it
+Time on pageSent when the tab is hidden or closedSeconds, up to 24 hours
+Outbound clicksClicks on links to other hostsThe target and the page
+
+Every pageview carries the source of the session's first page, so moving between the pages of a site never shows up as a traffic source.
+
+Raw pageviews, events and outbound clicks are deleted after ANALYTICS_RETENTION_DAYS (375 by default) by a nightly job. Sites and goals are kept.
+
+---
+
+# Reading the statistics
+
+URL: https://indiestats.web.ap.it/docs/statistics/
+
+The dashboard, the nine tabs of a site, periods and real time.
+
+The Dashboard shows every site you can see: visitors and pageviews of the period against the period before, who is online right now, a trend for each site, and the latest pageviews across all of them.
+
+A site opens on its Summary: visitors, pageviews, time on page, pages per visitor, outbound clicks and outbound rate, each one against the period before, a chart day by day (hour by hour for a single day), and the top pages and sources.
+
+TabWhat it shows
+SummaryThe figures above, the chart, top pages and top sources
+Real timeActive visitors and pageviews in the last five minutes, the last thirty minute by minute, the latest pageviews; refreshed every ten seconds
+ContentPages, page titles, query strings and on-site searches
+TrafficSources and outbound links
+CampaignsUTM source, medium, campaign, term and content
+TechnologyBrowsers and their versions, operating systems, devices, languages, time zones and networks
+GeographyA world map and the countries, with their names in your language
+VisitorsVisitor IDs, and humans against bots and crawlers
+EventsGoals, the events of the period and the event log
+
+Tables are sorted, searched and paginated on the server, so a site with millions of pageviews stays quick. A click on a value filters every tab by it.
+
+Periods
+
+Today and Yesterday (hour by hour), the last 7 or 30 days, the last 3, 6 or 12 months, or any two days picked on the calendar — up to two years. Every figure is compared with the period of the same length just before. Periods and days begin at midnight in the time zone of whoever is looking.
+
+Going anywhere
+
+⌘K (Ctrl K) opens the command palette: a site, a page, a new site, the theme. The sidebar lists your sites with their colour; the period, the filters and the tab are in the address, so a view can be bookmarked or sent to a colleague.
+
+---
+
+# Filters
+
+URL: https://indiestats.web.ap.it/docs/filters/
+
+Twenty-one ways to narrow every figure, chart, table and export.
+
+Filter on any site opens the list of what can be filtered, grouped; pick one and choose among the values found in your data, or type to search them. Filters narrow every tab, chart, table, real-time view and export, and stay in the address.
+
+FilterWhat it matches
+Page · Page title · Query stringThe path, document.title and the query string of the page
+Search termThe on-site search
+EventVisitors who sent a custom event
+SourceThe source or referring host of the session
+UTM source · medium · campaign · term · contentCampaign tags
+Device · Browser · Browser version · Operating systemFrom the User-Agent
+Language · Time zoneFrom the browser
+Country · NetworkGeoIP country and ASN
+Visitor · Visitor typeOne visitor ID, or humans against bots
+
+---
+
+# Excel exports
+
+URL: https://indiestats.web.ap.it/docs/exports/
+
+Export on a site builds an Excel file (XLSX) of the period and the filters on screen: a summary sheet and one sheet per breakdown, with titles, headers and…
+
+Export on a site builds an Excel file (XLSX) of the period and the filters on screen: a summary sheet and one sheet per breakdown, with titles, headers and country names in the language of whoever asked for it. The file is built on the queue — a worker must be running — and offered for download as soon as it is ready. Downloads expire after seven days.
+
+Exports can also be asked for through the REST API.
+
+---
+
+# Users and roles
+
+URL: https://indiestats.web.ap.it/docs/users-roles/
+
+Administrators add people from Users: name, email, password, role and — for base users — the sites they see. People who sign in through single sign-on can …
+
+RoleCan do
+AdministratorSee and manage every site, manage users, set up geolocation and single sign-on, install updates
+Base userSee the sites assigned to them, with their goals
+
+Administrators add people from Users: name, email, password, role and — for base users — the sites they see. People who sign in through single sign-on can be created at their first sign-in. A user who created sites cannot be deleted, and nobody can take away their own administrator role.
+
+---
+
+# Sign-in and security
+
+URL: https://indiestats.web.ap.it/docs/sign-in-security/
+
+Two-factor authentication: a 6-digit code from an authenticator app (1Password, Google Authenticator, Authy…) after the password, with recovery codes. In S…
+
+Two-factor authentication: a 6-digit code from an authenticator app (1Password, Google Authenticator, Authy…) after the password, with recovery codes. In Settings → Security, which asks for the password once more.
+Password reset by email (configure MAIL_*).
+Sign-in throttling: five attempts a minute for each email and address.
+Nobody signs up alone: accounts come from an administrator, or from single sign-on when a provider is allowed to create them.
+
+Settings gathers what belongs to each person: Preferences (language, time zone, theme), Account (name, email and the accounts at providers they signed in with), Security (password and two-factor authentication) and API tokens. Administrators also find Geolocation and Single sign-on there.
+
+---
+
+# Single sign-on
+
+URL: https://indiestats.web.ap.it/docs/single-sign-on/
+
+Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.
+
+Settings → Single sign-on (administrators) connects any OpenID Connect provider. Presets fill in the usual values for Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and Checkin; any other provider works from its issuer address.
+
+Add a provider and register its callback address at the provider: https://your-indiestats/auth/sso/{name}/callback.
+Paste the client ID and secret. Test the connection reads the provider's configuration without signing anybody in.
+Decide who gets in: only people who already have an account, or everyone the provider vouches for — optionally only from some email domains — as base users or with a role read from a groups claim.
+
+Sign-in uses the Authorization Code flow with PKCE, and ID tokens are verified against the provider's published keys. An account is found by its email only when the provider says the address is verified (or when you trust its addresses), and by the provider's subject from then on. The provider answers for the second factor unless you ask for IndieStats' own too, and signing out of IndieStats can sign out of the provider as well. The last administrator is never demoted by a groups claim.
+
+Single sign-on only turns passwords off for everyone but administrators, who keep them at /login?local=1 as the way back in when the provider is not available.
+
+One provider can also be described in the environment instead of the interface; it shows as read-only:
+
+.env
+SSO_OIDC_NAME="Company login"
+SSO_OIDC_ISSUER=https://idp.example.com
+SSO_OIDC_CLIENT_ID=
+SSO_OIDC_CLIENT_SECRET=
+SSO_OIDC_CREATE_USERS=false
+SSO_OIDC_ALLOWED_DOMAINS=example.com
+
+Providers must be reached over HTTPS. Plain HTTP is accepted for a provider on the same machine, or everywhere with SSO_ALLOW_INSECURE_HTTP=true — for development only.
+
+---
+
+# REST API
+
+URL: https://indiestats.web.ap.it/docs/rest-api/
+
+Versioned, described with OpenAPI, one token per integration.
+
+Everything the interface reads, and the sites, goals, exports and users it manages, through a REST API under /api/v1.
+
+Tokens
+
+Settings → API tokens: name the token after what will use it, choose what it may do, and when it expires (30, 90 or 365 days, or never). The token is shown once. A token never does more than its owner can do in IndieStats.
+
+PermissionAllows
+stats:readSites, summary, time series, breakdowns, events, countries, real time, filter values and goals
+sites:writeAdd, change and delete sites (administrators) and goals
+exports:writeAsk for Excel exports and download them
+users:readList users and their sites (administrators)
+users:writeCreate, change and delete users (administrators)
+
+Send the token as a Bearer token:
+
+Terminal
+curl -H "Authorization: Bearer $TOKEN" \
+ "https://stats.example.com/api/v1/sites/$SITE/summary?range=30d&filter[source]=google"
+
+Endpoints
+
+ResourceEndpoints
+AccountGET /me — who the token belongs to, and what it may do
+SitesGET, POST /sites · GET, PUT, DELETE /sites/{site}
+StatisticsGET /sites/{site}/summary · …/timeseries · …/breakdowns/{dimension} · …/countries · …/events · …/realtime · …/filter-options/{filter}
+GoalsGET, POST /sites/{site}/goals · DELETE /sites/{site}/goals/{goal}
+ExportsPOST /sites/{site}/exports · GET …/exports/{export} · GET …/exports/{export}/download
+UsersGET, POST /users · GET, PUT, DELETE /users/{user}
+
+A site is addressed by its public key (the UUID of the tracking code). Statistics take a period — range=today|yesterday|7d|30d|3m|6m|1y, or from and to as dates — and filters as filter[name]=value (source, path, page_title, page_query, search, event, utm_source, utm_medium, utm_campaign, utm_term, utm_content, device, browser, browser_version, os, language, timezone, country, asn, visitor_id, is_bot). Days follow the time zone of the token's owner.
+
+The breakdowns are pages, page_titles, sources, search_terms, utm_sources, utm_mediums, utm_campaigns, utm_terms, utm_contents, browsers, browser_versions, operating_systems, devices, countries, languages, timezones, visitors, visitor_types, networks, outbound_links and events; they take sort, direction, search, page and per_page (up to 100).
+
+An export answers 202 Accepted: ask for it until its status is completed (or failed), then download it. Each token may make API_RATE_LIMIT requests a minute (120 by default) and receives the X-RateLimit-* headers. Errors are JSON with a message (and errors for invalid fields).
+
+OpenAPI
+
+The whole API — every route, its parameters, its answers and the permission it needs — is described at /api/v1/openapi.json (OpenAPI 3.1, public, for Swagger UI, Postman, Insomnia or a client generator).
+
+---
+
+# Languages and time zones
+
+URL: https://indiestats.web.ap.it/docs/languages-time-zones/
+
+The interface speaks English, Italian, French, German and Spanish. Everyone picks their language, time zone and theme (light, dark or the system's) in Sett…
+
+The interface speaks English, Italian, French, German and Spanish. Everyone picks their language, time zone and theme (light, dark or the system's) in Settings → Preferences; pages before signing in follow the browser's language.
+
+Periods, charts and exports follow the time zone of whoever is looking: "today" begins at their midnight, and so does every day of a chart. The header always says which time zone the figures are in.
+
+---
+
+# Configuration
+
+URL: https://indiestats.web.ap.it/docs/configuration/
+
+Every setting of .env, in one table.
+
+VariableDescriptionDefault
+APP_URLRequired in production. The public address, used by the tracking codehttp://localhost
+APP_ENV / APP_DEBUGproduction / false in productionlocal / true
+DB_CONNECTIONsqlite, mysql, mariadb or pgsqlsqlite
+QUEUE_CONNECTIONThe queue of the Excel exportsdatabase
+MAIL_*Mail for password resets and backup notificationslog
+ANALYTICS_RETENTION_DAYSDays of raw analytics to keep375
+TRACKING_EXTRA_ALLOWED_HOSTSExtra origins accepted for every site (comma-separated)localhost,127.0.0.1 when APP_ENV=local
+API_RATE_LIMITREST API requests a minute, per token120
+SSO_OIDC_*, SSO_ALLOW_INSECURE_HTTPA provider described in the environment; plain HTTP for development — see Single Sign-On_empty_
+GEOIP_MAXMIND_LICENSE_KEYMaxMind key for the GeoLite2 downloads (wins over the key saved in Settings)_empty_
+GEOIP_DATABASEAbsolute path to an existing GeoLite2-Country.mmdb_auto_
+GEOIP_ASN_DATABASEAbsolute path to an existing DB-IP ASN Lite .mmdb_auto_
+BACKUP_DISKFilesystem disk for backups (local, s3…)s3
+BACKUP_APP_NAMEFolder name for backupsindiestats-backup
+BACKUP_MAIL_TOWho is told when a backup failsMAIL_FROM_ADDRESS
+BACKUP_ARCHIVE_PASSWORDOptional password for backup archives_empty_
+BOOGLE_KEY / BOOGLE_PROJECT_KEYOptional exception reporting to Boogle (production only)_empty_
+SEED_FAKE_DATALet db:seed create random bulk datafalse
+APP_UPDATES, APP_UPDATE_*Self-updates — see Updateson in production
+
+---
+
+# Geolocation
+
+URL: https://indiestats.web.ap.it/docs/geolocation/
+
+Countries and networks from an IP address, with two free databases.
+
+Settings → Geolocation (administrators) manages the two databases that turn an IP address into a country and a network. Without them, everything else keeps working and countries show as unknown.
+
+Countries
+
+Countries come from MaxMind GeoLite2-Country, which needs a free license key: create a MaxMind account, generate a key, save it in Settings (it is stored encrypted) and download the database. The file goes to storage/app/geoip/GeoLite2-Country.mmdb, and the scheduler refreshes it every Monday.
+
+Networks
+
+Networks — the provider of each connection — come from the free DB-IP ASN Lite database (Creative Commons Attribution, no key needed). Download it from the same page; the file goes to storage/app/geoip/dbip-asn-lite.mmdb, and the scheduler refreshes it on the 3rd of every month.
+
+To fill in countries and networks for pageviews recorded before the databases were installed:
+
+Terminal
+php artisan analytics:enrich-geodata # --site=, --dry-run
+
+Proxies and Cloudflare
+
+When the CF-Connecting-IP header is present, IndieStats takes it as the visitor's address. Behind other reverse proxies or load balancers, configure Laravel's trusted proxies so request()->ip() returns the visitor's address.
+
+---
+
+# Scheduler, queue and backups
+
+URL: https://indiestats.web.ap.it/docs/scheduler-queue-backups/
+
+Add the Laravel scheduler to cron: All of them can be run by hand; php artisan geoip:update --key=YOUR_KEY downloads with a one-off key. Backups use spatie…
+
+Add the Laravel scheduler to cron:
+
+Terminal
+* * * * * cd /path-to-indiestats && php artisan schedule:run >> /dev/null 2>&1
+
+CommandWhenWhat it does
+backup:runDaily 00:00Backs up the database, .env and storage/app to BACKUP_DISK
+backup:cleanDaily 01:00Removes old backups
+analytics:pruneDaily 02:00Deletes raw analytics older than the retention period
+geoip:updateMondays 04:15Downloads GeoLite2-Country (when a license key is set)
+dbip-asn:updateThe 3rd of the month, 04:30Downloads DB-IP ASN Lite
+app:update pendingEvery minuteStarts the update an administrator asked for on the Updates page
+app:update apply --autoDaily at APP_UPDATE_TIME (04:00)Installs the newest build of the channel, while automatic updates are on
+
+All of them can be run by hand; php artisan geoip:update --key=YOUR_KEY downloads with a one-off key.
+
+Backups use spatie/laravel-backup. The default disk is s3: configure the AWS_* variables, or set BACKUP_DISK=local. php artisan backup:list shows them.
+
+Excel exports run on the queue. In production keep a worker running, for example with Supervisor:
+
+ini
+[program:indiestats-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /path-to-indiestats/artisan queue:work --sleep=3 --tries=3
+autostart=true
+autorestart=true
+numprocs=1
+user=www-data
+redirect_stderr=true
+stdout_logfile=/path-to-indiestats/storage/logs/worker.log
+
+---
+
+# Updates
+
+URL: https://indiestats.web.ap.it/docs/updates/
+
+IndieStats keeps itself up to date, with a backup and a way back.
+
+IndieStats keeps itself up to date. Administrators find Updates in the sidebar: the installed release, the newest one, Check now, Update to … and Force update, the channel and the nightly update.
+
+Channels: Stable installs the release tags (2.0.0; v2.0.0 and 2.0 count too) and nothing in between; Beta follows the head of main, for a server you test on.
+Never backwards: a build is installed only when it contains the installed one. Back on stable after beta, IndieStats keeps its main build until a release contains it. Force update installs the channel's newest build again (or one whose history differs), never an older one.
+Every night at APP_UPDATE_TIME (04:00) while automatic updates are on; an update asked for on the page starts within a minute. Both run from the scheduler, so the cron entry is required: the page warns when the scheduler has not run in the last few minutes.
+Safe: each update backs up the database (storage/app/updates/backups, the newest five are kept), installs the build, runs composer install --no-dev, migrates, refreshes the caches, restarts the queue workers and checks that IndieStats boots. If a step fails, the previous code and the database come back. The log of the last run is on the page and in storage/app/updates/update.log. The built interface is part of every release, so updates never need Node.
+
+Two kinds of installation update themselves:
+
+InstallationHow it is updated
+A git checkout (git clone, as in Installation)In place: maintenance mode, checkout of the new build, composer install, migrations. Tracked files changed by hand stop the update; Force update discards them.
+A release of a deploy: releases/<x>, current, shared/ (Cipi, Deployer)The new build is cloned into releases/<build> next to the running one, shares its .env and storage, is built and migrated, then current points at it.
+
+Any other installation (an upload, a container image) shows a notice on the page and is updated the way it was installed. The scheduler's user runs the update, so it needs git, composer and the database client (mysqldump/mysql, pg_dump/psql) on its PATH, and write access to the application. From the command line:
+
+Terminal
+php artisan app:update status # what the last check and the last run said (JSON)
+php artisan app:update check # what the channel would install
+php artisan app:update apply [--force] # update now
+php artisan app:update channel stable # or beta
+php artisan app:update auto off # or on
+
+VariableDefault
+APP_UPDATESon in productionfalse turns updates off
+APP_UPDATE_REPOSITORYhttps://github.com/andreapollastri/indiestats.gitWhere builds come from
+APP_UPDATE_CHANNELstableThe channel until an administrator picks one
+APP_UPDATE_AUTOtrueThe nightly update until an administrator switches it
+APP_UPDATE_TIME04:00When the nightly update runs
+APP_UPDATE_BACKUPtrueThe database backup before each update
+APP_UPDATE_ASSETStrueBuild the interface (npm) when a release does not carry it in public/build (IndieStats releases do)
+APP_UPDATE_PHP, APP_UPDATE_COMPOSER, APP_UPDATE_NPM, APP_UPDATE_GITfound on the PATH (PHP: the one running the update)The tools, when the scheduler's PATH does not have them
+
+The installed release is in the VERSION file (config('app.version')). Coming from 1.x: an installation of 1.0.0 or newer updates itself to 2.0.0 — read UPGRADING.md first.
+
+---
+
+# Production
+
+URL: https://indiestats.web.ap.it/docs/production/
+
+Set APP_URL to the final HTTPS address, APP_ENV=production and APP_DEBUG=false.Keep public/build/manifest.json: the built interface is part of the reposito…
+
+Set APP_URL to the final HTTPS address, APP_ENV=production and APP_DEBUG=false.
+Keep public/build/manifest.json: the built interface is part of the repository and of every release. If you change the interface, run npm ci && npm run build on every deploy (or ship public/build/ from CI).
+Run php artisan migrate --force, then php artisan config:cache, route:cache and view:cache.
+Add the cron entry and a queue worker (see Scheduler, Queue & Backups).
+Configure MAIL_* and the backup disk.
+List the allowed domains of every site.
+Behind a proxy, configure trusted proxies so the lookups see the visitor's address.
+Optionally run php artisan checkpoint:scan for a security audit of the installation.
+The scheduler also runs the updates: its user needs git, composer and the database client.
+
+---
+
+# Deploying with Cipi
+
+URL: https://indiestats.web.ap.it/docs/cipi/
+
+Cipi is an open-source CLI for Ubuntu servers: LEMP stack, isolated apps, zero-downtime deploys, Let's Encrypt and Supervisor workers. Terminal# On the ser…
+
+Cipi is an open-source CLI for Ubuntu servers: LEMP stack, isolated apps, zero-downtime deploys, Let's Encrypt and Supervisor workers.
+
+Terminal
+# On the server, once
+wget -O - https://cipi.sh/setup.sh | bash
+
+# The app: domain, Git repository, branch and PHP version (8.4 or newer)
+cipi app create
+
+# Deploy and turn HTTPS on
+cipi deploy myapp
+cipi ssl install myapp
+
+Cipi's default pipeline does not include Node.js. The built interface is committed, so a plain deploy works; if you change it, build in CI and upload public/build/, or install Node on the server and add a task to .deployer/deploy.php:
+
+PHP
+task('npm:build', function () {
+ run('cd {{release_path}} && npm ci && npm run build');
+});
+after('deploy:vendors', 'npm:build');
+
+Then add the scheduler cron for the app's user. Updates work on Cipi too: a Cipi app is a deploy of releases (releases/, current, shared/), so IndieStats builds the new release next to the running one, switches current to it and restarts Cipi's workers on it. A later cipi deploy keeps working as before.
+
+---
+
+# Public endpoints
+
+URL: https://indiestats.web.ap.it/docs/public-endpoints/
+
+The /collect/* endpoints are exempt from CSRF and answer CORS requests from any origin: the site's allowed domains decide whether data is stored.
+
+MethodPathDescriptionRate limit
+GET/i/{uuid}.jsThe tracking script of a site600/min
+POST/collect/pageviewRecords a pageview300/min
+POST/collect/durationUpdates the time on page300/min
+POST/collect/outboundRecords an outbound click300/min
+POST/collect/eventRecords a custom event300/min
+GET/collect/pixel.gifThe noscript fallback (no title, time zone or other context from JavaScript)300/min
+GET/api/v1/openapi.jsonThe description of the REST API—
+GET/upHealth check—
+
+The /collect/* endpoints are exempt from CSRF and answer CORS requests from any origin: the site's allowed domains decide whether data is stored.
+
+---
+
+# Development
+
+URL: https://indiestats.web.ap.it/docs/development/
+
+Terminalphp artisan serve # or Laravel Herd php artisan queue:listen # runs the Excel exports npm run dev # Vite with hot reload Terminalphp artisan test -…
+
+Terminal
+php artisan serve # or Laravel Herd
+php artisan queue:listen # runs the Excel exports
+npm run dev # Vite with hot reload
+
+Terminal
+php artisan test --compact # the test suite (PHPUnit)
+npm run types # TypeScript
+npm test # the unit tests of the interface (Vitest)
+composer run lint # format with Laravel Pint
+
+GitHub Actions runs Pint and the test suite on PHP 8.4 and 8.5, and checks, tests and builds the interface, for every push to main and every pull request.
+
+The interface is React with Inertia in resources/js (pages in pages/, shadcn/ui components in components/ui/); the application talks to it through Inertia props, never through a separate API.
+
+Translations. Every text is written in English and is its own key: __('Site added.') in PHP, t('Add site') in React. The translations live in lang/extensions/{locale}.json (the framework's in lang/{locale}.json and lang/{locale}/*.php). TranslationCoverageTest reads the PHP and the React code and fails when a text is missing in one of the five languages, or when the catalog keeps a text nothing uses.
+
+The docs site (indiestats.web.ap.it) is built from this README by tools/docs-site: see its README for the screenshots, the recording and the build.
+
+---
+
+# Troubleshooting
+
+URL: https://indiestats.web.ap.it/docs/troubleshooting/
+
+
+
+ProblemWhat to do
+No visits show upThe domain of the page must be among the site's allowed domains (subdomains are fine). Open the browser's console on the page: a blocked script or a refused request says why.
+The script is blocked as mixed contentAPP_URL must be HTTPS when the pages are.
+Countries or networks are unknownInstall the databases in Settings → Geolocation, then run php artisan analytics:enrich-geodata for older visits. Behind a proxy, configure trusted proxies.
+Every visitor comes from the same countryThe proxy's address is taken for the visitor's: configure trusted proxies (Cloudflare is recognised by itself).
+An export never finishesA queue worker must be running: php artisan queue:work.
+Vite manifest not foundThe release has no public/build/manifest.json: run npm ci && npm run build after composer install, or upload public/build/ from CI.
+Single sign-on: "The provider must be reached over HTTPS."Use the HTTPS issuer of the provider; SSO_ALLOW_INSECURE_HTTP=true is for development only.
+Single sign-on: "There is no account for this email address."Create the user first, or let the provider create accounts at the first sign-in.
+Single sign-on: "The provider did not confirm your email address…"The provider does not mark emails as verified: turn on Trust the email address without verification for it, if you control who is in it.
+The API answers 401The token is missing, revoked or expired.
+The API answers 403The token does not have the permission the route needs, or its owner cannot see that site.
+The API answers 429More than API_RATE_LIMIT requests a minute: wait for the time in Retry-After.
+The scheduler has not run in the last few minutesAdd the cron entry for the user that runs IndieStats.
+Updates are off on this installationAPP_UPDATES=false or a non-production APP_ENV, or the application is neither a git checkout nor a release of a deploy: update it the way it was installed.
+Files tracked by git were changedCommit or discard the local changes, or use Force update, which discards them.
+Composer (or npm) is not on the PATHSet APP_UPDATE_COMPOSER (or APP_UPDATE_NPM) to its full path: the scheduler's PATH is often shorter than your shell's.
+mysqldump or mariadb-dump / pg_dump is not installedInstall the database client, or turn the backup off with APP_UPDATE_BACKUP=false (a failed update then cannot put the database back).
+storage is not shared between releasesIn a releases deploy, storage must be a symlink to shared/storage, as Cipi and Deployer make it.
+The repository is not reachableCheck the server's access to GitHub and APP_UPDATE_REPOSITORY.
+This installation runs …, newer than …Expected after moving from beta to stable: the main build stays until a release contains it.
+THE DATABASE COULD NOT BE RESTOREDThe code is back but the database is not: restore the named file from storage/app/updates/backups by hand.
+
+---
+
+# Upgrading to 2
+
+URL: https://indiestats.web.ap.it/docs/upgrading/
+
+What the upgrade does, what changes for you, and what to check afterwards.
+
+IndieStats 2.0.0 brings a new interface, single sign-on and a REST API. Your sites, their tracking code, the data they collected, goals, users, passwords and two-factor authentication all stay as they are: nothing has to change on the sites you measure.
+
+How to upgrade
+
+An installation of 1.0.0 or newer updates itself: on the Updates page, Check now and then Update to 2.0.0, or wait for the nightly update if it is on. The update backs up the database first and puts everything back if a step fails.
+
+By hand, in a git checkout:
+
+Terminal
+php artisan down
+git fetch --tags && git checkout 2.0.0
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize
+php artisan queue:restart
+php artisan up
+
+With Cipi or Deployer, deploy the new release as usual. The built interface is part of the release (public/build): no Node.js is needed on the server.
+
+An installation older than 1.0.0 has no updater: bring it to 2.0.0 by hand as above, once.
+
+What the upgrade does
+
+Three migrations, nothing removed: personal_access_tokens (API tokens), sso_providers and sso_identities (single sign-on), and one column on app_settings (sso_only). The analytics tables are not touched.
+A new interface: React with Inertia and shadcn/ui, light and dark. The Blade views, Bootstrap, jQuery, DataTables and Chart.js are gone.
+New dependencies: laravel/sanctum (API tokens), inertiajs/inertia-laravel and firebase/php-jwt (single sign-on).
+
+What changes for people
+
+Settings are now pages of their own: Preferences (language, time zone and theme), Account (name, email and single sign-on accounts), Security (password and two-factor authentication), API tokens; for administrators Geolocation (moved out of Preferences) and Single sign-on. The old addresses (/settings, /settings/profile) lead to the new pages.
+Security asks for the password once more before showing two-factor authentication, as single sign-on does for administrators.
+Periods: Yesterday and any two days on a calendar join the presets, and every figure is compared with the period before.
+The UTM tab is called Campaigns, the Visitor tab Visitors.
+⌘K opens a palette to go to any site or page.
+The theme follows the system until someone picks light or dark.
+
+New settings
+
+Both optional, in .env (see .env.example):
+
+VariableWhat for
+API_RATE_LIMITREST API requests a minute, per token (120)
+SSO_OIDC_*One single sign-on provider described in the environment instead of the interface
+SSO_ALLOW_INSECURE_HTTPPlain HTTP to a provider that is not on the same machine — development only
+
+If you changed IndieStats
+
+Views: the Blade views of the application are replaced by React pages in resources/js/pages. Only the root view (app.blade.php) and the error pages are Blade.
+Translations: every text is now its own English key, in PHP (__('Site added.')) and in React (t('Add site')). The Italian keys of 1.x are gone: translations you added to lang/extensions/{locale}.json must be written again against the English texts. TranslationCoverageTest tells which are missing.
+Styles: resources/scss is gone; the interface uses Tailwind CSS 4 with the variables in resources/css/app.css.
+Routes: the JSON endpoints the old pages used (/sites/{site}/stats/*) are still there for the interface; for your own integrations use the REST API, which is versioned and documented.
+
+Afterwards
+
+Sign in and open a site: the figures should match what 1.x showed for the same period.
+Ask for an Excel export, to check that the queue worker is running.
+As an administrator, check Settings → Geolocation: the databases you had are still installed.
+If you want them: create an API token in Settings → API tokens, and connect a provider in Settings → Single sign-on.
+
+If something goes wrong, the database backup of the update is in storage/app/updates/backups. To go back to 1.0.1 by hand, roll the new migrations back first — php artisan migrate:rollback --step=2, while the 2.0.0 files are still there — then check out 1.0.1 and run composer install --no-dev.
+
+---
+
+# What’s new
+
+URL: https://indiestats.web.ap.it/docs/changelog/
+
+Every release, newest first.
+
+Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
+
+2.0.0 — 2026-12-04
+
+A new interface, single sign-on and a REST API. Sites, their tracking code and the data they collected stay as they are; see UPGRADING.md.
+
+Interface
+
+Written again on shadcn/ui, with React, Inertia and Tailwind CSS 4: light, dark or the system's theme, a sidebar with your sites, and a layout that works on a phone.
+⌘K opens a command palette: any site, any page, a new site, the theme.
+Periods: Yesterday and any two days on a calendar (up to two years) join the presets; today and yesterday are shown hour by hour.
+Every figure against the period before: visitors, pageviews, time on page, pages per visitor, outbound clicks and outbound rate, with the change in percent.
+Filters in a menu grouped by kind, with the values found in your data and a search; active filters are chips above the figures, and a click on a row of any table filters by it. The period, the filters and the tab are in the address.
+Dashboard with the period's figures of all sites, who is online, a trend per site and the latest pageviews.
+Tables sorted, searched and paginated on the server, with bars that show each value's share.
+Real time refreshed every ten seconds; the world map follows the theme.
+Settings split into Preferences, Account, Security and API tokens, plus Geolocation and Single sign-on for administrators. Security asks for the password once more.
+Error pages for server errors (500) and maintenance (503), next to 403, 404 and 429.
+Numbers are grouped in every language (2,701 — not 2701 — in Italian and Spanish too).
+
+Added
+
+Single sign-on with any OpenID Connect provider, from Settings → Single sign-on or the environment (SSO_OIDC_*): presets for Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and Checkin; Authorization Code with PKCE and verified ID tokens; accounts created at the first sign-in if you want, limited to email domains, with a role read from a groups claim; single sign-on only for everyone but administrators; sign-out at the provider.
+REST API under /api/v1, with personal tokens (Laravel Sanctum) that carry only the permissions they are given — stats:read, sites:write, exports:write, users:read, users:write — and an expiry: sites, summary, time series, 21 breakdowns, countries, events, real time, filter values, goals, Excel exports and users. Described with OpenAPI 3.1 at /api/v1/openapi.json; API_RATE_LIMIT requests a minute per token.
+The docs site indiestats.web.ap.it, built from this README by tools/docs-site, with screenshots of the real screens, clips over them and a recording.
+Tests for the REST API, the API tokens page, single sign-on against a fake OpenID Connect provider, the error pages and the translations of the React interface.
+
+Changed
+
+Every translation key is now its English text, in PHP and in React; the five catalogs were rebuilt and hold only texts in use.
+The UTM tab is called Campaigns and the Visitor tab Visitors.
+New dependencies: laravel/sanctum, inertiajs/inertia-laravel and firebase/php-jwt; React, Radix UI, Recharts and Tailwind CSS on the interface side. Bootstrap, jQuery, DataTables, Tom Select, Chart.js and Font Awesome are gone.
+
+1.0.1 — 2026-10-15
+
+Documentation
+
+Updates documented on the website and in the README: channels, what an update does, installations, settings, command line, upgrading from before 1.0.0, troubleshooting.
+
+1.0.0 — 2026-10-14
+
+The first versioned release. The installed version is in the VERSION file; releases are tagged MAJOR.MINOR.PATCH.
+
+Security
+
+Updated laravel/framework to 13.35.0 (GHSA-jh5r-qr3c-85q8, XSS in the debug page) and league/commonmark to 2.10.3 (GHSA-97jj-33gv-5xf9 and GHSA-3q6v-r5mr-hxv8). composer audit reports no advisories.
+
+Fixed
+
+Timezones in analytics. Range boundaries were compared with UTC timestamps without conversion, so for a user in Europe/Rome "today" started at 02:00 and daily charts were shifted. Ranges and daily buckets now follow each user's timezone.
+Referrer sources. Sources were matched by substring: reddit.com, microsoft.com, dropbox.com and netflix.com were counted as twitter, and lookalike domains such as notgoogle.com as google. Sources are now matched on whole domain labels.
+Internal navigation as a source. Pageviews sent document.referrer, so a site's own domain became one of its top sources. Pageviews now carry the session's entry referrer, like events and outbound clicks already did. Data recorded earlier keeps its original values.
+Localization. Average time on page was always shown in Italian, and the pages-per-visitor and outbound-rate ratios used Italian decimal separators in every language. Several messages (site and goal deletion, 2FA setup cancellation, allowed-domain validation, ASN scheduler hint) and the 429 error page in German, French and Spanish were untranslated, user management fell back to English in those languages, and code examples on the Events tab and in the snippet panel used Italian identifiers.
+Users page. Last login was shown in each listed user's timezone instead of the viewer's.
+Two-factor setup. Confirming the password on the Account page redirected to the dashboard instead of returning to the 2FA setup.
+Crawlers were stored with the browser name Mozilla; they now keep the crawler name (for example Googlebot).
+Sidebar. The collapse button had no icon or styling.
+Backups. Failure notifications defaulted to admin@newsletter.test and "Newsletter Backup", and backup:monitor checked a different backup name and disk than backup:run wrote to.
+
+Added
+
+Updates. IndieStats updates itself from the new Updates page (admins only) or with php artisan app:update: stable releases or the main branch (beta), nightly or on demand, never to an older build, with a database backup and automatic rollback. Works on git checkouts and on Cipi/Deployer releases; see Updates.
+DemoDataSeeder: five realistic demo sites with a year of traffic (about 230,000 pageviews), campaigns, traffic spikes, goals and funnels, crawlers, a team with roles and live activity. DemoLiveTrafficSeeder refreshes the real-time views.
+GitHub Actions workflow running Pint and the test suite on PHP 8.4 and 8.5.
+Tests for the tracker script, referrer classification, timezone-aware ranges, decimal formatting, the demo seeders and translation coverage across all five languages.
+New README with a full tour of the app, and new screenshots for the README and the website.
+
+Changed
+
+The minimum PHP version is now 8.4, which the locked dependencies (Symfony 8) already required.
+composer.json now describes IndieStats instead of the Laravel starter kit.
+The test suite runs without a .env file.
+The Vite dependency cache (.vite/) is no longer tracked by Git.
+
+2026-06-25
+
+Analytics and interface
+
+Site analytics split into dedicated tabs: Summary, Real-time, Content, Traffic, UTM, Technology, Geography, Visitor and Events (replacing the single "Detail" view).
+Real-time tab with active visitors, pageviews in the last five minutes, a 30-minute chart and a live activity feed. Real-time counts on the dashboard site cards respect active filters.
+Geography tab with a choropleth country map and the country table.
+Visitor tab with visitor IDs and visitor type (human or bot).
+Technology tab with browser language, timezone, browser version, browser, OS, device and network (ASN).
+Top pages and top sources on the Summary tab.
+Filters apply everywhere: summary metrics, charts, real-time, every table (including AJAX requests) and Excel export.
+
+Filters
+
+New searchable filters with options loaded from your data: source, search term, page, page title, query string, the five UTM tags, event, device, browser, browser version, OS, browser language, timezone, visitor, visitor type, country and network (ASN). Google Ads (gclid), Facebook (fbclid) and Microsoft Ads (msclkid) click IDs were removed from tracking and filters.
+
+Tracking and enrichment
+
+Session ID generated per tab in sessionStorage and stored with each pageview.
+New visitor context fields: page title, page query, browser language, timezone, search query and bot flag.
+ASN lookup with DB-IP ASN Lite, with an admin download in Settings and a monthly scheduled update.
+CF-Connecting-IP is used as the client IP behind Cloudflare.
+
+Export and localization
+
+Excel export includes visitor and visitor type sheets; sheet titles and headers follow the exporting user's language.
+More than 40 missing interface strings added in Italian, English, German, French and Spanish.
+Country names in tables and exports follow the user's language.
+
+Other
+
+Email verification is no longer required; mail is still used for password reset.
+DatabaseSeeder creates an admin demo user (admin@users.test / password); random sample data with SEED_FAKE_DATA=true.
+Branded error pages for HTTP 403, 404 and 429.

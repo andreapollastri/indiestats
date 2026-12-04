@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Single sign-on — IndieStats</title>
+<meta name="description" content="Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.">
+<link rel="canonical" href="https://indiestats.web.ap.it/docs/single-sign-on/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#f5f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071117" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IndieStats">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Single sign-on">
+<meta property="og:description" content="Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.">
+<meta property="og:url" content="https://indiestats.web.ap.it/docs/single-sign-on/">
+<meta property="og:image" content="https://indiestats.web.ap.it/og/single-sign-on.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Single sign-on — IndieStats, privacy-friendly web analytics you host yourself">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Single sign-on">
+<meta name="twitter:description" content="Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.">
+<meta name="twitter:image" content="https://indiestats.web.ap.it/og/single-sign-on.png">
+<meta name="twitter:image:alt" content="Single sign-on — IndieStats, privacy-friendly web analytics you host yourself">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=c984f968e3">
+<script>(function(){try{var t=localStorage.getItem('indiestats-docs-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://indiestats.web.ap.it/#website","url":"https://indiestats.web.ap.it/","name":"IndieStats","description":"Privacy-friendly web analytics you host yourself.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"Single sign-on","description":"Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.","url":"https://indiestats.web.ap.it/docs/single-sign-on/","image":"https://indiestats.web.ap.it/og/single-sign-on.png","inLanguage":"en","dateModified":"2026-12-04","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://indiestats.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"IndieStats"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"IndieStats","item":"https://indiestats.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://indiestats.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"Single sign-on","item":"https://indiestats.web.ap.it/docs/single-sign-on/"}]}]}</script></head>
+<body class="layout-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="IndieStats — home"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span><span class="ver">v2.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a><a href="/docs/installation/">Install</a><a href="/docs/tracking/">Tracking</a><a href="/docs/statistics/">Analytics</a><a href="/docs/rest-api/">API</a><a href="/docs/changelog/">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/indiestats" aria-label="IndieStats on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="docs">
+  <nav class="docs-nav" aria-label="Documentation">
+          <h5>Start</h5>
+      <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/requirements/">Requirements</a></li><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li></ul>
+          <h5>Tracking</h5>
+      <ul><li><a href="/docs/tracking/">Tracking your sites</a></li><li><a href="/docs/events-goals/">Events and goals</a></li><li><a href="/docs/what-is-collected/">What is collected</a></li></ul>
+          <h5>Analytics</h5>
+      <ul><li><a href="/docs/statistics/">Reading the statistics</a></li><li><a href="/docs/filters/">Filters</a></li><li><a href="/docs/exports/">Excel exports</a></li></ul>
+          <h5>People and security</h5>
+      <ul><li><a href="/docs/users-roles/">Users and roles</a></li><li><a href="/docs/sign-in-security/">Sign-in and security</a></li><li><a href="/docs/single-sign-on/" aria-current="page">Single sign-on</a></li></ul>
+          <h5>Developers</h5>
+      <ul><li><a href="/docs/rest-api/">REST API</a></li><li><a href="/docs/public-endpoints/">Public endpoints</a></li><li><a href="/docs/development/">Development</a></li></ul>
+          <h5>Run</h5>
+      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/geolocation/">Geolocation</a></li><li><a href="/docs/languages-time-zones/">Languages and time zones</a></li><li><a href="/docs/scheduler-queue-backups/">Scheduler, queue and backups</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/production/">Production</a></li><li><a href="/docs/cipi/">Deploying with Cipi</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li></ul>
+          <h5>Version 2</h5>
+      <ul><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul>
+      </nav>
+  <main id="main" class="docs-main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>People and security</span></nav>
+    <header class="docs-head">
+      <h1>Single sign-on</h1>
+      <p class="lead">Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.</p>    </header>
+    <article class="prose">
+<p><strong>Settings → Single sign-on</strong> (administrators) connects any OpenID Connect provider. Presets fill in the usual values for <strong>Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and <a href="https://github.com/andreapollastri/checkin">Checkin</a></strong>; any other provider works from its issuer address.</p>
+<ol><li><strong>Add a provider</strong> and register its <strong>callback address</strong> at the provider: <code>https://your-indiestats/auth/sso/{name}/callback</code>.</li><li>Paste the client ID and secret. <strong>Test the connection</strong> reads the provider&#039;s configuration without signing anybody in.</li><li>Decide who gets in: only people who already have an account, or everyone the provider vouches for — optionally only from some email domains — as base users or with a role read from a groups claim.</li></ol>
+<p>Sign-in uses the Authorization Code flow with PKCE, and ID tokens are verified against the provider&#039;s published keys. An account is found by its email only when the provider says the address is verified (or when you trust its addresses), and by the provider&#039;s subject from then on. The provider answers for the second factor unless you ask for IndieStats&#039; own too, and signing out of IndieStats can sign out of the provider as well. The last administrator is never demoted by a groups claim.</p>
+<p><strong>Single sign-on only</strong> turns passwords off for everyone but administrators, who keep them at <code>/login?local=1</code> as the way back in when the provider is not available.</p>
+<figure class="shot"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/settings/sso</span></div><a href="/img/shots/sso.webp?v=41a8a4b2b8" data-zoom aria-label="Open the full screenshot: Settings → Single sign-on: a provider with its callback address, and the switch for single sign-on only"><img src="/img/shots/sso.webp?v=41a8a4b2b8" srcset="/img/shots/sso-1080.webp?v=7f4cb51dac 1080w, /img/shots/sso.webp?v=41a8a4b2b8 2880w" sizes="(max-width: 980px) 100vw, 780px" width="2880" height="1800" alt="Settings → Single sign-on: a provider with its callback address, and the switch for single sign-on only" loading="lazy" decoding="async"></a></div></figure>
+<p>One provider can also be described in the environment instead of the interface; it shows as read-only:</p>
+<div class="code"><div class="code-bar"><span>.env</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">SSO_OIDC_NAME</span>=&quot;Company login&quot;
+<span class="k">SSO_OIDC_ISSUER</span>=https://idp.example.com
+<span class="k">SSO_OIDC_CLIENT_ID</span>=
+<span class="k">SSO_OIDC_CLIENT_SECRET</span>=
+<span class="k">SSO_OIDC_CREATE_USERS</span>=false
+<span class="k">SSO_OIDC_ALLOWED_DOMAINS</span>=example.com</code></pre></div>
+<p>Providers must be reached over HTTPS. Plain HTTP is accepted for a provider on the same machine, or everywhere with <code>SSO_ALLOW_INSECURE_HTTP=true</code> — for development only.</p>    </article>
+    <nav class="pager" aria-label="Next and previous">
+      <a class="prev" href="/docs/sign-in-security/"><small>← Previous</small>Sign-in and security</a>      <a class="next" href="/docs/rest-api/"><small>Next →</small>REST API</a>    </nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+        <a class="edit" href="https://github.com/andreapollastri/indiestats/edit/main/README.md"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit this page</a>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span></a>
+        <p>Web analytics from your own server, about visitors who stay anonymous.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/tracking/">Tracking</a></li><li><a href="/docs/statistics/">Statistics</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li><li><a href="/docs/rest-api/">REST API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/indiestats">GitHub</a></li><li><a href="https://github.com/andreapollastri/indiestats/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/andreapollastri/indiestats/releases">Releases</a></li><li><a href="https://github.com/andreapollastri/indiestats/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://larapilot.web.ap.it/">Larapilot</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li><li><a href="https://newsletter.web.ap.it/">Newsletter</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — snippet, filters, goals, API…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=01621b8d6f" defer></script>
+</body>
+</html>

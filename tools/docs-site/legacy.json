@@ -1,0 +1,16 @@
+{
+    "docs": "/docs/",
+    "features": "/docs/",
+    "screenshots": "/#screens",
+    "install": "/docs/installation/",
+    "quickstart": "/#quickstart",
+    "demo": "/docs/demo/",
+    "tracking": "/docs/tracking/",
+    "dashboard": "/docs/statistics/",
+    "filters": "/docs/filters/",
+    "production": "/docs/production/",
+    "scheduler": "/docs/scheduler-queue-backups/",
+    "queue": "/docs/scheduler-queue-backups/",
+    "updates": "/docs/updates/",
+    "cipi": "/docs/cipi/"
+}

@@ -1,0 +1,3 @@
+// The anchors of the one-page site (indiestats.web.ap.it/#…), and the page each one lives on now. Built by build.php from legacy.json.
+window.INDIESTATS_LEGACY = {"docs":"/docs/","features":"/docs/","screenshots":"/#screens","install":"/docs/installation/","quickstart":"/#quickstart","demo":"/docs/demo/","tracking":"/docs/tracking/","dashboard":"/docs/statistics/","filters":"/docs/filters/","production":"/docs/production/","scheduler":"/docs/scheduler-queue-backups/","queue":"/docs/scheduler-queue-backups/","updates":"/docs/updates/","cipi":"/docs/cipi/"};
+(function () { var h = location.hash.slice(1), to = h && window.INDIESTATS_LEGACY[decodeURIComponent(h)]; if (to) location.replace(to); })();
