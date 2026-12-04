@@ -11,6 +11,13 @@ use Illuminate\Database\Eloquent\Model;
 class AppSetting extends Model
 {
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'sso_only' => false,
+    ];
+
+    /**
      * Singleton row for application-wide settings.
      */
     public static function instance(): self

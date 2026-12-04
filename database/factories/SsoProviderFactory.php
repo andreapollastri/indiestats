@@ -23,10 +23,15 @@ class SsoProviderFactory extends Factory
             'preset' => 'custom',
             'issuer' => 'https://idp.example.test',
             'client_id' => 'indiestats',
-            'client_secret' => 'top-secret',
+            'client_secret' => 'provider-secret',
             'scopes' => 'openid profile email',
             'email_claim' => 'email',
             'enabled' => true,
         ];
+    }
+
+    public function disabled(): static
+    {
+        return $this->state(['enabled' => false]);
     }
 }

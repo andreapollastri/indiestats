@@ -115,6 +115,8 @@ class SsoController extends Controller
         // Coming back from the provider is a fresh proof of identity, like typing the password.
         $session->put('auth.password_confirmed_at', now()->getTimestamp());
 
+        Log::info('sso.login', ['provider' => $provider->slug, 'user' => $user->id]);
+
         return redirect()->intended(route('dashboard'));
     }
 
