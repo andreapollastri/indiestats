@@ -16,7 +16,7 @@ class SiteCountryMapController extends Controller
         $this->authorize('view', $site);
 
         $validated = $request->validate([
-            'range' => 'required|string|in:today,7d,30d,3m,6m,1y',
+            'range' => ['required', 'string', UserAnalyticsRange::rule()],
         ]);
 
         $bounds = UserAnalyticsRange::fromRequest($request, $validated['range']);

@@ -7,6 +7,7 @@ use App\Updates\Updater;
 use App\Updates\UpdateState;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class UpdatesPageTest extends TestCase
@@ -51,10 +52,14 @@ class UpdatesPageTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('updates.index'))
             ->assertOk()
-            ->assertSee('1.0.0')
-            ->assertSee(__('Stable releases'))
-            ->assertSee(__('Not checked yet'))
-            ->assertSee('data-test="updates-scheduler-missing"', false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('updates/index')
+                ->where('version', '1.0.0')
+                ->where('channel', 'stable')
+                ->where('checkedAt', null)
+                ->where('managed', true)
+                ->where('schedulerRunning', false)
+                ->where('busy', false));
     }
 
     public function test_the_page_follows_the_admin_language(): void
@@ -63,9 +68,8 @@ class UpdatesPageTest extends TestCase
 
         $this->actingAs($admin)->get(route('updates.index'))
             ->assertOk()
-            ->assertSee('Aggiornamenti')
-            ->assertSee('Release stabili')
-            ->assertSee('Forza aggiornamento');
+            ->assertSee('<html lang="it">', false)
+            ->assertInertia(fn (Assert $page) => $page->where('locale', 'it'));
     }
 
     public function test_an_admin_asks_for_an_update_the_scheduler_starts(): void
@@ -82,7 +86,7 @@ class UpdatesPageTest extends TestCase
         $this->actingAs($admin)->post(route('updates.update'))
             ->assertSessionHas('error', __('An update is already under way.'));
         $this->actingAs($admin)->getJson(route('updates.status'))->assertOk()->assertJson(['busy' => true]);
-        $this->actingAs($admin)->get(route('updates.index'))->assertSee('id="pa-update-progress"', false);
+        $this->actingAs($admin)->get(route('updates.index'))->assertInertia(fn (Assert $page) => $page->where('busy', true)->where('running', false));
     }
 
     public function test_the_status_endpoint_says_when_nothing_is_under_way(): void
@@ -90,7 +94,7 @@ class UpdatesPageTest extends TestCase
         $this->actingAs($this->admin())
             ->getJson(route('updates.status'))
             ->assertOk()
-            ->assertExactJson(['busy' => false, 'status' => null, 'message' => null]);
+            ->assertExactJson(['busy' => false, 'running' => false, 'status' => null, 'message' => null]);
     }
 
     public function test_an_admin_chooses_the_channel_and_the_nightly_update(): void
@@ -108,8 +112,10 @@ class UpdatesPageTest extends TestCase
         $this->assertSame('unreachable', $updater->state()['waiting_reason']);
 
         $this->get(route('updates.index'))
-            ->assertSee(__('Newest on main'))
-            ->assertSee(__('The repository is not reachable.'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('channel', 'beta')
+                ->where('automatic', false)
+                ->where('waiting', __('The repository is not reachable.')));
 
         $this->put(route('updates.channel'), ['channel' => 'nightly'])->assertSessionHasErrors('channel');
         $this->put(route('updates.automatic'), ['auto' => 1])
@@ -133,20 +139,22 @@ class UpdatesPageTest extends TestCase
 
         $this->actingAs($admin)->get(route('updates.index'))
             ->assertOk()
-            ->assertSee('data-test="updates-not-managed"', false)
-            ->assertSee(__('Updates are off on this installation (a local environment, or APP_UPDATES=false): update it with git.'));
+            ->assertInertia(fn (Assert $page) => $page->where('managed', false)->where('enabled', false));
         $this->actingAs($admin)->post(route('updates.update'))->assertNotFound();
     }
 
-    public function test_the_updates_link_is_only_in_the_admin_navigation(): void
+    public function test_the_updates_page_is_only_for_administrators(): void
     {
         $this->actingAs($this->admin())
             ->get(route('dashboard'))
-            ->assertSee(route('updates.index'), false);
+            ->assertInertia(fn (Assert $page) => $page->where('auth.user.is_admin', true));
 
-        $this->actingAs(User::factory()->base()->create(['locale' => 'en']))
+        $base = User::factory()->base()->create(['locale' => 'en']);
+
+        $this->actingAs($base)
             ->get(route('dashboard'))
-            ->assertDontSee(route('updates.index'), false);
+            ->assertInertia(fn (Assert $page) => $page->where('auth.user.is_admin', false));
+        $this->actingAs($base)->get(route('updates.index'))->assertForbidden();
     }
 
     private function admin(): User

@@ -3,75 +3,43 @@
 namespace App\Http\Controllers;
 
 use App\Models\Site;
-use App\Services\AnalyticsQueryService;
+use App\Services\AnalyticsSummaryService;
 use App\Support\AnalyticsFilters;
 use App\Support\UserAnalyticsRange;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, AnalyticsQueryService $analytics): View
+    public function index(Request $request, AnalyticsSummaryService $summary): Response
     {
-        $range = $request->query('range', '7d');
-        $bounds = UserAnalyticsRange::fromRequest($request, $range);
-        $range = $bounds['range'];
-        $from = $bounds['from'];
-        $to = $bounds['to'];
-
+        $bounds = UserAnalyticsRange::fromRequest($request, (string) $request->query('range', '7d'));
         $filters = AnalyticsFilters::fromRequest($request);
 
-        $sites = $request->user()->accessibleSitesQuery()
-            ->get()
-            ->sortBy(fn (Site $site) => $site->name, SORT_NATURAL | SORT_FLAG_CASE)
-            ->values()
-            ->map(function (Site $site) use ($analytics, $from, $to, $filters, $range) {
-                $stats = $analytics->build($site->id, $from, $to, $filters, $range);
-                $byDay = $range === 'today'
-                    ? $analytics->fillHourSeries($stats['by_day'], $from, $to)
-                    : $analytics->fillDaySeries($stats['by_day'], $from, $to);
+        return Inertia::render('dashboard', [
+            'range' => $bounds['range'],
+            'period' => ['from' => $bounds['from']->toDateString(), 'to' => $bounds['to']->toDateString()],
+            'canManageSites' => $request->user()->can('create', Site::class),
+            'sites' => fn () => $request->user()->accessibleSitesQuery()
+                ->get()
+                ->sortBy(fn (Site $site): string => $site->name, SORT_NATURAL | SORT_FLAG_CASE)
+                ->values()
+                ->map(function (Site $site) use ($summary, $bounds, $filters): array {
+                    $report = $summary->summary($site->id, $bounds['from'], $bounds['to'], $filters, $bounds['range']);
 
-                return [
-                    'id' => $site->id,
-                    'public_key' => $site->public_key,
-                    'name' => $site->name,
-                    'unique_visitors' => $stats['unique_visitors'],
-                    'total_pageviews' => $stats['total_pageviews'],
-                    'by_day' => $byDay,
-                ];
-            })
-            ->values()
-            ->all();
-
-        $chartPayload = collect($sites)->map(function (array $site) use ($range) {
-            $labels = collect($site['by_day'])->map(function (array $row) use ($range) {
-                return $range === 'today'
-                    ? Carbon::parse($row['date'])->translatedFormat('H:i')
-                    : Carbon::parse($row['date'])->translatedFormat('j M');
-            })->all();
-
-            return [
-                'id' => $site['id'],
-                'labels' => $labels,
-                'pageviews' => array_column($site['by_day'], 'pageviews'),
-                'visitors' => array_column($site['by_day'], 'visitors'),
-            ];
-        })->values()->all();
-
-        return view('dashboard', [
-            'title' => __('Dashboard').' · '.config('app.name'),
-            'breadcrumbs' => [
-                ['title' => __('Dashboard'), 'href' => route('dashboard', array_merge(['range' => $range], $filters->toQueryArray()))],
-            ],
-            'range' => $range,
-            'period' => [
-                'from' => $from->toDateString(),
-                'to' => $to->toDateString(),
-            ],
-            'sites' => $sites,
-            'chartPayload' => $chartPayload,
-            'analytics_filters' => $filters,
+                    return [
+                        'id' => $site->id,
+                        'key' => $site->public_key,
+                        'name' => $site->name,
+                        'domains' => (string) $site->allowed_domains,
+                        'granularity' => $report['granularity'],
+                        'totals' => $report['totals'],
+                        'previous' => $report['previous']['totals'] ?? null,
+                        'series' => $report['series'],
+                    ];
+                })
+                ->all(),
         ]);
     }
 }

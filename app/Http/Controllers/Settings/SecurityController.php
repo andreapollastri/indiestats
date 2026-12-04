@@ -4,13 +4,36 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
+use App\Sso\SsoSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use Laravel\Fortify\Features;
 
 class SecurityController extends Controller
 {
+    /**
+     * Security: password and two-factor authentication. Behind a fresh password confirmation.
+     */
+    public function edit(Request $request): Response
+    {
+        $user = $request->user();
+        $canManageTwoFactor = Features::canManageTwoFactorAuthentication();
+
+        return Inertia::render('settings/security', [
+            'twoFactor' => [
+                'available' => $canManageTwoFactor,
+                'enabled' => $canManageTwoFactor && $user->hasEnabledTwoFactorAuthentication(),
+                'pending' => $canManageTwoFactor && $user->two_factor_secret !== null && $user->two_factor_confirmed_at === null,
+            ],
+            'provider' => SsoSession::of($request, $user)['name'] ?? null,
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+        ]);
+    }
+
     /**
      * Update the user's password.
      */
@@ -20,7 +43,7 @@ class SecurityController extends Controller
             'password' => $request->password,
         ]);
 
-        return back();
+        return back()->with('success', __('Password updated.'));
     }
 
     /**
@@ -35,7 +58,7 @@ class SecurityController extends Controller
         $user = $request->user();
 
         if (! $user->two_factor_secret) {
-            return redirect()->route('account.edit')->with('success', __('Nessuna configurazione 2FA da annullare.'));
+            return redirect()->route('security.edit')->with('success', __('There is no 2FA setup to cancel.'));
         }
 
         if ($user->two_factor_confirmed_at !== null) {
@@ -44,9 +67,9 @@ class SecurityController extends Controller
 
         $disable($user);
 
-        return redirect()->route('account.edit')->with(
+        return redirect()->route('security.edit')->with(
             'success',
-            __('Configurazione 2FA annullata. Puoi riattivarla quando vuoi.')
+            __('2FA setup cancelled. You can enable it again at any time.')
         );
     }
 }

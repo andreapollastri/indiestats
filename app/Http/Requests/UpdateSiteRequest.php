@@ -6,10 +6,8 @@ use App\Concerns\SiteValidationRules;
 use App\Models\Site;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\Attributes\RedirectToRoute;
 use Illuminate\Foundation\Http\FormRequest;
 
-#[RedirectToRoute('sites.index')]
 class UpdateSiteRequest extends FormRequest
 {
     use SiteValidationRules;
@@ -61,20 +59,10 @@ class UpdateSiteRequest extends FormRequest
                 if (is_string($allowedDomains) && trim($allowedDomains) === '') {
                     $validator->errors()->add(
                         'allowed_domains',
-                        __('Indica almeno un dominio consentito.'),
+                        __('Enter at least one allowed domain.'),
                     );
                 }
             },
         ];
-    }
-
-    protected function failedValidation(Validator $validator): void
-    {
-        $site = $this->route('site');
-        if ($site instanceof Site) {
-            $this->session()->flash('edit_site_public_key', $site->public_key);
-        }
-
-        parent::failedValidation($validator);
     }
 }

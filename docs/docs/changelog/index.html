@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What’s new — IndieStats</title>
+<meta name="description" content="Every release, newest first.">
+<link rel="canonical" href="https://indiestats.web.ap.it/docs/changelog/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#f5f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071117" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IndieStats">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="What’s new">
+<meta property="og:description" content="Every release, newest first.">
+<meta property="og:url" content="https://indiestats.web.ap.it/docs/changelog/">
+<meta property="og:image" content="https://indiestats.web.ap.it/og/changelog.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What’s new — IndieStats, privacy-friendly web analytics you host yourself">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What’s new">
+<meta name="twitter:description" content="Every release, newest first.">
+<meta name="twitter:image" content="https://indiestats.web.ap.it/og/changelog.png">
+<meta name="twitter:image:alt" content="What’s new — IndieStats, privacy-friendly web analytics you host yourself">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=c984f968e3">
+<script>(function(){try{var t=localStorage.getItem('indiestats-docs-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://indiestats.web.ap.it/#website","url":"https://indiestats.web.ap.it/","name":"IndieStats","description":"Privacy-friendly web analytics you host yourself.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"What’s new","description":"Every release, newest first.","url":"https://indiestats.web.ap.it/docs/changelog/","image":"https://indiestats.web.ap.it/og/changelog.png","inLanguage":"en","dateModified":"2026-12-04","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://indiestats.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"IndieStats"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"IndieStats","item":"https://indiestats.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://indiestats.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"What’s new","item":"https://indiestats.web.ap.it/docs/changelog/"}]}]}</script></head>
+<body class="layout-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="IndieStats — home"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span><span class="ver">v2.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/">Docs</a><a href="/docs/installation/">Install</a><a href="/docs/tracking/">Tracking</a><a href="/docs/statistics/">Analytics</a><a href="/docs/rest-api/">API</a><a href="/docs/changelog/" aria-current="page">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/indiestats" aria-label="IndieStats on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="docs">
+  <nav class="docs-nav" aria-label="Documentation">
+          <h5>Start</h5>
+      <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/requirements/">Requirements</a></li><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li></ul>
+          <h5>Tracking</h5>
+      <ul><li><a href="/docs/tracking/">Tracking your sites</a></li><li><a href="/docs/events-goals/">Events and goals</a></li><li><a href="/docs/what-is-collected/">What is collected</a></li></ul>
+          <h5>Analytics</h5>
+      <ul><li><a href="/docs/statistics/">Reading the statistics</a></li><li><a href="/docs/filters/">Filters</a></li><li><a href="/docs/exports/">Excel exports</a></li></ul>
+          <h5>People and security</h5>
+      <ul><li><a href="/docs/users-roles/">Users and roles</a></li><li><a href="/docs/sign-in-security/">Sign-in and security</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li></ul>
+          <h5>Developers</h5>
+      <ul><li><a href="/docs/rest-api/">REST API</a></li><li><a href="/docs/public-endpoints/">Public endpoints</a></li><li><a href="/docs/development/">Development</a></li></ul>
+          <h5>Run</h5>
+      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/geolocation/">Geolocation</a></li><li><a href="/docs/languages-time-zones/">Languages and time zones</a></li><li><a href="/docs/scheduler-queue-backups/">Scheduler, queue and backups</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/production/">Production</a></li><li><a href="/docs/cipi/">Deploying with Cipi</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li></ul>
+          <h5>Version 2</h5>
+      <ul><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/" aria-current="page">What’s new</a></li></ul>
+      </nav>
+  <main id="main" class="docs-main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Version 2</span></nav>
+    <header class="docs-head">
+      <h1>What’s new</h1>
+      <p class="lead">Every release, newest first.</p>    </header>
+    <article class="prose">
+<p>Notable changes to IndieStats. Dates are in YYYY-MM-DD format.</p>
+<h2 id="2-0-0-2026-12-04">2.0.0 — 2026-12-04<a class="anchor" href="#2-0-0-2026-12-04" aria-label="Link to this section">#</a></h2>
+<p>A new interface, single sign-on and a REST API. Sites, their tracking code and the data they collected stay as they are; see <a href="/docs/upgrading/">UPGRADING.md</a>.</p>
+<h2 id="interface">Interface<a class="anchor" href="#interface" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Written again on shadcn/ui</strong>, with React, Inertia and Tailwind CSS 4: light, dark or the system&#039;s theme, a sidebar with your sites, and a layout that works on a phone.</li><li><strong>⌘K</strong> opens a command palette: any site, any page, a new site, the theme.</li><li><strong>Periods</strong>: <em>Yesterday</em> and any two days on a calendar (up to two years) join the presets; today and yesterday are shown hour by hour.</li><li><strong>Every figure against the period before</strong>: visitors, pageviews, time on page, pages per visitor, outbound clicks and outbound rate, with the change in percent.</li><li><strong>Filters</strong> in a menu grouped by kind, with the values found in your data and a search; active filters are chips above the figures, and a click on a row of any table filters by it. The period, the filters and the tab are in the address.</li><li><strong>Dashboard</strong> with the period&#039;s figures of all sites, who is online, a trend per site and the latest pageviews.</li><li><strong>Tables</strong> sorted, searched and paginated on the server, with bars that show each value&#039;s share.</li><li><strong>Real time</strong> refreshed every ten seconds; the world map follows the theme.</li><li><strong>Settings</strong> split into Preferences, Account, Security and API tokens, plus Geolocation and Single sign-on for administrators. Security asks for the password once more.</li><li><strong>Error pages</strong> for server errors (500) and maintenance (503), next to 403, 404 and 429.</li><li>Numbers are grouped in every language (2,701 — not 2701 — in Italian and Spanish too).</li></ul>
+<h2 id="added">Added<a class="anchor" href="#added" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Single sign-on</strong> with any OpenID Connect provider, from <strong>Settings → Single sign-on</strong> or the environment (<code>SSO_OIDC_*</code>): presets for Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and Checkin; Authorization Code with PKCE and verified ID tokens; accounts created at the first sign-in if you want, limited to email domains, with a role read from a groups claim; <em>single sign-on only</em> for everyone but administrators; sign-out at the provider.</li><li><strong>REST API</strong> under <code>/api/v1</code>, with personal tokens (Laravel Sanctum) that carry only the permissions they are given — <code>stats:read</code>, <code>sites:write</code>, <code>exports:write</code>, <code>users:read</code>, <code>users:write</code> — and an expiry: sites, summary, time series, 21 breakdowns, countries, events, real time, filter values, goals, Excel exports and users. Described with OpenAPI 3.1 at <code>/api/v1/openapi.json</code>; <code>API_RATE_LIMIT</code> requests a minute per token.</li><li><strong>The docs site</strong> <a href="/">indiestats.web.ap.it</a>, built from this README by <code>tools/docs-site</code>, with screenshots of the real screens, clips over them and a recording.</li><li>Tests for the REST API, the API tokens page, single sign-on against a fake OpenID Connect provider, the error pages and the translations of the React interface.</li></ul>
+<h2 id="changed">Changed<a class="anchor" href="#changed" aria-label="Link to this section">#</a></h2>
+<ul><li>Every translation key is now its English text, in PHP and in React; the five catalogs were rebuilt and hold only texts in use.</li><li>The UTM tab is called <strong>Campaigns</strong> and the Visitor tab <strong>Visitors</strong>.</li><li>New dependencies: <code>laravel/sanctum</code>, <code>inertiajs/inertia-laravel</code> and <code>firebase/php-jwt</code>; React, Radix UI, Recharts and Tailwind CSS on the interface side. Bootstrap, jQuery, DataTables, Tom Select, Chart.js and Font Awesome are gone.</li></ul>
+<h2 id="1-0-1-2026-10-15">1.0.1 — 2026-10-15<a class="anchor" href="#1-0-1-2026-10-15" aria-label="Link to this section">#</a></h2>
+<h2 id="documentation">Documentation<a class="anchor" href="#documentation" aria-label="Link to this section">#</a></h2>
+<ul><li>Updates documented on the website and in the README: channels, what an update does, installations, settings, command line, upgrading from before 1.0.0, troubleshooting.</li></ul>
+<h2 id="1-0-0-2026-10-14">1.0.0 — 2026-10-14<a class="anchor" href="#1-0-0-2026-10-14" aria-label="Link to this section">#</a></h2>
+<p>The first versioned release. The installed version is in the <code>VERSION</code> file; releases are tagged <code>MAJOR.MINOR.PATCH</code>.</p>
+<h2 id="security">Security<a class="anchor" href="#security" aria-label="Link to this section">#</a></h2>
+<ul><li>Updated <code>laravel/framework</code> to 13.35.0 (GHSA-jh5r-qr3c-85q8, XSS in the debug page) and <code>league/commonmark</code> to 2.10.3 (GHSA-97jj-33gv-5xf9 and GHSA-3q6v-r5mr-hxv8). <code>composer audit</code> reports no advisories.</li></ul>
+<h2 id="fixed">Fixed<a class="anchor" href="#fixed" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Timezones in analytics.</strong> Range boundaries were compared with UTC timestamps without conversion, so for a user in Europe/Rome &quot;today&quot; started at 02:00 and daily charts were shifted. Ranges and daily buckets now follow each user&#039;s timezone.</li><li><strong>Referrer sources.</strong> Sources were matched by substring: <code>reddit.com</code>, <code>microsoft.com</code>, <code>dropbox.com</code> and <code>netflix.com</code> were counted as <code>twitter</code>, and lookalike domains such as <code>notgoogle.com</code> as <code>google</code>. Sources are now matched on whole domain labels.</li><li><strong>Internal navigation as a source.</strong> Pageviews sent <code>document.referrer</code>, so a site&#039;s own domain became one of its top sources. Pageviews now carry the session&#039;s entry referrer, like events and outbound clicks already did. Data recorded earlier keeps its original values.</li><li><strong>Localization.</strong> Average time on page was always shown in Italian, and the pages-per-visitor and outbound-rate ratios used Italian decimal separators in every language. Several messages (site and goal deletion, 2FA setup cancellation, allowed-domain validation, ASN scheduler hint) and the 429 error page in German, French and Spanish were untranslated, user management fell back to English in those languages, and code examples on the Events tab and in the snippet panel used Italian identifiers.</li><li><strong>Users page.</strong> Last login was shown in each listed user&#039;s timezone instead of the viewer&#039;s.</li><li><strong>Two-factor setup.</strong> Confirming the password on the Account page redirected to the dashboard instead of returning to the 2FA setup.</li><li><strong>Crawlers</strong> were stored with the browser name <code>Mozilla</code>; they now keep the crawler name (for example <code>Googlebot</code>).</li><li><strong>Sidebar.</strong> The collapse button had no icon or styling.</li><li><strong>Backups.</strong> Failure notifications defaulted to <code>admin@newsletter.test</code> and &quot;Newsletter Backup&quot;, and <code>backup:monitor</code> checked a different backup name and disk than <code>backup:run</code> wrote to.</li></ul>
+<h2 id="added-2">Added<a class="anchor" href="#added-2" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Updates.</strong> IndieStats updates itself from the new <strong>Updates</strong> page (admins only) or with <code>php artisan app:update</code>: stable releases or the <code>main</code> branch (beta), nightly or on demand, never to an older build, with a database backup and automatic rollback. Works on git checkouts and on Cipi/Deployer releases; see <a href="/docs/updates/">Updates</a>.</li><li><code>DemoDataSeeder</code>: five realistic demo sites with a year of traffic (about 230,000 pageviews), campaigns, traffic spikes, goals and funnels, crawlers, a team with roles and live activity. <code>DemoLiveTrafficSeeder</code> refreshes the real-time views.</li><li>GitHub Actions workflow running Pint and the test suite on PHP 8.4 and 8.5.</li><li>Tests for the tracker script, referrer classification, timezone-aware ranges, decimal formatting, the demo seeders and translation coverage across all five languages.</li><li>New README with a full tour of the app, and new screenshots for the README and the website.</li></ul>
+<h2 id="changed-2">Changed<a class="anchor" href="#changed-2" aria-label="Link to this section">#</a></h2>
+<ul><li>The minimum PHP version is now 8.4, which the locked dependencies (Symfony 8) already required.</li><li><code>composer.json</code> now describes IndieStats instead of the Laravel starter kit.</li><li>The test suite runs without a <code>.env</code> file.</li><li>The Vite dependency cache (<code>.vite/</code>) is no longer tracked by Git.</li></ul>
+<h2 id="2026-06-25">2026-06-25<a class="anchor" href="#2026-06-25" aria-label="Link to this section">#</a></h2>
+<h2 id="analytics-and-interface">Analytics and interface<a class="anchor" href="#analytics-and-interface" aria-label="Link to this section">#</a></h2>
+<ul><li>Site analytics split into dedicated tabs: Summary, Real-time, Content, Traffic, UTM, Technology, Geography, Visitor and Events (replacing the single &quot;Detail&quot; view).</li><li>Real-time tab with active visitors, pageviews in the last five minutes, a 30-minute chart and a live activity feed. Real-time counts on the dashboard site cards respect active filters.</li><li>Geography tab with a choropleth country map and the country table.</li><li>Visitor tab with visitor IDs and visitor type (human or bot).</li><li>Technology tab with browser language, timezone, browser version, browser, OS, device and network (ASN).</li><li>Top pages and top sources on the Summary tab.</li><li>Filters apply everywhere: summary metrics, charts, real-time, every table (including AJAX requests) and Excel export.</li></ul>
+<h2 id="filters">Filters<a class="anchor" href="#filters" aria-label="Link to this section">#</a></h2>
+<p>New searchable filters with options loaded from your data: source, search term, page, page title, query string, the five UTM tags, event, device, browser, browser version, OS, browser language, timezone, visitor, visitor type, country and network (ASN). Google Ads (<code>gclid</code>), Facebook (<code>fbclid</code>) and Microsoft Ads (<code>msclkid</code>) click IDs were removed from tracking and filters.</p>
+<h2 id="tracking-and-enrichment">Tracking and enrichment<a class="anchor" href="#tracking-and-enrichment" aria-label="Link to this section">#</a></h2>
+<ul><li>Session ID generated per tab in <code>sessionStorage</code> and stored with each pageview.</li><li>New visitor context fields: page title, page query, browser language, timezone, search query and bot flag.</li><li>ASN lookup with DB-IP ASN Lite, with an admin download in Settings and a monthly scheduled update.</li><li><code>CF-Connecting-IP</code> is used as the client IP behind Cloudflare.</li></ul>
+<h2 id="export-and-localization">Export and localization<a class="anchor" href="#export-and-localization" aria-label="Link to this section">#</a></h2>
+<ul><li>Excel export includes visitor and visitor type sheets; sheet titles and headers follow the exporting user&#039;s language.</li><li>More than 40 missing interface strings added in Italian, English, German, French and Spanish.</li><li>Country names in tables and exports follow the user&#039;s language.</li></ul>
+<h2 id="other">Other<a class="anchor" href="#other" aria-label="Link to this section">#</a></h2>
+<ul><li>Email verification is no longer required; mail is still used for password reset.</li><li><code>DatabaseSeeder</code> creates an admin demo user (<code>admin@users.test</code> / <code>password</code>); random sample data with <code>SEED_FAKE_DATA=true</code>.</li><li>Branded error pages for HTTP 403, 404 and 429.</li></ul>    </article>
+    <nav class="pager" aria-label="Next and previous">
+      <a class="prev" href="/docs/upgrading/"><small>← Previous</small>Upgrading to 2</a>          </nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+          <h5>On this page</h5>
+      <ul><li class=""><a href="#2-0-0-2026-12-04">2.0.0 — 2026-12-04</a></li><li class=""><a href="#interface">Interface</a></li><li class=""><a href="#added">Added</a></li><li class=""><a href="#changed">Changed</a></li><li class=""><a href="#1-0-1-2026-10-15">1.0.1 — 2026-10-15</a></li><li class=""><a href="#documentation">Documentation</a></li><li class=""><a href="#1-0-0-2026-10-14">1.0.0 — 2026-10-14</a></li><li class=""><a href="#security">Security</a></li><li class=""><a href="#fixed">Fixed</a></li><li class=""><a href="#added-2">Added</a></li><li class=""><a href="#changed-2">Changed</a></li><li class=""><a href="#2026-06-25">2026-06-25</a></li><li class=""><a href="#analytics-and-interface">Analytics and interface</a></li><li class=""><a href="#filters">Filters</a></li><li class=""><a href="#tracking-and-enrichment">Tracking and enrichment</a></li><li class=""><a href="#export-and-localization">Export and localization</a></li><li class=""><a href="#other">Other</a></li></ul>
+        <a class="edit" href="https://github.com/andreapollastri/indiestats/edit/main/CHANGELOG.md"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit this page</a>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span></a>
+        <p>Web analytics from your own server, about visitors who stay anonymous.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/tracking/">Tracking</a></li><li><a href="/docs/statistics/">Statistics</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li><li><a href="/docs/rest-api/">REST API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/indiestats">GitHub</a></li><li><a href="https://github.com/andreapollastri/indiestats/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/andreapollastri/indiestats/releases">Releases</a></li><li><a href="https://github.com/andreapollastri/indiestats/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://larapilot.web.ap.it/">Larapilot</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li><li><a href="https://newsletter.web.ap.it/">Newsletter</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — snippet, filters, goals, API…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=01621b8d6f" defer></script>
+</body>
+</html>

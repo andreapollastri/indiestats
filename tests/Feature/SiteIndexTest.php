@@ -2,19 +2,21 @@
 
 namespace Tests\Feature;
 
+use App\Models\PageView;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SiteIndexTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_sites_index_renders_datatable_for_admin(): void
+    public function test_sites_index_lists_the_sites_with_their_snippet_for_admin(): void
     {
         $user = User::factory()->admin()->create();
 
-        $user->ownedSites()->create([
+        $site = $user->ownedSites()->create([
             'name' => 'Blog demo',
             'allowed_domains' => 'example.com',
         ]);
@@ -22,14 +24,16 @@ class SiteIndexTest extends TestCase
         $response = $this->actingAs($user)->get(route('sites.index'));
 
         $response->assertOk();
-        $response->assertSee('id="pa-sites-index-table"', false);
-        $response->assertSee('id="pa-sites-index-config"', false);
-        $response->assertSee('id="pa-sites-index-filter"', false);
-        $response->assertSee(__('Domini consentiti'), false);
-        $response->assertDontSee('<th>'.__('Chiave').'</th>', false);
-        $response->assertSee('id="createSiteModal"', false);
-        $response->assertSee('data-bs-target="#createSiteModal"', false);
-        $response->assertSee('Blog demo', false);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('sites/index')
+            ->where('canManageSites', true)
+            ->has('sites', 1)
+            ->where('sites.0.name', 'Blog demo')
+            ->where('sites.0.key', $site->public_key)
+            ->where('sites.0.allowed_domains', 'example.com')
+            ->where('sites.0.last_seen_at', null)
+            ->where('sites.0.embed_code', fn (string $code): bool => str_contains($code, '/i/'.$site->public_key.'.js'))
+            ->where('siteCreated', null));
     }
 
     public function test_sites_index_lists_sites_alphabetically(): void
@@ -52,15 +56,39 @@ class SiteIndexTest extends TestCase
         $response = $this->actingAs($user)->get(route('sites.index'));
 
         $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('sites.0.name', 'alpha blog')
+            ->where('sites.1.name', 'Middle Site')
+            ->where('sites.2.name', 'Zebra Analytics')
+            // The sidebar lists them in the same order.
+            ->where('sites', fn ($sites) => collect($sites)->pluck('name')->all() === ['alpha blog', 'Middle Site', 'Zebra Analytics']));
+    }
 
-        preg_match('/id="pa-sites-index-config">\s*(\{.*?\})\s*<\/script>/s', $response->getContent(), $matches);
-        $this->assertNotEmpty($matches[1] ?? null);
+    public function test_sites_index_tells_when_each_site_last_received_data(): void
+    {
+        $user = User::factory()->admin()->create();
+        $site = $user->ownedSites()->create(['name' => 'Blog', 'allowed_domains' => 'example.com']);
 
-        /** @var array{sites: list<array{name: string}>} $config */
-        $config = json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
-        $names = array_column($config['sites'], 'name');
+        PageView::factory()->create(['site_id' => $site->id, 'created_at' => now()->subHours(3)]);
+        PageView::factory()->create(['site_id' => $site->id, 'created_at' => now()->subMinutes(5)]);
 
-        $this->assertSame(['alpha blog', 'Middle Site', 'Zebra Analytics'], $names);
+        $this->actingAs($user)->get(route('sites.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('sites.0.last_seen_at', now()->subMinutes(5)->utc()->startOfSecond()->toIso8601String()));
+    }
+
+    public function test_base_user_sees_only_assigned_sites_and_cannot_manage_them(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
+        $visible = $admin->ownedSites()->create(['name' => 'Visible', 'allowed_domains' => 'visible.test']);
+        $admin->ownedSites()->create(['name' => 'Hidden', 'allowed_domains' => 'hidden.test']);
+        $visible->assignedUsers()->syncWithoutDetaching([$user->id]);
+
+        $this->actingAs($user)->get(route('sites.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('canManageSites', false)
+                ->has('sites', 1)
+                ->where('sites.0.name', 'Visible'));
     }
 
     public function test_creating_site_shows_embed_code_and_instructions(): void
@@ -79,28 +107,11 @@ class SiteIndexTest extends TestCase
         $followUp = $this->actingAs($user)->get(route('sites.index'));
 
         $followUp->assertOk();
-        $followUp->assertSee('id="pa-site-created-panel"', false);
-        $followUp->assertSee(__('Codice di inclusione'), false);
-        $followUp->assertSee('Blog demo', false);
-        $followUp->assertSee('script async src', false);
-    }
-
-    public function test_creating_site_shows_embed_instructions_in_user_locale(): void
-    {
-        $user = User::factory()->admin()->create(['locale' => 'en']);
-
-        $this->actingAs($user)->post(route('sites.store'), [
-            'name' => 'Blog demo',
-            'allowed_domains' => 'example.com',
-        ]);
-
-        $response = $this->actingAs($user)->get(route('sites.index'));
-
-        $response->assertOk();
-        $response->assertSee('Embed code', false);
-        $response->assertSee('Site created: Blog demo', false);
-        $response->assertSee('Copy the code below.', false);
-        $response->assertDontSee('Codice di inclusione', false);
+        $followUp->assertInertia(fn (Assert $page) => $page
+            ->where('siteCreated.name', 'Blog demo')
+            ->where('siteCreated.embed_code', fn (string $code): bool => str_contains($code, 'script async src'))
+            ->has('siteCreated.key')
+            ->has('siteCreated.stats_url'));
     }
 
     public function test_sites_index_shows_empty_state_without_sites(): void
@@ -110,12 +121,10 @@ class SiteIndexTest extends TestCase
         $response = $this->actingAs($user)->get(route('sites.index'));
 
         $response->assertOk();
-        $response->assertDontSee('id="pa-sites-index-table"', false);
-        $response->assertSee('id="createSiteModal"', false);
-        $response->assertSee(__('Nessun sito ancora. Creane uno con Nuovo sito.'), false);
+        $response->assertInertia(fn (Assert $page) => $page->has('sites', 0)->where('canManageSites', true));
     }
 
-    public function test_create_site_validation_errors_reopen_create_modal(): void
+    public function test_create_site_validation_errors_return_to_the_form(): void
     {
         $user = User::factory()->admin()->create();
 
@@ -126,28 +135,16 @@ class SiteIndexTest extends TestCase
 
         $response->assertRedirect(route('sites.index'));
         $response->assertSessionHasErrors(['name', 'allowed_domains']);
-        $response->assertSessionHas('open_create_site_modal', true);
-
-        $followUp = $this->actingAs($user)->get(route('sites.index'));
-        $followUp->assertOk();
-        $followUp->assertSee('data-pa-open-on-load="1"', false);
-        $followUp->assertSee('id="createSiteModal"', false);
+        $this->assertDatabaseCount('sites', 0);
     }
 
-    public function test_sites_index_shows_edit_site_labels_in_user_locale(): void
+    public function test_base_user_cannot_create_a_site(): void
     {
-        $user = User::factory()->admin()->create(['locale' => 'en']);
+        $user = User::factory()->create();
 
-        $user->ownedSites()->create([
-            'name' => 'Blog demo',
-            'allowed_domains' => 'example.com',
-        ]);
-
-        $response = $this->actingAs($user)->get(route('sites.index'));
-
-        $response->assertOk();
-        $response->assertSee('Edit site', false);
-        $response->assertSee('Save changes', false);
-        $response->assertSee('"edit":"Edit"', false);
+        $this->actingAs($user)->post(route('sites.store'), [
+            'name' => 'Mine',
+            'allowed_domains' => 'mine.test',
+        ])->assertForbidden();
     }
 }

@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Settings\AccountController;
+use App\Http\Controllers\Settings\ApiTokenController;
 use App\Http\Controllers\Settings\GeoIpSettingsController;
 use App\Http\Controllers\Settings\PreferencesController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\Settings\SsoProviderController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
@@ -14,6 +16,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('settings/preferences', [PreferencesController::class, 'update'])->name('preferences.update');
 
     Route::middleware('admin')->group(function () {
+        Route::get('settings/geoip', [GeoIpSettingsController::class, 'edit'])->name('geoip.settings.edit');
         Route::put('settings/geoip', [GeoIpSettingsController::class, 'update'])->name('geoip.settings.update');
         Route::post('settings/geoip/download', [GeoIpSettingsController::class, 'download'])
             ->middleware('throttle:12,1')
@@ -21,15 +24,35 @@ Route::middleware(['auth'])->group(function () {
         Route::post('settings/geoip/asn/download', [GeoIpSettingsController::class, 'downloadAsn'])
             ->middleware('throttle:12,1')
             ->name('geoip.asn.download');
+
+        Route::get('settings/sso', [SsoProviderController::class, 'index'])->name('sso.providers.index')->middleware('password.confirm');
+        Route::put('settings/sso/only', [SsoProviderController::class, 'only'])->name('sso.providers.only');
+        Route::post('settings/sso', [SsoProviderController::class, 'store'])->name('sso.providers.store');
+        Route::post('settings/sso/{slug}/test', [SsoProviderController::class, 'test'])->name('sso.providers.test');
+        Route::put('settings/sso/{provider}', [SsoProviderController::class, 'update'])->name('sso.providers.update');
+        Route::delete('settings/sso/{provider}', [SsoProviderController::class, 'destroy'])->name('sso.providers.destroy');
     });
 
     Route::get('settings/account', [AccountController::class, 'edit'])
         ->name('account.edit');
     Route::put('settings/account', [ProfileController::class, 'update'])
         ->name('account.update');
+    Route::delete('settings/account/sign-ins/{identity}', [AccountController::class, 'destroyIdentity'])
+        ->name('account.identities.destroy');
+
+    Route::get('settings/security', [SecurityController::class, 'edit'])
+        ->middleware('password.confirm')
+        ->name('security.edit');
+
+    Route::get('settings/api-tokens', [ApiTokenController::class, 'index'])->name('api-tokens.index');
+    Route::post('settings/api-tokens', [ApiTokenController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('api-tokens.store');
+    Route::delete('settings/api-tokens/{token}', [ApiTokenController::class, 'destroy'])
+        ->whereNumber('token')
+        ->name('api-tokens.destroy');
 
     Route::get('settings/profile', fn () => redirect('/settings/account'));
-    Route::get('settings/security', fn () => redirect('/settings/account'));
 
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
 });

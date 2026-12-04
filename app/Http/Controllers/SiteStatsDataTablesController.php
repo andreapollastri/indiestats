@@ -16,7 +16,7 @@ class SiteStatsDataTablesController extends Controller
 
         $validated = $request->validate([
             'type' => 'required|string|in:paths,utm,utm_source,utm_medium,utm_campaign,utm_term,utm_content,search,source,browser,device,os,country,language,timezone,page_title,browser_version,visitor_id,is_bot,asn,outbound,goals,event_names,events',
-            'range' => 'required|string|in:today,7d,30d,3m,6m,1y',
+            'range' => ['required', 'string', UserAnalyticsRange::rule()],
         ]);
 
         $range = $validated['range'];

@@ -42,3 +42,29 @@ jobs:
 
       - name: Run tests
         run: php artisan test --compact
+
+  interface:
+    name: Interface
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Check types
+        run: npm run types
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

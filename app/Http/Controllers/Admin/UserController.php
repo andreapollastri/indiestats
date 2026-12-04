@@ -7,39 +7,58 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Site;
+use App\Models\SsoIdentity;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): Response
     {
         $this->authorize('viewAny', User::class);
 
-        $users = User::query()->orderBy('name')->paginate(20);
+        $search = trim((string) $request->query('search', ''));
 
-        return view('admin.users.index', [
-            'title' => __('users.page_title').' · '.config('app.name'),
-            'breadcrumbs' => [
-                ['title' => __('users.page_title'), 'href' => route('users.index')],
-            ],
-            'users' => $users,
+        $users = User::query()
+            ->withCount('assignedSites')
+            ->when($search !== '', function ($query) use ($search): void {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+                $query->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
+            })
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
+
+        $sso = SsoIdentity::query()->whereIn('user_id', $users->getCollection()->modelKeys())->get()->groupBy('user_id');
+
+        return Inertia::render('users/index', [
+            'users' => $users->through(fn (User $user): array => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role?->value,
+                'locale' => $user->preferredLocale(),
+                'two_factor_enabled' => $user->hasEnabledTwoFactorAuthentication(),
+                'sites_count' => $user->isAdmin() ? null : $user->assigned_sites_count,
+                'sso' => $sso->get($user->id, collect())->pluck('provider')->unique()->values()->all(),
+                'last_login_at' => $user->last_login_at?->toIso8601String(),
+                'is_self' => $user->is($request->user()),
+            ]),
+            'search' => $search,
         ]);
     }
 
-    public function create(): View
+    public function create(): Response
     {
         $this->authorize('create', User::class);
 
-        return view('admin.users.create', [
-            'title' => __('users.create_title').' · '.config('app.name'),
-            'breadcrumbs' => [
-                ['title' => __('users.page_title'), 'href' => route('users.index')],
-                ['title' => __('users.create_title'), 'href' => route('users.create')],
-            ],
-            'sites' => Site::query()->orderBy('name')->get(),
-            'roles' => UserRole::cases(),
+        return Inertia::render('users/form', [
+            'user' => null,
+            ...$this->formOptions(),
         ]);
     }
 
@@ -51,8 +70,8 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],
-            'locale' => 'en',
-            'timezone' => 'UTC',
+            'locale' => $data['locale'] ?? 'en',
+            'timezone' => $data['timezone'] ?? 'UTC',
             'role' => $this->toUserRole($data['role']),
         ]);
 
@@ -61,20 +80,21 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', __('users.created'));
     }
 
-    public function edit(User $user): View
+    public function edit(User $user): Response
     {
         $this->authorize('update', $user);
 
-        return view('admin.users.edit', [
-            'title' => __('users.edit_title', ['name' => $user->name]).' · '.config('app.name'),
-            'breadcrumbs' => [
-                ['title' => __('users.page_title'), 'href' => route('users.index')],
-                ['title' => $user->name, 'href' => route('users.edit', $user)],
+        return Inertia::render('users/form', [
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role?->value,
+                'site_ids' => $user->assignedSites()->pluck('sites.id')->all(),
+                'two_factor_enabled' => $user->hasEnabledTwoFactorAuthentication(),
+                'last_login_at' => $user->last_login_at?->toIso8601String(),
             ],
-            'user' => $user,
-            'sites' => Site::query()->orderBy('name')->get(),
-            'selectedSiteIds' => $user->assignedSites->pluck('id')->all(),
-            'roles' => UserRole::cases(),
+            ...$this->formOptions(),
         ]);
     }
 
@@ -110,9 +130,24 @@ class UserController extends Controller
                 ->with('error', __('users.cannot_delete_user_with_sites'));
         }
 
+        $user->tokens()->delete();
         $user->delete();
 
         return redirect()->route('users.index')->with('success', __('users.deleted'));
+    }
+
+    /**
+     * @return array{sites: list<array{id: int, name: string}>, roles: list<string>, passwordRules: string}
+     */
+    private function formOptions(): array
+    {
+        return [
+            'sites' => Site::query()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Site $site): array => ['id' => $site->id, 'name' => $site->name])
+                ->all(),
+            'roles' => array_map(fn (UserRole $role): string => $role->value, UserRole::cases()),
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+        ];
     }
 
     /**

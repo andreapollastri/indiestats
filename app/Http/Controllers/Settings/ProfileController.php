@@ -28,6 +28,6 @@ class ProfileController extends Controller
 
         Auth::setUser($user->fresh());
 
-        return to_route('account.edit')->with('success', __('Profilo aggiornato.'));
+        return to_route('account.edit')->with('success', __('Profile updated.'));
     }
 }

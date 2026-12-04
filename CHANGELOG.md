@@ -2,6 +2,37 @@
 
 Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
 
+## 2.0.0 — 2026-12-04
+
+A new interface, single sign-on and a REST API. Sites, their tracking code and the data they collected stay as they are; see [UPGRADING.md](UPGRADING.md).
+
+### Interface
+
+- **Written again on shadcn/ui**, with React, Inertia and Tailwind CSS 4: light, dark or the system's theme, a sidebar with your sites, and a layout that works on a phone.
+- **⌘K** opens a command palette: any site, any page, a new site, the theme.
+- **Periods**: *Yesterday* and any two days on a calendar (up to two years) join the presets; today and yesterday are shown hour by hour.
+- **Every figure against the period before**: visitors, pageviews, time on page, pages per visitor, outbound clicks and outbound rate, with the change in percent.
+- **Filters** in a menu grouped by kind, with the values found in your data and a search; active filters are chips above the figures, and a click on a row of any table filters by it. The period, the filters and the tab are in the address.
+- **Dashboard** with the period's figures of all sites, who is online, a trend per site and the latest pageviews.
+- **Tables** sorted, searched and paginated on the server, with bars that show each value's share.
+- **Real time** refreshed every ten seconds; the world map follows the theme.
+- **Settings** split into Preferences, Account, Security and API tokens, plus Geolocation and Single sign-on for administrators. Security asks for the password once more.
+- **Error pages** for server errors (500) and maintenance (503), next to 403, 404 and 429.
+- Numbers are grouped in every language (2,701 — not 2701 — in Italian and Spanish too).
+
+### Added
+
+- **Single sign-on** with any OpenID Connect provider, from **Settings → Single sign-on** or the environment (`SSO_OIDC_*`): presets for Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and Checkin; Authorization Code with PKCE and verified ID tokens; accounts created at the first sign-in if you want, limited to email domains, with a role read from a groups claim; *single sign-on only* for everyone but administrators; sign-out at the provider.
+- **REST API** under `/api/v1`, with personal tokens (Laravel Sanctum) that carry only the permissions they are given — `stats:read`, `sites:write`, `exports:write`, `users:read`, `users:write` — and an expiry: sites, summary, time series, 21 breakdowns, countries, events, real time, filter values, goals, Excel exports and users. Described with OpenAPI 3.1 at `/api/v1/openapi.json`; `API_RATE_LIMIT` requests a minute per token.
+- **The docs site** [indiestats.web.ap.it](https://indiestats.web.ap.it/), built from this README by `tools/docs-site`, with screenshots of the real screens, clips over them and a recording.
+- Tests for the REST API, the API tokens page, single sign-on against a fake OpenID Connect provider, the error pages and the translations of the React interface.
+
+### Changed
+
+- Every translation key is now its English text, in PHP and in React; the five catalogs were rebuilt and hold only texts in use.
+- The UTM tab is called **Campaigns** and the Visitor tab **Visitors**.
+- New dependencies: `laravel/sanctum`, `inertiajs/inertia-laravel` and `firebase/php-jwt`; React, Radix UI, Recharts and Tailwind CSS on the interface side. Bootstrap, jQuery, DataTables, Tom Select, Chart.js and Font Awesome are gone.
+
 ## 1.0.1 — 2026-10-15
 
 ### Documentation

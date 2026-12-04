@@ -7,9 +7,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['geoip_maxmind_license_key', 'geoip_database_updated_at', 'dbip_asn_database_updated_at'])]
+#[Fillable(['geoip_maxmind_license_key', 'geoip_database_updated_at', 'dbip_asn_database_updated_at', 'sso_only'])]
 class AppSetting extends Model
 {
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'sso_only' => false,
+    ];
+
     /**
      * Singleton row for application-wide settings.
      */
@@ -32,6 +39,7 @@ class AppSetting extends Model
             'geoip_maxmind_license_key' => 'encrypted',
             'geoip_database_updated_at' => 'datetime',
             'dbip_asn_database_updated_at' => 'datetime',
+            'sso_only' => 'boolean',
         ];
     }
 }

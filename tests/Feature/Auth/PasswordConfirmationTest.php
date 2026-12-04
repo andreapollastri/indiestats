@@ -4,19 +4,30 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class PasswordConfirmationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_confirm_password_route_redirects_authenticated_users_to_account_modal(): void
+    public function test_confirm_password_screen_can_be_rendered(): void
     {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get(route('password.confirm'));
 
-        $response->assertRedirect(route('account.edit', ['confirm_password' => 1]));
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('auth/confirm-password')
+            ->where('provider', null));
+    }
+
+    public function test_the_security_page_asks_for_the_password_first(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('security.edit'))->assertRedirect(route('password.confirm'));
     }
 
     public function test_password_confirmation_requires_authentication(): void
@@ -26,7 +37,7 @@ class PasswordConfirmationTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function test_password_can_be_confirmed_from_account_page(): void
+    public function test_password_can_be_confirmed(): void
     {
         $user = User::factory()->create();
 
@@ -34,7 +45,7 @@ class PasswordConfirmationTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('account.edit'));
+        $response->assertRedirect(route('security.edit'));
         $response->assertSessionHas('auth.password_confirmed_at');
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\UserRole;
+use App\Support\UserPreferences;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -24,6 +25,8 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'role' => ['required', Rule::enum(UserRole::class)],
+            'locale' => ['nullable', 'string', Rule::in(UserPreferences::allowedLocales())],
+            'timezone' => ['nullable', 'string', 'timezone:all'],
             'site_ids' => ['nullable', 'array'],
             'site_ids.*' => ['integer', 'exists:sites,id'],
         ];

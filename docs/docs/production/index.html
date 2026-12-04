@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Production — IndieStats</title>
+<meta name="description" content="Set APP_URL to the final HTTPS address, APP_ENV=production and APP_DEBUG=false.Keep public/build/manifest.json: the built interface is part of the reposito…">
+<link rel="canonical" href="https://indiestats.web.ap.it/docs/production/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#f5f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071117" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IndieStats">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Production">
+<meta property="og:description" content="Set APP_URL to the final HTTPS address, APP_ENV=production and APP_DEBUG=false.Keep public/build/manifest.json: the built interface is part of the reposito…">
+<meta property="og:url" content="https://indiestats.web.ap.it/docs/production/">
+<meta property="og:image" content="https://indiestats.web.ap.it/og/production.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Production — IndieStats, privacy-friendly web analytics you host yourself">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Production">
+<meta name="twitter:description" content="Set APP_URL to the final HTTPS address, APP_ENV=production and APP_DEBUG=false.Keep public/build/manifest.json: the built interface is part of the reposito…">
+<meta name="twitter:image" content="https://indiestats.web.ap.it/og/production.png">
+<meta name="twitter:image:alt" content="Production — IndieStats, privacy-friendly web analytics you host yourself">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=c984f968e3">
+<script>(function(){try{var t=localStorage.getItem('indiestats-docs-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://indiestats.web.ap.it/#website","url":"https://indiestats.web.ap.it/","name":"IndieStats","description":"Privacy-friendly web analytics you host yourself.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"Production","description":"Set APP_URL to the final HTTPS address, APP_ENV=production and APP_DEBUG=false.Keep public/build/manifest.json: the built interface is part of the reposito…","url":"https://indiestats.web.ap.it/docs/production/","image":"https://indiestats.web.ap.it/og/production.png","inLanguage":"en","dateModified":"2026-12-04","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://indiestats.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"IndieStats"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"IndieStats","item":"https://indiestats.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://indiestats.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"Production","item":"https://indiestats.web.ap.it/docs/production/"}]}]}</script></head>
+<body class="layout-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="IndieStats — home"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span><span class="ver">v2.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a><a href="/docs/installation/">Install</a><a href="/docs/tracking/">Tracking</a><a href="/docs/statistics/">Analytics</a><a href="/docs/rest-api/">API</a><a href="/docs/changelog/">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/indiestats" aria-label="IndieStats on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="docs">
+  <nav class="docs-nav" aria-label="Documentation">
+          <h5>Start</h5>
+      <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/requirements/">Requirements</a></li><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li></ul>
+          <h5>Tracking</h5>
+      <ul><li><a href="/docs/tracking/">Tracking your sites</a></li><li><a href="/docs/events-goals/">Events and goals</a></li><li><a href="/docs/what-is-collected/">What is collected</a></li></ul>
+          <h5>Analytics</h5>
+      <ul><li><a href="/docs/statistics/">Reading the statistics</a></li><li><a href="/docs/filters/">Filters</a></li><li><a href="/docs/exports/">Excel exports</a></li></ul>
+          <h5>People and security</h5>
+      <ul><li><a href="/docs/users-roles/">Users and roles</a></li><li><a href="/docs/sign-in-security/">Sign-in and security</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li></ul>
+          <h5>Developers</h5>
+      <ul><li><a href="/docs/rest-api/">REST API</a></li><li><a href="/docs/public-endpoints/">Public endpoints</a></li><li><a href="/docs/development/">Development</a></li></ul>
+          <h5>Run</h5>
+      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/geolocation/">Geolocation</a></li><li><a href="/docs/languages-time-zones/">Languages and time zones</a></li><li><a href="/docs/scheduler-queue-backups/">Scheduler, queue and backups</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/production/" aria-current="page">Production</a></li><li><a href="/docs/cipi/">Deploying with Cipi</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li></ul>
+          <h5>Version 2</h5>
+      <ul><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul>
+      </nav>
+  <main id="main" class="docs-main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Run</span></nav>
+    <header class="docs-head">
+      <h1>Production</h1>
+          </header>
+    <article class="prose">
+<ol><li>Set <code>APP_URL</code> to the final HTTPS address, <code>APP_ENV=production</code> and <code>APP_DEBUG=false</code>.</li><li>Keep <code>public/build/manifest.json</code>: the built interface is part of the repository and of every release. If you change the interface, run <code>npm ci &amp;&amp; npm run build</code> on every deploy (or ship <code>public/build/</code> from CI).</li><li>Run <code>php artisan migrate --force</code>, then <code>php artisan config:cache</code>, <code>route:cache</code> and <code>view:cache</code>.</li><li>Add the cron entry and a queue worker (see <a href="/docs/scheduler-queue-backups/">Scheduler, Queue &amp; Backups</a>).</li><li>Configure <code>MAIL_*</code> and the backup disk.</li><li>List the allowed domains of every site.</li><li>Behind a proxy, configure trusted proxies so the lookups see the visitor&#039;s address.</li><li>Optionally run <code>php artisan checkpoint:scan</code> for a security audit of the installation.</li><li>The scheduler also runs the <a href="/docs/updates/">updates</a>: its user needs <code>git</code>, <code>composer</code> and the database client.</li></ol>    </article>
+    <nav class="pager" aria-label="Next and previous">
+      <a class="prev" href="/docs/updates/"><small>← Previous</small>Updates</a>      <a class="next" href="/docs/cipi/"><small>Next →</small>Deploying with Cipi</a>    </nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+        <a class="edit" href="https://github.com/andreapollastri/indiestats/edit/main/README.md"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit this page</a>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span></a>
+        <p>Web analytics from your own server, about visitors who stay anonymous.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/tracking/">Tracking</a></li><li><a href="/docs/statistics/">Statistics</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li><li><a href="/docs/rest-api/">REST API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/indiestats">GitHub</a></li><li><a href="https://github.com/andreapollastri/indiestats/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/andreapollastri/indiestats/releases">Releases</a></li><li><a href="https://github.com/andreapollastri/indiestats/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://larapilot.web.ap.it/">Larapilot</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li><li><a href="https://newsletter.web.ap.it/">Newsletter</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — snippet, filters, goals, API…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=01621b8d6f" defer></script>
+</body>
+</html>

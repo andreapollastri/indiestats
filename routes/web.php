@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UpdateController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\CollectController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardRealtimeStatsController;
@@ -16,7 +17,13 @@ use App\Http\Controllers\TrackerController;
 use App\Http\Middleware\HandleTrackingCors;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'))->name('home');
+Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
+
+// Single sign-on through an OpenID Connect provider (Settings → Single sign-on).
+Route::middleware('throttle:30,1')->group(function (): void {
+    Route::get('/auth/sso/{provider}', [SsoController::class, 'redirect'])->name('sso.redirect');
+    Route::get('/auth/sso/{provider}/callback', [SsoController::class, 'callback'])->name('sso.callback');
+});
 
 Route::middleware([HandleTrackingCors::class, 'throttle:300,1'])->group(function (): void {
     Route::options('/collect/pageview', fn () => response('', 204));

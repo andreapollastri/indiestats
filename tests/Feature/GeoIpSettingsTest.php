@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\AppSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class GeoIpSettingsTest extends TestCase
@@ -60,24 +61,37 @@ class GeoIpSettingsTest extends TestCase
         $this->assertNull(AppSetting::instance()->geoip_maxmind_license_key);
     }
 
-    public function test_admin_preferences_page_shows_geoip_section(): void
+    public function test_admin_sees_the_geolocation_page(): void
     {
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
-            ->get(route('preferences.edit'))
+            ->get(route('geoip.settings.edit'))
             ->assertOk()
-            ->assertSee('data-test="geoip-download"', false)
-            ->assertSee('data-test="dbip-asn-download"', false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/geoip')
+                ->where('geoip.license_configured', false)
+                ->has('geoip.database_exists')
+                ->has('asn.database_exists'));
     }
 
-    public function test_base_user_preferences_page_does_not_show_geoip_download_button(): void
+    public function test_the_page_tells_a_saved_key_without_showing_it(): void
+    {
+        $admin = User::factory()->admin()->create();
+        AppSetting::instance()->update(['geoip_maxmind_license_key' => 'secret-license']);
+
+        $response = $this->actingAs($admin)->get(route('geoip.settings.edit'));
+
+        $response->assertInertia(fn (Assert $page) => $page->where('geoip.license_configured', true));
+        $response->assertDontSee('secret-license');
+    }
+
+    public function test_base_user_cannot_open_the_geolocation_page(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->get(route('preferences.edit'))
-            ->assertOk()
-            ->assertDontSee('data-test="geoip-download"', false);
+            ->get(route('geoip.settings.edit'))
+            ->assertForbidden();
     }
 }

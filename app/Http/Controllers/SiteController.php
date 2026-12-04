@@ -4,45 +4,46 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSiteRequest;
 use App\Http\Requests\UpdateSiteRequest;
+use App\Models\PageView;
 use App\Models\Site;
-use App\Services\AnalyticsQueryService;
-use App\Services\SiteFilterOptionsService;
+use App\Services\AnalyticsSummaryService;
 use App\Support\AnalyticsFilters;
+use App\Support\TrackingSnippet;
 use App\Support\UserAnalyticsRange;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\ViewErrorBag;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class SiteController extends Controller
 {
-    public function index(Request $request): View
+    /** The tabs of a site page; `detail` and `?analytics=detail` were the names of Content before 1.0. */
+    public const array TABS = ['summary', 'realtime', 'content', 'traffic', 'utm', 'tech', 'geo', 'visitor', 'events'];
+
+    public function index(Request $request): Response
     {
-        $canManageSites = $request->user()->isAdmin();
+        $sites = $request->user()->accessibleSitesQuery()->get();
 
-        $sites = $request->user()->accessibleSitesQuery()
-            ->get()
-            ->sortBy(fn (Site $site) => $site->name, SORT_NATURAL | SORT_FLAG_CASE)
-            ->values()
-            ->map(fn (Site $s) => [
-                'id' => $s->id,
-                'name' => $s->name,
-                'public_key' => $s->public_key,
-                'allowed_domains' => $s->allowed_domains,
-                'embed_code' => $this->embedCode($s),
-                'created_at' => $s->created_at->toIso8601String(),
-            ]);
+        // When each site last received a pageview: "no data yet" is the first thing to check after installing the snippet.
+        $lastSeen = PageView::query()
+            ->whereIn('site_id', $sites->modelKeys())
+            ->groupBy('site_id')
+            ->selectRaw('site_id, MAX(created_at) as last_seen')
+            ->pluck('last_seen', 'site_id');
 
-        return view('sites.index', [
-            'title' => __('Siti').' · '.config('app.name'),
-            'breadcrumbs' => [
-                ['title' => __('Siti'), 'href' => route('sites.index')],
-            ],
-            'sites' => $sites,
-            'canManageSites' => $canManageSites,
-            'siteCreated' => session('site_created'),
-            'openCreateSiteModal' => (bool) session('open_create_site_modal'),
+        return Inertia::render('sites/index', [
+            'sites' => $sites
+                ->sortBy(fn (Site $site): string => $site->name, SORT_NATURAL | SORT_FLAG_CASE)
+                ->values()
+                ->map(fn (Site $site): array => [
+                    ...$this->sitePayload($site),
+                    'created_at' => $site->created_at?->toIso8601String(),
+                    'last_seen_at' => isset($lastSeen[$site->id]) ? Carbon::parse($lastSeen[$site->id], 'UTC')->toIso8601String() : null,
+                ])
+                ->all(),
+            'canManageSites' => $request->user()->can('create', Site::class),
+            'siteCreated' => fn () => $request->session()->get('site_created'),
         ]);
     }
 
@@ -56,86 +57,33 @@ class SiteController extends Controller
         ]);
 
         return redirect()->route('sites.index')
-            ->with('success', __('Sito aggiunto.'))
+            ->with('success', __('Site added.'))
             ->with('site_created', [
                 'name' => $site->name,
-                'embed_code' => $this->embedCode($site),
+                'key' => $site->public_key,
+                'embed_code' => TrackingSnippet::for($site),
                 'stats_url' => route('sites.show', $site->public_key),
             ]);
     }
 
-    public function show(Request $request, Site $site, AnalyticsQueryService $analytics, SiteFilterOptionsService $filterOptions): View
+    public function show(Request $request, Site $site, AnalyticsSummaryService $summary): Response
     {
         $this->authorize('view', $site);
 
-        $range = $request->query('range', '7d');
-        $bounds = UserAnalyticsRange::fromRequest($request, $range);
-        $range = $bounds['range'];
-        $from = $bounds['from'];
-        $to = $bounds['to'];
-
+        $bounds = UserAnalyticsRange::fromRequest($request, (string) $request->query('range', '7d'));
         $filters = AnalyticsFilters::fromRequest($request);
-        $stats = $analytics->build($site->id, $from, $to, $filters, $range);
 
-        $siteTab = $request->query('tab', 'summary');
-        if ($request->query('analytics') === 'detail') {
-            $siteTab = 'content';
-        }
-        if ($siteTab === 'detail') {
-            $siteTab = 'content';
-        }
-        if (! in_array($siteTab, ['summary', 'realtime', 'content', 'traffic', 'utm', 'tech', 'geo', 'visitor', 'events'], true)) {
-            $siteTab = 'summary';
-        }
-        $errorsBag = $request->session()->get('errors');
-        if ($errorsBag instanceof ViewErrorBag && ($errorsBag->has('label') || $errorsBag->has('event_name'))) {
-            $siteTab = 'events';
-        }
-
-        $filterPresets = $filterOptions->presetsForAll($site->id, $from, $to);
-
-        if ($range === 'today') {
-            $seriesFilled = $analytics->fillHourSeries($stats['by_day'], $from, $to);
-            $siteChartPayload = [
-                'labels' => collect($seriesFilled)->map(function (array $row) {
-                    return Carbon::parse($row['date'])->translatedFormat('H:i');
-                })->all(),
-                'pageviews' => array_column($seriesFilled, 'pageviews'),
-                'visitors' => array_column($seriesFilled, 'visitors'),
-            ];
-        } else {
-            $byDayFilled = $analytics->fillDaySeries($stats['by_day'], $from, $to);
-            $siteChartPayload = [
-                'labels' => collect($byDayFilled)->map(function (array $row) {
-                    return Carbon::parse($row['date'])->translatedFormat('j M');
-                })->all(),
-                'pageviews' => array_column($byDayFilled, 'pageviews'),
-                'visitors' => array_column($byDayFilled, 'visitors'),
-            ];
-        }
-
-        return view('sites.show', [
-            'title' => $site->name.' · '.config('app.name'),
-            'breadcrumbs' => [
-                ['title' => __('Siti'), 'href' => route('sites.index')],
-                ['title' => $site->name, 'href' => route('sites.show', $site)],
-            ],
+        return Inertia::render('sites/show', [
             'site' => [
-                'id' => $site->id,
-                'name' => $site->name,
-                'public_key' => $site->public_key,
-                'allowed_domains' => $site->allowed_domains,
+                ...$this->sitePayload($site),
+                'can_manage' => $request->user()->can('update', $site),
             ],
-            'stats' => $stats,
-            'range' => $range,
-            'period' => [
-                'from' => $from->toDateString(),
-                'to' => $to->toDateString(),
-            ],
-            'site_chart_payload' => $siteChartPayload,
-            'analytics_filters' => $filters,
-            'filter_presets' => $filterPresets,
-            'site_tab' => $siteTab,
+            'range' => $bounds['range'],
+            'period' => ['from' => $bounds['from']->toDateString(), 'to' => $bounds['to']->toDateString()],
+            'filters' => (object) $filters->toQueryArray(),
+            'tab' => $this->tab($request),
+            // Only the Summary tab shows these: switching tabs reloads the tab alone.
+            'summary' => fn () => $summary->summary($site->id, $bounds['from'], $bounds['to'], $filters, $bounds['range']),
         ]);
     }
 
@@ -148,8 +96,7 @@ class SiteController extends Controller
             'allowed_domains' => $data['allowed_domains'],
         ]);
 
-        return redirect()->route('sites.index')
-            ->with('success', __('Sito aggiornato.'));
+        return back()->with('success', __('Site updated.'));
     }
 
     public function destroy(Request $request, Site $site): RedirectResponse
@@ -158,15 +105,37 @@ class SiteController extends Controller
 
         $site->delete();
 
-        return redirect()->route('sites.index')->with('success', __('Sito eliminato.'));
+        return redirect()->route('sites.index')->with('success', __('Site deleted.'));
     }
 
-    private function embedCode(Site $site): string
+    /**
+     * @return array{id: int, key: string, name: string, allowed_domains: string, embed_code: string, script_url: string}
+     */
+    private function sitePayload(Site $site): array
     {
-        $base = rtrim(config('app.url'), '/');
-        $k = $site->public_key;
+        return [
+            'id' => $site->id,
+            'key' => $site->public_key,
+            'name' => $site->name,
+            'allowed_domains' => (string) $site->allowed_domains,
+            'embed_code' => TrackingSnippet::for($site),
+            'script_url' => TrackingSnippet::scriptUrl($site),
+        ];
+    }
 
-        return '<script async src="'.$base.'/i/'.$k.'.js"></script>'."\n"
-            .'<noscript><img src="'.$base.'/collect/pixel.gif?k='.$k.'&p=/" width="1" height="1" /></noscript>';
+    private function tab(Request $request): string
+    {
+        $tab = (string) $request->query('tab', 'summary');
+
+        if ($tab === 'detail' || $request->query('analytics') === 'detail') {
+            return 'content';
+        }
+
+        $errors = $request->session()->get('errors');
+        if ($errors !== null && ($errors->has('label') || $errors->has('event_name'))) {
+            return 'events';
+        }
+
+        return in_array($tab, self::TABS, true) ? $tab : 'summary';
     }
 }

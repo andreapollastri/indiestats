@@ -1,0 +1,58 @@
+# IndieStats
+
+> IndieStats is open-source (MIT), self-hosted, privacy-friendly web analytics built with Laravel (andreapollastri/indiestats): many sites in one installation; pageviews, sources, campaigns, countries, networks, devices, custom events and goals; real time; 21 filters; Excel exports; no cookies and no third parties. Administrators and base users, two-factor authentication, single sign-on with any OpenID Connect provider, a REST API described with OpenAPI, self-updates. The interface speaks five languages.
+
+Install: `git clone https://github.com/andreapollastri/indiestats.git && cd indiestats && composer run setup` on a server with PHP 8.4 and Composer. The whole documentation as one text file: https://indiestats.web.ap.it/llms-full.txt
+
+## Start
+
+- [Overview](https://indiestats.web.ap.it/docs/): Everything IndieStats does, and where each part is explained.
+- [Requirements](https://indiestats.web.ap.it/docs/requirements/): PHP 8.4 or newer with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)Composer 2Node.js 22 (or 20.19+)…
+- [Installation](https://indiestats.web.ap.it/docs/installation/): From an empty folder to the first sign-in.
+- [Try the demo](https://indiestats.web.ap.it/docs/demo/): Five sites and a year of traffic, to see every screen at work.
+
+## Tracking
+
+- [Tracking your sites](https://indiestats.web.ap.it/docs/tracking/): A site, its allowed domains, and one line of code on its pages.
+- [Events and goals](https://indiestats.web.ap.it/docs/events-goals/): What visitors do besides reading: sent from your pages, followed as goals.
+- [What is collected](https://indiestats.web.ap.it/docs/what-is-collected/): Every field IndieStats stores, where it comes from, and how long it stays.
+
+## Analytics
+
+- [Reading the statistics](https://indiestats.web.ap.it/docs/statistics/): The dashboard, the nine tabs of a site, periods and real time.
+- [Filters](https://indiestats.web.ap.it/docs/filters/): Twenty-one ways to narrow every figure, chart, table and export.
+- [Excel exports](https://indiestats.web.ap.it/docs/exports/): Export on a site builds an Excel file (XLSX) of the period and the filters on screen: a summary sheet and one sheet per breakdown, with titles, headers and…
+
+## People and security
+
+- [Users and roles](https://indiestats.web.ap.it/docs/users-roles/): Administrators add people from Users: name, email, password, role and — for base users — the sites they see. People who sign in through single sign-on can …
+- [Sign-in and security](https://indiestats.web.ap.it/docs/sign-in-security/): Two-factor authentication: a 6-digit code from an authenticator app (1Password, Google Authenticator, Authy…) after the password, with recovery codes. In S…
+- [Single sign-on](https://indiestats.web.ap.it/docs/single-sign-on/): Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.
+
+## Developers
+
+- [REST API](https://indiestats.web.ap.it/docs/rest-api/): Versioned, described with OpenAPI, one token per integration.
+- [Public endpoints](https://indiestats.web.ap.it/docs/public-endpoints/): The /collect/* endpoints are exempt from CSRF and answer CORS requests from any origin: the site's allowed domains decide whether data is stored.
+- [Development](https://indiestats.web.ap.it/docs/development/): Terminalphp artisan serve # or Laravel Herd php artisan queue:listen # runs the Excel exports npm run dev # Vite with hot reload Terminalphp artisan test -…
+
+## Run
+
+- [Configuration](https://indiestats.web.ap.it/docs/configuration/): Every setting of .env, in one table.
+- [Geolocation](https://indiestats.web.ap.it/docs/geolocation/): Countries and networks from an IP address, with two free databases.
+- [Languages and time zones](https://indiestats.web.ap.it/docs/languages-time-zones/): The interface speaks English, Italian, French, German and Spanish. Everyone picks their language, time zone and theme (light, dark or the system's) in Sett…
+- [Scheduler, queue and backups](https://indiestats.web.ap.it/docs/scheduler-queue-backups/): Add the Laravel scheduler to cron: All of them can be run by hand; php artisan geoip:update --key=YOUR_KEY downloads with a one-off key. Backups use spatie…
+- [Updates](https://indiestats.web.ap.it/docs/updates/): IndieStats keeps itself up to date, with a backup and a way back.
+- [Production](https://indiestats.web.ap.it/docs/production/): Set APP_URL to the final HTTPS address, APP_ENV=production and APP_DEBUG=false.Keep public/build/manifest.json: the built interface is part of the reposito…
+- [Deploying with Cipi](https://indiestats.web.ap.it/docs/cipi/): Cipi is an open-source CLI for Ubuntu servers: LEMP stack, isolated apps, zero-downtime deploys, Let's Encrypt and Supervisor workers. Terminal# On the ser…
+- [Troubleshooting](https://indiestats.web.ap.it/docs/troubleshooting/): 
+
+## Version 2
+
+- [Upgrading to 2](https://indiestats.web.ap.it/docs/upgrading/): What the upgrade does, what changes for you, and what to check afterwards.
+- [What’s new](https://indiestats.web.ap.it/docs/changelog/): Every release, newest first.
+
+## Elsewhere
+
+- [Source and README](https://github.com/andreapollastri/indiestats): IndieStats on GitHub
+- [Changelog](https://github.com/andreapollastri/indiestats/blob/main/CHANGELOG.md)
+- [Cipi](https://cipi.sh/): servers and deploys for Laravel, where IndieStats runs well

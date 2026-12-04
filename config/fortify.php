@@ -87,7 +87,7 @@ return [
     */
 
     'redirects' => [
-        'password-confirmation' => '/settings/account',
+        'password-confirmation' => '/settings/security',
     ],
 
     /*

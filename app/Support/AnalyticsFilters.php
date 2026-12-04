@@ -56,6 +56,72 @@ final class AnalyticsFilters
         public readonly ?int $asn = null,
     ) {}
 
+    /**
+     * The names of the filters in the API (`filter[source]=google`) and the query parameters they stand for.
+     *
+     * @var array<string, string>
+     */
+    public const array API_KEYS = [
+        'source' => 'filter_source',
+        'path' => 'filter_path',
+        'page_title' => 'filter_page_title',
+        'page_query' => 'filter_page_query',
+        'utm_source' => 'filter_utm_source',
+        'utm_medium' => 'filter_utm_medium',
+        'utm_campaign' => 'filter_utm_campaign',
+        'utm_term' => 'filter_utm_term',
+        'utm_content' => 'filter_utm_content',
+        'event' => 'filter_event',
+        'device' => 'filter_device',
+        'country' => 'filter_country',
+        'search' => 'filter_q',
+        'browser' => 'filter_browser',
+        'browser_version' => 'filter_browser_version',
+        'os' => 'filter_os',
+        'language' => 'filter_language',
+        'timezone' => 'filter_timezone',
+        'visitor_id' => 'filter_visitor_id',
+        'is_bot' => 'filter_is_bot',
+        'asn' => 'filter_asn',
+    ];
+
+    /**
+     * Filters as the API takes them: `filter[source]=google&filter[country]=IT`.
+     *
+     * @param  array<string, mixed>  $filter
+     */
+    public static function fromApiArray(array $filter): self
+    {
+        $query = [];
+        foreach (self::API_KEYS as $name => $param) {
+            $value = $filter[$name] ?? null;
+            if (is_bool($value)) {
+                $value = $value ? '1' : '0';
+            }
+            if (is_string($value) || is_int($value)) {
+                $query[$param] = (string) $value;
+            }
+        }
+
+        return self::fromQueryArray($query);
+    }
+
+    /**
+     * The active filters with their API names, for API answers.
+     *
+     * @return array<string, string>
+     */
+    public function toApiArray(): array
+    {
+        $names = array_flip(self::API_KEYS);
+        $out = [];
+        foreach ($this->toQueryArray() as $param => $value) {
+            $out[$names[$param] ?? $param] = (string) $value;
+        }
+
+        return $out;
+    }
+
     public static function fromRequest(Request $request): self
     {
         return self::fromQueryArray(array_merge(

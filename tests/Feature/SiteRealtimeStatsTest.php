@@ -6,6 +6,7 @@ use App\Models\PageView;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SiteRealtimeStatsTest extends TestCase
@@ -80,7 +81,7 @@ class SiteRealtimeStatsTest extends TestCase
         ]);
     }
 
-    public function test_site_summary_page_does_not_include_realtime_panel(): void
+    public function test_site_page_opens_on_the_summary_tab(): void
     {
         $user = User::factory()->admin()->create(['locale' => 'en']);
         $site = $user->ownedSites()->create([
@@ -91,8 +92,7 @@ class SiteRealtimeStatsTest extends TestCase
         $response = $this->actingAs($user)->get(route('sites.show', $site->public_key));
 
         $response->assertOk();
-        $response->assertDontSee('id="pa-realtime-panel"', false);
-        $response->assertDontSee('id="pa-realtime-config"', false);
+        $response->assertInertia(fn (Assert $page) => $page->component('sites/show')->where('tab', 'summary'));
     }
 
     public function test_site_realtime_tab_includes_realtime_panel(): void
@@ -109,10 +109,7 @@ class SiteRealtimeStatsTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertSee('id="site-tab-realtime"', false);
-        $response->assertSee('id="pa-realtime-panel"', false);
-        $response->assertSee('id="pa-realtime-config"', false);
-        $response->assertSee('Real-time', false);
+        $response->assertInertia(fn (Assert $page) => $page->component('sites/show')->where('tab', 'realtime'));
     }
 
     public function test_recent_activity_uses_scaled_time_units(): void

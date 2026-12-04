@@ -66,24 +66,24 @@ class SiteAnalyticsExcelExportService
         ];
 
         $titles = [
-            'paths' => __('Pagine'),
-            'page_title' => __('Titoli pagina'),
+            'paths' => __('Pages'),
+            'page_title' => __('Page titles'),
             'utm_source' => __('UTM source'),
             'utm_medium' => __('UTM medium'),
             'utm_campaign' => __('UTM campaign'),
             'utm_term' => __('UTM term'),
             'utm_content' => __('UTM content'),
-            'search' => __('Query ricerca'),
-            'source' => __('Sorgenti'),
+            'search' => __('Search queries'),
+            'source' => __('Sources'),
             'browser' => __('Browser'),
-            'browser_version' => __('Versione browser'),
-            'device' => __('Dispositivo'),
-            'os' => __('Sistema operativo'),
-            'language' => __('Lingua browser'),
-            'timezone' => __('Fuso orario'),
-            'country' => __('Paese'),
-            'visitor_id' => __('Visitatore'),
-            'is_bot' => __('Tipo visitatore'),
+            'browser_version' => __('Browser version'),
+            'device' => __('Device'),
+            'os' => __('Operating system'),
+            'language' => __('Browser language'),
+            'timezone' => __('Time zone'),
+            'country' => __('Country'),
+            'visitor_id' => __('Visitor'),
+            'is_bot' => __('Visitor type'),
         ];
 
         foreach ($pageTypes as $type) {
@@ -94,12 +94,12 @@ class SiteAnalyticsExcelExportService
         }
 
         $out = $this->dataset->outboundSheet($siteId, $from, $to, $filters);
-        $sheetOut = new Worksheet($spreadsheet, $this->sheetTitle(__('Link in uscita')));
+        $sheetOut = new Worksheet($spreadsheet, $this->sheetTitle(__('Outbound links')));
         $spreadsheet->addSheet($sheetOut);
         $this->fillDataSheet($sheetOut, $out);
 
         $evNames = $this->dataset->eventNamesSheet($siteId, $from, $to, $filters);
-        $sheetEv = new Worksheet($spreadsheet, $this->sheetTitle(__('Nomi eventi')));
+        $sheetEv = new Worksheet($spreadsheet, $this->sheetTitle(__('Event names')));
         $spreadsheet->addSheet($sheetEv);
         $this->fillDataSheet($sheetEv, $evNames);
 
@@ -108,11 +108,11 @@ class SiteAnalyticsExcelExportService
         $evRows = $evDetail['rows'];
         if ($truncated) {
             $evRows = array_merge(
-                [[__('NOTA: export limitato alle prime :count righe.', ['count' => SiteAnalyticsExportDataset::MAX_TRACKING_EVENT_ROWS]), '', '', '', '']],
+                [[__('NOTE: export limited to the first :count rows.', ['count' => SiteAnalyticsExportDataset::MAX_TRACKING_EVENT_ROWS]), '', '', '', '']],
                 $evRows
             );
         }
-        $sheetDet = new Worksheet($spreadsheet, $this->sheetTitle(__('Dettaglio eventi')));
+        $sheetDet = new Worksheet($spreadsheet, $this->sheetTitle(__('Event detail')));
         $spreadsheet->addSheet($sheetDet);
         $this->fillDataSheet($sheetDet, [
             'header' => $evDetail['header'],
@@ -120,7 +120,7 @@ class SiteAnalyticsExcelExportService
         ]);
 
         $goals = $this->dataset->goalsSheet($siteId, $from, $to);
-        $sheetGoals = new Worksheet($spreadsheet, $this->sheetTitle(__('Obiettivi')));
+        $sheetGoals = new Worksheet($spreadsheet, $this->sheetTitle(__('Goals')));
         $spreadsheet->addSheet($sheetGoals);
         $this->fillDataSheet($sheetGoals, $goals);
 
@@ -156,16 +156,16 @@ class SiteAnalyticsExcelExportService
         AnalyticsFilters $filters
     ): void {
         $lines = [
-            [__('Sito'), $siteName],
-            [__('Periodo da'), $from],
-            [__('Periodo a'), $to],
-            [__('Intervallo'), $range],
+            [__('Site'), $siteName],
+            [__('Period from'), $from],
+            [__('Period to'), $to],
+            [__('Range'), $range],
         ];
         $fa = $filters->toQueryArray();
         if ($fa === []) {
-            $lines[] = [__('Filtri'), __('nessuno')];
+            $lines[] = [__('Filters'), __('none')];
         } else {
-            $lines[] = [__('Filtri'), ''];
+            $lines[] = [__('Filters'), ''];
             foreach ($fa as $k => $v) {
                 $lines[] = [$k, $v];
             }

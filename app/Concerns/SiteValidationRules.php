@@ -21,7 +21,7 @@ trait SiteValidationRules
     protected function siteValidationMessages(): array
     {
         return [
-            'allowed_domains.required' => __('Indica almeno un dominio consentito.'),
+            'allowed_domains.required' => __('Enter at least one allowed domain.'),
         ];
     }
 }

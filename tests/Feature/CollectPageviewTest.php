@@ -154,12 +154,12 @@ class CollectPageviewTest extends TestCase
         $response->assertOk();
         $response->assertJsonPath('recordsTotal', 2);
         $response->assertJsonFragment([
-            'name' => __('Visitatori umani'),
+            'name' => __('Human visitors'),
             'pageviews' => 1,
             'visitors' => 1,
         ]);
         $response->assertJsonFragment([
-            'name' => __('Bot / crawler'),
+            'name' => __('Bots / crawlers'),
             'pageviews' => 1,
             'visitors' => 1,
         ]);

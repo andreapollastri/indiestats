@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\PageView;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -23,6 +25,11 @@ class DashboardTest extends TestCase
 
         $response = $this->get(route('dashboard'));
         $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->where('range', '7d')
+            ->has('sites', 0)
+            ->where('canManageSites', false));
     }
 
     public function test_dashboard_ok_with_one_site(): void
@@ -36,7 +43,50 @@ class DashboardTest extends TestCase
 
         $response = $this->get(route('dashboard'));
         $response->assertOk();
-        $response->assertSee('id="pa-dashboard-sites-filter"', false);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->has('sites', 1)
+            ->where('sites.0.name', 'Test site')
+            ->has('sites.0.totals', fn (Assert $totals) => $totals->where('visitors', 0)->where('pageviews', 0)->etc())
+            ->has('sites.0.series', 8)
+            ->has('sites.0.previous'));
+    }
+
+    public function test_dashboard_compares_with_the_period_before(): void
+    {
+        $user = User::factory()->admin()->create(['timezone' => 'UTC']);
+        $site = $user->ownedSites()->create(['name' => 'Blog', 'allowed_domains' => 'example.com']);
+
+        PageView::factory()->count(3)->create(['site_id' => $site->id, 'created_at' => now()->subDay()]);
+        PageView::factory()->count(2)->create(['site_id' => $site->id, 'created_at' => now()->subDays(10)]);
+
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('sites.0.totals.pageviews', 3)
+                ->where('sites.0.previous.pageviews', 2));
+    }
+
+    public function test_dashboard_accepts_a_custom_period(): void
+    {
+        $user = User::factory()->admin()->create(['timezone' => 'UTC']);
+        $user->ownedSites()->create(['name' => 'Blog', 'allowed_domains' => 'example.com']);
+        $from = now()->subDays(20)->toDateString();
+        $to = now()->subDays(11)->toDateString();
+
+        $this->actingAs($user)->get(route('dashboard', ['range' => 'custom', 'from' => $from, 'to' => $to]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('range', 'custom')
+                ->where('period.from', $from)
+                ->where('period.to', $to)
+                ->has('sites.0.series', 10));
+    }
+
+    public function test_an_invalid_custom_period_falls_back_to_seven_days(): void
+    {
+        $user = User::factory()->admin()->create(['timezone' => 'UTC']);
+
+        $this->actingAs($user)->get(route('dashboard', ['range' => 'custom', 'from' => '2026-02-31', 'to' => '2026-01-01']))
+            ->assertInertia(fn (Assert $page) => $page->where('range', '7d'));
     }
 
     public function test_dashboard_lists_sites_alphabetically(): void
@@ -58,15 +108,9 @@ class DashboardTest extends TestCase
 
         $response = $this->get(route('dashboard'));
         $response->assertOk();
-
-        $content = $response->getContent();
-        $alphaPos = strpos($content, 'data-pa-site-name="alpha blog"');
-        $middlePos = strpos($content, 'data-pa-site-name="Middle Site"');
-        $zebraPos = strpos($content, 'data-pa-site-name="Zebra Analytics"');
-
-        $this->assertNotFalse($alphaPos);
-        $this->assertNotFalse($middlePos);
-        $this->assertNotFalse($zebraPos);
-        $this->assertTrue($alphaPos < $middlePos && $middlePos < $zebraPos);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('sites.0.name', 'alpha blog')
+            ->where('sites.1.name', 'Middle Site')
+            ->where('sites.2.name', 'Zebra Analytics'));
     }
 }

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PageView;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SiteCountryMapTest extends TestCase
@@ -84,8 +85,9 @@ class SiteCountryMapTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertSee('id="pa-country-map"', false);
-        $response->assertSee('id="pa-country-map-config"', false);
-        $response->assertSee('Fewer visits', false);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('sites/show')
+            ->where('tab', 'geo')
+            ->where('site.key', $site->public_key));
     }
 }

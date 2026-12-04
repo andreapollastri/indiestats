@@ -4,6 +4,7 @@ namespace Tests\Feature\Settings;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class PreferencesTest extends TestCase
@@ -26,7 +27,11 @@ class PreferencesTest extends TestCase
         $this->actingAs($user)
             ->get(route('preferences.edit'))
             ->assertOk()
-            ->assertViewIs('settings.preferences');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/preferences')
+                ->where('locale', $user->preferredLocale())
+                ->has('locales', 5)
+                ->has('timezones'));
     }
 
     public function test_preferences_can_be_updated(): void
@@ -78,15 +83,18 @@ class PreferencesTest extends TestCase
         $response->assertSessionHasErrors('timezone');
     }
 
-    public function test_preferences_page_shows_timezone_hint_in_user_locale(): void
+    public function test_preferences_page_follows_the_user_language(): void
     {
-        $user = User::factory()->create(['locale' => 'en']);
+        $user = User::factory()->create(['locale' => 'it', 'timezone' => 'Europe/Rome']);
 
         $this->actingAs($user)
             ->get(route('preferences.edit'))
             ->assertOk()
-            ->assertSee('Dates and times are stored in UTC and shown in this time zone.', false)
-            ->assertDontSee("Le date e gli orari nell'app sono memorizzati in UTC e mostrati in questo fuso.", false);
+            ->assertSee('<html lang="it">', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('locale', 'it')
+                ->where('timezone', 'Europe/Rome')
+                ->where('auth.user.timezone', 'Europe/Rome'));
     }
 
     public function test_guest_cannot_access_preferences(): void

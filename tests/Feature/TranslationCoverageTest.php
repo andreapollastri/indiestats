@@ -54,6 +54,34 @@ class TranslationCoverageTest extends TestCase
         }
     }
 
+    public function test_every_text_of_the_interface_is_translated_for_each_locale(): void
+    {
+        $usedKeys = $this->usedFrontendKeys();
+        $this->assertGreaterThan(100, count($usedKeys));
+
+        foreach (UserPreferences::allowedLocales() as $locale) {
+            $known = $this->catalog("lang/{$locale}.json") + $this->catalog("lang/extensions/{$locale}.json");
+
+            $this->assertSame(
+                [],
+                array_values(array_filter($usedKeys, fn (string $key): bool => ! array_key_exists($key, $known))),
+                sprintf('Untranslated interface texts for locale "%s"', $locale),
+            );
+        }
+    }
+
+    public function test_the_catalog_of_indiestats_holds_only_texts_in_use(): void
+    {
+        $used = array_flip([...$this->usedTranslationKeys(), ...$this->usedFrontendKeys()]);
+
+        $unused = array_values(array_filter(
+            array_keys($this->catalog('lang/extensions/en.json')),
+            fn (string $key): bool => ! isset($used[$key]),
+        ));
+
+        $this->assertSame([], $unused, 'lang/extensions holds texts nothing uses');
+    }
+
     /**
      * @return array<string, string>
      */
@@ -90,6 +118,34 @@ class TranslationCoverageTest extends TestCase
         }
 
         return array_values(array_unique($keys));
+    }
+
+    /**
+     * Literal texts passed to t(), msg() or plural() in the React interface, its unit tests aside.
+     *
+     * @return list<string>
+     */
+    private function usedFrontendKeys(): array
+    {
+        $string = "'((?:\\\\.|[^'\\\\])*)'";
+        $keys = [];
+
+        foreach (File::allFiles(resource_path('js')) as $file) {
+            // The unit tests of the interface (*.test.ts) use texts of their own on purpose.
+            if (! in_array($file->getExtension(), ['ts', 'tsx'], true) || str_contains($file->getFilename(), '.test.')) {
+                continue;
+            }
+
+            $source = $file->getContents();
+
+            preg_match_all("/(?<![\\w.])(?:t|msg)\\(\\s*{$string}/", $source, $matches);
+            array_push($keys, ...$matches[1]);
+
+            preg_match_all("/(?<![\\w.])plural\\([^,]+,\\s*{$string}\\s*,\\s*{$string}/", $source, $matches);
+            array_push($keys, ...$matches[1], ...$matches[2]);
+        }
+
+        return array_values(array_unique(array_map(stripslashes(...), $keys)));
     }
 
     /**

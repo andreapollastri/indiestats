@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tracking your sites — IndieStats</title>
+<meta name="description" content="A site, its allowed domains, and one line of code on its pages.">
+<link rel="canonical" href="https://indiestats.web.ap.it/docs/tracking/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#f5f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071117" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IndieStats">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Tracking your sites">
+<meta property="og:description" content="A site, its allowed domains, and one line of code on its pages.">
+<meta property="og:url" content="https://indiestats.web.ap.it/docs/tracking/">
+<meta property="og:image" content="https://indiestats.web.ap.it/og/tracking.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tracking your sites — IndieStats, privacy-friendly web analytics you host yourself">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tracking your sites">
+<meta name="twitter:description" content="A site, its allowed domains, and one line of code on its pages.">
+<meta name="twitter:image" content="https://indiestats.web.ap.it/og/tracking.png">
+<meta name="twitter:image:alt" content="Tracking your sites — IndieStats, privacy-friendly web analytics you host yourself">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=c984f968e3">
+<script>(function(){try{var t=localStorage.getItem('indiestats-docs-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://indiestats.web.ap.it/#website","url":"https://indiestats.web.ap.it/","name":"IndieStats","description":"Privacy-friendly web analytics you host yourself.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"Tracking your sites","description":"A site, its allowed domains, and one line of code on its pages.","url":"https://indiestats.web.ap.it/docs/tracking/","image":"https://indiestats.web.ap.it/og/tracking.png","inLanguage":"en","dateModified":"2026-12-04","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://indiestats.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"IndieStats"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"IndieStats","item":"https://indiestats.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://indiestats.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"Tracking your sites","item":"https://indiestats.web.ap.it/docs/tracking/"}]}]}</script></head>
+<body class="layout-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="IndieStats — home"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span><span class="ver">v2.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/">Docs</a><a href="/docs/installation/">Install</a><a href="/docs/tracking/" aria-current="page">Tracking</a><a href="/docs/statistics/">Analytics</a><a href="/docs/rest-api/">API</a><a href="/docs/changelog/">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/indiestats" aria-label="IndieStats on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="docs">
+  <nav class="docs-nav" aria-label="Documentation">
+          <h5>Start</h5>
+      <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/requirements/">Requirements</a></li><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li></ul>
+          <h5>Tracking</h5>
+      <ul><li><a href="/docs/tracking/" aria-current="page">Tracking your sites</a></li><li><a href="/docs/events-goals/">Events and goals</a></li><li><a href="/docs/what-is-collected/">What is collected</a></li></ul>
+          <h5>Analytics</h5>
+      <ul><li><a href="/docs/statistics/">Reading the statistics</a></li><li><a href="/docs/filters/">Filters</a></li><li><a href="/docs/exports/">Excel exports</a></li></ul>
+          <h5>People and security</h5>
+      <ul><li><a href="/docs/users-roles/">Users and roles</a></li><li><a href="/docs/sign-in-security/">Sign-in and security</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li></ul>
+          <h5>Developers</h5>
+      <ul><li><a href="/docs/rest-api/">REST API</a></li><li><a href="/docs/public-endpoints/">Public endpoints</a></li><li><a href="/docs/development/">Development</a></li></ul>
+          <h5>Run</h5>
+      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/geolocation/">Geolocation</a></li><li><a href="/docs/languages-time-zones/">Languages and time zones</a></li><li><a href="/docs/scheduler-queue-backups/">Scheduler, queue and backups</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/production/">Production</a></li><li><a href="/docs/cipi/">Deploying with Cipi</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li></ul>
+          <h5>Version 2</h5>
+      <ul><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul>
+      </nav>
+  <main id="main" class="docs-main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Tracking</span></nav>
+    <header class="docs-head">
+      <h1>Tracking your sites</h1>
+      <p class="lead">A site, its allowed domains, and one line of code on its pages.</p>    </header>
+    <article class="prose">
+<h2 id="add-a-site">Add a site<a class="anchor" href="#add-a-site" aria-label="Link to this section">#</a></h2>
+<p><strong>Sites → Add site</strong>: a name, and the domains allowed to send data, separated by commas (<code>example.com, shop.example.com</code>). Subdomains of an allowed domain are accepted too. Data from any other origin is refused, so always list the domains in production.</p>
+<figure class="shot"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites</span></div><a href="/img/shots/site-create.webp?v=4767d6bf9e" data-zoom aria-label="Open the full screenshot: Adding a site: a name and the domains allowed to send data"><img src="/img/shots/site-create.webp?v=4767d6bf9e" srcset="/img/shots/site-create-1080.webp?v=72d88c505a 1080w, /img/shots/site-create.webp?v=4767d6bf9e 2880w" sizes="(max-width: 980px) 100vw, 780px" width="2880" height="1800" alt="Adding a site: a name and the domains allowed to send data" loading="lazy" decoding="async"></a></div></figure>
+<h2 id="install-the-snippet">Install the snippet<a class="anchor" href="#install-the-snippet" aria-label="Link to this section">#</a></h2>
+<p>The tracking code comes right after, and is always one click away on the site&#039;s page (the <code>&lt;/&gt;</code> button). Paste it before the closing <code>&lt;/body&gt;</code> tag of every page, or once in your shared layout:</p>
+<div class="code"><div class="code-bar"><span>html</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code>&lt;script async src=&quot;https://stats.example.com/i/1f9e81d5-d8d4-4fe2-95bc-0d7c546d647b.js&quot;&gt;&lt;/script&gt;
+&lt;noscript&gt;&lt;img src=&quot;https://stats.example.com/collect/pixel.gif?k=1f9e81d5-d8d4-4fe2-95bc-0d7c546d647b&amp;p=/&quot; width=&quot;1&quot; height=&quot;1&quot; alt=&quot;&quot; /&gt;&lt;/noscript&gt;</code></pre></div>
+<p>The address is your <code>APP_URL</code>; the UUID is the site&#039;s public key. IndieStats sets no cookies. The first visits show up within seconds.</p>
+<figure class="shot"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>stats.example.com/sites/1f9e81d5…</span></div><a href="/img/shots/site-snippet.webp?v=31ace59ff4" data-zoom aria-label="Open the full screenshot: The tracking code of a site, ready to copy"><img src="/img/shots/site-snippet.webp?v=31ace59ff4" srcset="/img/shots/site-snippet-1080.webp?v=a03de62569 1080w, /img/shots/site-snippet.webp?v=31ace59ff4 2880w" sizes="(max-width: 980px) 100vw, 780px" width="2880" height="1800" alt="The tracking code of a site, ready to copy" loading="lazy" decoding="async"></a></div></figure>
+<h2 id="local-development">Local development<a class="anchor" href="#local-development" aria-label="Link to this section">#</a></h2>
+<p>When <code>APP_ENV=local</code>, <code>localhost</code> and <code>127.0.0.1</code> are accepted as extra origins for every site. <code>TRACKING_EXTRA_ALLOWED_HOSTS</code> replaces them (an empty value turns them off). If your pages are served over HTTPS, <code>APP_URL</code> must be HTTPS too, or the browser blocks the script as mixed content.</p>    </article>
+    <nav class="pager" aria-label="Next and previous">
+      <a class="prev" href="/docs/demo/"><small>← Previous</small>Try the demo</a>      <a class="next" href="/docs/events-goals/"><small>Next →</small>Events and goals</a>    </nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+          <h5>On this page</h5>
+      <ul><li class=""><a href="#add-a-site">Add a site</a></li><li class=""><a href="#install-the-snippet">Install the snippet</a></li><li class=""><a href="#local-development">Local development</a></li></ul>
+        <a class="edit" href="https://github.com/andreapollastri/indiestats/edit/main/README.md"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit this page</a>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M7.5 21.5 12.5 14.5 17 18.5 24.5 9.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="logo-fg" cx="24.5" cy="9.5" r="1.6"/></svg><span>IndieStats</span></a>
+        <p>Web analytics from your own server, about visitors who stay anonymous.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/tracking/">Tracking</a></li><li><a href="/docs/statistics/">Statistics</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li><li><a href="/docs/rest-api/">REST API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/indiestats">GitHub</a></li><li><a href="https://github.com/andreapollastri/indiestats/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/andreapollastri/indiestats/releases">Releases</a></li><li><a href="https://github.com/andreapollastri/indiestats/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://larapilot.web.ap.it/">Larapilot</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li><li><a href="https://newsletter.web.ap.it/">Newsletter</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — snippet, filters, goals, API…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=01621b8d6f" defer></script>
+</body>
+</html>

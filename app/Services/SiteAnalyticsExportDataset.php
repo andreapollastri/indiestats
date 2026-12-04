@@ -51,43 +51,43 @@ class SiteAnalyticsExportDataset
             ->orderByDesc('pageviews');
 
         $header = match ($type) {
-            'country' => [__('Paese'), __('Codice'), __('Viste'), __('Univoci')],
-            'is_bot' => [__('Tipo visitatore'), __('Viste'), __('Univoci')],
-            default => [__('Valore'), __('Viste'), __('Univoci')],
+            'country' => [__('Country'), __('Code'), __('Views'), __('Unique')],
+            'is_bot' => [__('Visitor type'), __('Views'), __('Unique')],
+            default => [__('Value'), __('Views'), __('Unique')],
         };
 
         if ($type === 'paths') {
-            $header[0] = __('Percorso');
+            $header[0] = __('Path');
         }
         if ($type === 'search') {
             $header[0] = __('Query');
         }
         if ($type === 'source') {
-            $header[0] = __('Sorgente');
+            $header[0] = __('Source');
         }
         if ($type === 'device') {
-            $header[0] = __('Dispositivo');
+            $header[0] = __('Device');
         }
         if ($type === 'browser') {
             $header[0] = __('Browser');
         }
         if ($type === 'browser_version') {
-            $header[0] = __('Versione browser');
+            $header[0] = __('Browser version');
         }
         if ($type === 'language') {
-            $header[0] = __('Lingua browser');
+            $header[0] = __('Browser language');
         }
         if ($type === 'timezone') {
-            $header[0] = __('Fuso orario');
+            $header[0] = __('Time zone');
         }
         if ($type === 'page_title') {
-            $header[0] = __('Titolo pagina');
+            $header[0] = __('Page title');
         }
         if ($type === 'os') {
-            $header[0] = __('Sistema operativo');
+            $header[0] = __('Operating system');
         }
         if ($type === 'visitor_id') {
-            $header[0] = __('Visitatore');
+            $header[0] = __('Visitor');
         }
         if (str_starts_with($type, 'utm_')) {
             $header[0] = $type;
@@ -141,7 +141,7 @@ class SiteAnalyticsExportDataset
         }
 
         return [
-            'header' => [__('URL destinazione'), __('Provenienza'), __('Viste'), __('Univoci')],
+            'header' => [__('Destination URL'), __('Source'), __('Views'), __('Unique')],
             'rows' => $rows,
         ];
     }
@@ -169,7 +169,7 @@ class SiteAnalyticsExportDataset
         }
 
         return [
-            'header' => [__('Tag'), __('Volte'), __('Visitatori unici')],
+            'header' => [__('Tag'), __('Count'), __('Unique visitors')],
             'rows' => $rows,
         ];
     }
@@ -222,7 +222,7 @@ class SiteAnalyticsExportDataset
         }
 
         return [
-            'header' => [__('Data/ora'), __('Tag'), __('Visitatore'), __('Percorso'), __('Payload (JSON)')],
+            'header' => [__('Date/time'), __('Tag'), __('Visitor'), __('Path'), __('Payload (JSON)')],
             'rows' => $rows,
             'truncated' => $truncated,
         ];
@@ -261,7 +261,7 @@ class SiteAnalyticsExportDataset
         }
 
         return [
-            'header' => [__('Descrizione'), __('Tag'), __('Volte (periodo)'), __('Visitatori unici')],
+            'header' => [__('Description'), __('Tag'), __('Count (period)'), __('Unique visitors')],
             'rows' => $rows,
         ];
     }
@@ -328,7 +328,7 @@ class SiteAnalyticsExportDataset
     private function countryLabel(?string $code): string
     {
         if ($code === null || $code === '') {
-            return __('Sconosciuto');
+            return __('Unknown');
         }
         try {
             return \Locale::getDisplayRegion('-'.strtoupper($code), app()->getLocale()) ?: $code;
@@ -339,7 +339,7 @@ class SiteAnalyticsExportDataset
 
     private function isBotLabel(bool $isBot): string
     {
-        return $isBot ? __('Bot / crawler') : __('Visitatori umani');
+        return $isBot ? __('Bots / crawlers') : __('Human visitors');
     }
 
     /**
