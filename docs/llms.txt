@@ -7,7 +7,7 @@ Install: `git clone https://github.com/andreapollastri/indiestats.git && cd indi
 ## Start
 
 - [Overview](https://indiestats.web.ap.it/docs/): Everything IndieStats does, and where each part is explained.
-- [Requirements](https://indiestats.web.ap.it/docs/requirements/): PHP 8.4 or newer with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)Composer 2Node.js 22 (or 20.19+)…
+- [Requirements](https://indiestats.web.ap.it/docs/requirements/): PHP 8.4 or newer with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)Composer 2Node.js 22 or newer an…
 - [Installation](https://indiestats.web.ap.it/docs/installation/): From an empty folder to the first sign-in.
 - [Try the demo](https://indiestats.web.ap.it/docs/demo/): Five sites and a year of traffic, to see every screen at work.
 

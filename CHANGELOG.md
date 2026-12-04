@@ -2,6 +2,25 @@
 
 Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
 
+## 2.0.1 — 2026-12-04
+
+Every dependency brought up to date. Nothing changes for the sites you measure, and there are no new migrations. `composer audit` and `npm audit` report no advisories.
+
+### Changed
+
+- **Laravel 13.45.0** (from 13.44.1), and every PHP dependency at its latest release within the versions the others accept — among them `spatie/laravel-backup` 10.5.1, `phpoffice/phpspreadsheet` 5.12.0 (with the new `phpoffice/wmf`), `aws/aws-sdk-php` 3.411.1, `geoip2/geoip2` 3.5.0 with `maxmind-db/reader` 1.15.0, `web-auth/webauthn-lib` 5.3.18, `laravel/tinker` 3.2.0, `andreapollastri/checkpoint` 1.3.0 and `andreapollastri/boogle-client` 1.1.0, and every Symfony component on 8.2.
+- **PHPUnit 13.5** (from 12.5) for the tests, with Laravel Boost 2.11.1, Pint 1.32.3, Pail 1.3.0, Sail 1.71.0 and Collision 8.9.6. The 400 tests run unchanged.
+- **react-day-picker 10** under the calendar of the period picker. Version 10 drops the `table` class name, which version 9 already ignored: the calendar looks and works as before. The other npm packages were already at their latest versions.
+- **Continuous integration** on `actions/checkout` and `actions/setup-node` v7; the interface is checked and built on Node.js 26, the current LTS.
+- **Requirements**: Node.js 22 or newer to build the interface. Node.js 20 is no longer supported upstream.
+
+### Held back
+
+- **Guzzle 8**: Laravel accepts it, but `andreapollastri/boogle-client` 1.1.0 still requires Guzzle 7, which stays on 7.17.
+- **Mobile Detect 4**: `jenssegers/agent` 2.6 requires Mobile Detect 2.
+- **`laravel-lang/config` 2**: the other `laravel-lang` packages still require version 1 (development only).
+- **`@types/node` 22**: the types follow the oldest Node.js the interface builds on.
+
 ## 2.0.0 — 2026-12-04
 
 A new interface, more second factors, single sign-on and a REST API. Sites, their tracking code and the data they collected stay as they are; see [UPGRADING.md](UPGRADING.md).

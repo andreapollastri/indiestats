@@ -67,7 +67,7 @@ Privacy-friendly web analytics you host yourself, built with Laravel. One instal
 
 - PHP 8.4 or newer with the usual Laravel extensions (`openssl`, `pdo`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, `zip`, `gd`)
 - Composer 2
-- Node.js 22 (or 20.19+) and npm — only to build the interface; the built files are part of every release
+- Node.js 22 or newer and npm — only to build the interface; the built files are part of every release
 - SQLite (the default), MySQL/MariaDB or PostgreSQL
 - A queue worker for the Excel exports and a cron entry for the scheduler
 - `tar`, to unpack the GeoIP database
