@@ -222,7 +222,14 @@
   "preferences": {},
   "account": {},
   "security": {
-    "twofactor": null
+    "app": null,
+    "passkeys": [
+      0.795,
+      0.423,
+      0.099,
+      0.036
+    ],
+    "email": null
   },
   "api-tokens": {
     "create": [

@@ -32,7 +32,9 @@ const boxesFile = join(here, 'boxes.json');
 const boxes = JSON.parse(await readFile(boxesFile, 'utf8').catch(() => '{}'));
 
 const resolve = `--host-resolver-rules=MAP ${new URL(base).hostname} ${server}`;
-const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), args: ['--no-sandbox', resolve] });
+// Passkeys need a secure context: the demo address is plain HTTP, so Chrome is told to treat it as secure.
+const secure = `--unsafely-treat-insecure-origin-as-secure=${base}`;
+const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), args: ['--no-sandbox', resolve, secure] });
 
 async function context(theme = 'light', viewport = { width: 1440, height: 900 }, scale = 2) {
     return browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: theme, reducedMotion: 'reduce', timezoneId: 'Europe/Rome', locale: 'en-GB', isMobile: viewport.width < 600, hasTouch: viewport.width < 600 });
@@ -117,7 +119,7 @@ const screens = {
     'user-form': [someone, (p) => ({ role: text(p, 'Role'), sites: text(p, 'Sites') }), {}],
     preferences: ['/settings/preferences', () => ({}), {}],
     account: ['/settings/account', () => ({}), {}],
-    security: ['/settings/security', (p) => ({ twofactor: text(p, 'Two-factor authentication') }), {}],
+    security: ['/settings/security', (p) => ({ app: text(p, 'Authenticator app'), passkeys: button(p, /Add a passkey/), email: text(p, 'Codes by email') }), {}],
     'api-tokens': ['/settings/api-tokens', (p) => ({ create: button(p, /New token/), usage: text(p, 'Using the API') }), { themes: true }],
     geoip: ['/settings/geoip', () => ({}), {}],
     sso: ['/settings/sso', (p) => ({ add: button(p, /Add a provider/) }), {}],

@@ -63,10 +63,11 @@ return [
     ],
     'team' => [
         'title' => 'Bring the team',
-        'sub' => 'Roles, single sign-on, API tokens',
+        'sub' => 'Roles, single sign-on, passkeys, API tokens',
         'shots' => [
             ['img' => 'users', 'cam' => [1, .5, 0], 'cur' => [.6, .4], 'cap' => 'Administrators see everything; base users, the sites assigned to them.', 'ms' => 2600],
             ['img' => 'sso', 'cam' => [1.3, .55, .35], 'cur' => [.43, .242], 'cap' => 'Sign in with Entra ID, Google, Okta, Keycloak — any OpenID Connect provider.', 'ms' => 3000],
+            ['img' => 'security', 'cam' => [1.35, .62, .42], 'cur' => [.85, .44], 'cap' => 'A second factor each: a passkey, an authenticator app or a code by email.', 'ms' => 3000],
             ['img' => 'api-tokens', 'cam' => [1.3, .55, .4], 'cur' => [.6, .6], 'cap' => 'Tokens for the REST API, with only the permissions you give them.', 'ms' => 2800],
             ['img' => 'dashboard-dark', 'cam' => [1, .5, 0], 'cur' => null, 'cap' => 'Light or dark, in five languages, on a phone too.', 'ms' => 2400],
         ],
