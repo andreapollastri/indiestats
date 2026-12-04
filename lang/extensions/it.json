@@ -336,7 +336,7 @@
     "Password": "Password",
     "Password updated.": "Password aggiornata.",
     "Passwords keep working for administrators alone, as the way back in when the provider is unavailable.": "Le password restano valide solo per gli amministratori, come via d’accesso quando il provider non è disponibile.",
-    "Paste it before </body> on every page, or once in the shared layout. No cookie banner is needed: IndieStats sets no cookies.": "Incollalo prima di </body> in ogni pagina, oppure una volta nel layout comune. Non serve alcun banner dei cookie: IndieStats non imposta cookie.",
+    "Paste it before </body> on every page, or once in the shared layout. IndieStats sets no cookies.": "Incollalo prima di </body> in ogni pagina, oppure una volta nel layout comune. IndieStats non imposta cookie.",
     "Paste the tracking code on its pages: the first visits show up within seconds.": "Incolla il codice di tracciamento nelle sue pagine: le prime visite compaiono in pochi secondi.",
     "Path": "Percorso",
     "Payload (JSON)": "Payload (JSON)",

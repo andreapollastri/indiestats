@@ -42,7 +42,7 @@ export function CopyButton({ text, label, variant = 'outline', size = 'sm' }: { 
 export function CodeBlock({ code, label }: { code: string; label?: string }) {
     return (
         <div className="group relative">
-            <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-4 pr-24 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">{code}</pre>
+            <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-4 pr-36 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">{code}</pre>
             <div className="absolute top-2 right-2">
                 <CopyButton text={code} label={label} size="xs" />
             </div>

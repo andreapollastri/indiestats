@@ -126,7 +126,7 @@ export function SnippetBody({ snippet }: { snippet: string }) {
                 <TabsTrigger value="events">{t('Custom events')}</TabsTrigger>
             </TabsList>
             <TabsContent value="snippet" className="grid gap-3">
-                <p className="text-sm text-muted-foreground">{t('Paste it before </body> on every page, or once in the shared layout. No cookie banner is needed: IndieStats sets no cookies.')}</p>
+                <p className="text-sm text-muted-foreground">{t('Paste it before </body> on every page, or once in the shared layout. IndieStats sets no cookies.')}</p>
                 <CodeBlock code={snippet} label={t('Copy snippet')} />
             </TabsContent>
             <TabsContent value="events" className="grid gap-3">
