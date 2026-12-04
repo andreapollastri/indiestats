@@ -5,7 +5,8 @@ export function formatNumber(value: number | null | undefined): string {
         return '—';
     }
 
-    return new Intl.NumberFormat(locale()).format(value);
+    // "always": Italian and Spanish would otherwise write 2701 next to 12.701.
+    return new Intl.NumberFormat(locale(), { useGrouping: 'always' }).format(value);
 }
 
 /** 1,234 → "1.2K" for tight places (cards, chips, sparkline captions). */
@@ -14,7 +15,7 @@ export function formatCompact(value: number | null | undefined): string {
         return '—';
     }
 
-    return new Intl.NumberFormat(locale(), { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value);
+    return new Intl.NumberFormat(locale(), { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1, useGrouping: 'always' }).format(value);
 }
 
 export function formatDecimal(value: number | null | undefined, digits = 2): string {

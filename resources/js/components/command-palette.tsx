@@ -38,12 +38,12 @@ export function CommandPalette() {
 
     return (
         <>
-            <Button variant="outline" size="sm" className="hidden h-8 w-60 justify-between font-normal text-muted-foreground md:flex" onClick={() => setOpen(true)}>
-                <span className="flex items-center gap-2">
-                    <Search className="size-4" />
-                    {t('Go to a site or a page…')}
+            <Button variant="outline" size="sm" className="hidden h-8 w-72 justify-between gap-3 font-normal text-muted-foreground md:flex" onClick={() => setOpen(true)}>
+                <span className="flex min-w-0 items-center gap-2">
+                    <Search className="size-4 shrink-0" />
+                    <span className="truncate">{t('Go to a site or a page…')}</span>
                 </span>
-                <Kbd>⌘K</Kbd>
+                <Kbd className="shrink-0">⌘K</Kbd>
             </Button>
             <Button variant="ghost" size="icon" className="size-8 md:hidden" onClick={() => setOpen(true)} aria-label={t('Search')}>
                 <Search className="size-4" />
