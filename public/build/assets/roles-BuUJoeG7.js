@@ -1,1 +1,0 @@
-import{y as e}from"./app-CNY6r_sH.js";function t(t){return e(t===`admin`?`Administrator`:`Base user`)}export{t};

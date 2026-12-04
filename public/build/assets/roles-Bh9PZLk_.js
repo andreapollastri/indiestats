@@ -1,0 +1,1 @@
+import{y as e}from"./app-SdmUfyBU.js";function t(t){return e(t===`admin`?`Administrator`:`Base user`)}export{t};
