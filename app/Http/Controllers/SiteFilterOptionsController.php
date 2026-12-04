@@ -16,7 +16,7 @@ class SiteFilterOptionsController extends Controller
 
         $validated = $request->validate([
             'type' => 'required|string|in:source,path,page_title,page_query,utm,utm_source,utm_medium,utm_campaign,utm_term,utm_content,event,device,browser,browser_version,os,language,timezone,visitor_id,is_bot,country,asn,search',
-            'range' => 'required|string|in:today,7d,30d,3m,6m,1y',
+            'range' => ['required', 'string', UserAnalyticsRange::rule()],
             'q' => 'nullable|string|max:256',
         ]);
 

@@ -3,11 +3,19 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\LogoutResponse;
+use App\Models\SsoProvider;
+use App\Models\User;
+use App\Sso\SsoSession;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -18,7 +26,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
     }
 
     /**
@@ -37,6 +45,22 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $email = Str::lower(trim((string) $request->input(Fortify::username())));
+            $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
+
+            if ($user === null || ! Hash::check((string) $request->input('password'), $user->password)) {
+                return null;
+            }
+
+            // With "single sign-on only", passwords are kept for administrators alone.
+            if (SsoProvider::isTheOnlyWayIn() && ! $user->isAdmin()) {
+                return null;
+            }
+
+            return $user;
+        });
     }
 
     /**
@@ -44,36 +68,42 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => view('auth.login', [
-            'title' => __('guest.login.document_title', ['app' => config('app.name')]),
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(function (Request $request) {
+            $providers = SsoProvider::usable();
+            $ssoOnly = SsoProvider::isTheOnlyWayIn();
 
-        Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', [
-            'title' => __('guest.reset_password.document_title', ['app' => config('app.name')]),
-            'email' => $request->email,
-            'token' => $request->route('token'),
-        ]));
-
-        Fortify::requestPasswordResetLinkView(fn (Request $request) => view('auth.forgot-password', [
-            'title' => __('guest.forgot_password.document_title', ['app' => config('app.name')]),
-            'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::twoFactorChallengeView(fn () => view('auth.two-factor-challenge', [
-            'title' => __('guest.two_factor.document_title', ['app' => config('app.name')]),
-        ]));
-
-        Fortify::confirmPasswordView(function (Request $request) {
-            if ($request->user()) {
-                return redirect()->route('account.edit', ['confirm_password' => 1]);
-            }
-
-            return view('auth.confirm-password', [
-                'title' => __('guest.confirm_password.document_title', ['app' => config('app.name')]),
+            return Inertia::render('auth/login', [
+                'status' => $request->session()->get('status'),
+                'canResetPassword' => Features::enabled(Features::resetPasswords()),
+                'providers' => $providers->map(fn (SsoProvider $provider): array => [
+                    'slug' => $provider->slug,
+                    'name' => $provider->name,
+                    'preset' => $provider->preset,
+                ])->values(),
+                'ssoOnly' => $ssoOnly,
+                // The way in for administrators when the provider is unavailable.
+                'passwordSignIn' => ! $ssoOnly || $request->boolean('local'),
             ]);
         });
+
+        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
+            'email' => (string) $request->email,
+            'token' => (string) $request->route('token'),
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+        ]));
+
+        Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
+            'status' => $request->session()->get('status'),
+        ]));
+
+        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
+
+        Fortify::confirmPasswordView(fn (Request $request) => Inertia::render('auth/confirm-password', [
+            'provider' => ($session = SsoSession::of($request, $request->user())) === null ? null : [
+                'slug' => $session['provider'],
+                'name' => $session['name'],
+            ],
+        ]));
     }
 
     /**
@@ -98,5 +128,12 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinutes($minutes, 1)->by('password-reset-email:'.$email.'|'.$request->ip());
         });
 
+        // The REST API: per token, so two scripts of the same person do not share the budget.
+        RateLimiter::for('api', function (Request $request) {
+            $token = $request->user()?->currentAccessToken();
+            $key = $token !== null && method_exists($token, 'getKey') ? 'token:'.$token->getKey() : 'ip:'.$request->ip();
+
+            return Limit::perMinute(max(1, (int) config('api.rate_limit', 120)))->by($key);
+        });
     }
 }

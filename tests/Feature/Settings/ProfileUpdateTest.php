@@ -4,6 +4,7 @@ namespace Tests\Feature\Settings;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ProfileUpdateTest extends TestCase
@@ -19,7 +20,10 @@ class ProfileUpdateTest extends TestCase
             ->withSession(['auth.password_confirmed_at' => time()])
             ->get(route('account.edit'));
 
-        $response->assertOk()->assertViewIs('settings.account');
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('settings/account')
+            ->has('identities', 0)
+            ->where('auth.user.email', $user->email));
     }
 
     public function test_legacy_settings_profile_url_redirects_to_account(): void
@@ -96,10 +100,10 @@ class ProfileUpdateTest extends TestCase
         $response = $this->actingAs($user->fresh())->get(route('account.edit'));
 
         $response->assertOk();
-        $response->assertSee('value="After Save"', false);
-        $response->assertSee('after@example.com', false);
-        $response->assertSee('After Save', false);
-        $response->assertSee(__('Profilo aggiornato.'), false);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('auth.user.name', 'After Save')
+            ->where('auth.user.email', 'after@example.com')
+            ->where('flash.success', __('Profilo aggiornato.')));
     }
 
     public function test_legacy_profile_update_route_still_works(): void

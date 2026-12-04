@@ -6,6 +6,7 @@ use App\Models\Goal;
 use App\Models\Site;
 use App\Models\TrackingEvent;
 use App\Support\AnalyticsFilters;
+use App\Support\UserAnalyticsRange;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,13 +60,16 @@ class GoalController extends Controller
     private function redirectToSiteShowGoalsTab(Request $request, Site $site): RedirectResponse
     {
         $range = $request->query('range') ?? $request->input('range');
-        $allowed = ['today', '7d', '30d', '3m', '6m', '1y'];
         $params = array_merge(
             ['site' => $site, 'tab' => 'events'],
             AnalyticsFilters::fromRequest($request)->toQueryArray()
         );
-        if (is_string($range) && $range !== '' && in_array($range, $allowed, true)) {
+        if (is_string($range) && in_array($range, UserAnalyticsRange::RANGES, true)) {
             $params['range'] = $range;
+            if ($range === 'custom') {
+                $params['from'] = (string) ($request->query('from') ?? $request->input('from'));
+                $params['to'] = (string) ($request->query('to') ?? $request->input('to'));
+            }
         }
 
         return redirect()->route('sites.show', $params);

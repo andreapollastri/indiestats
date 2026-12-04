@@ -4,8 +4,8 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -18,6 +18,11 @@ class AuthenticationTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('auth/login')
+            ->where('passwordSignIn', true)
+            ->where('ssoOnly', false)
+            ->has('providers', 0));
     }
 
     public function test_login_screen_uses_browser_preferred_language(): void
@@ -26,7 +31,8 @@ class AuthenticationTest extends TestCase
             ->get(route('login'));
 
         $response->assertOk();
-        $response->assertSee(Lang::get('guest.login.heading', [], 'de'), false);
+        $response->assertSee('<html lang="de">', false);
+        $response->assertInertia(fn (Assert $page) => $page->where('locale', 'de'));
     }
 
     public function test_users_can_authenticate_using_the_login_screen()

@@ -8,7 +8,8 @@ use App\Updates\Updater;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Updates: the installed release, the channel, the nightly update, and an update now.
@@ -18,17 +19,36 @@ class UpdateController extends Controller
 {
     public function __construct(private readonly Updater $updater) {}
 
-    public function index(): View
+    public function index(): Response
     {
-        return view('admin.updates.index', [
-            'title' => __('Updates').' · '.config('app.name'),
-            'breadcrumbs' => [
-                ['title' => __('Updates'), 'href' => route('updates.index')],
-            ],
-            'updater' => $this->updater,
-            'state' => $this->updater->state(),
+        $state = $this->updater->state();
+        $installed = (string) ($state['current'] ?? rescue(fn () => $this->updater->installed(), '', false));
+        $newest = $state[$this->updater->channel() === 'beta' ? 'main' : 'latest'] ?? null;
+
+        return Inertia::render('updates/index', [
+            'enabled' => (bool) config('updates.enabled'),
             'managed' => $this->updater->managed(),
+            'schedulerRunning' => $this->updater->schedulerRunning(),
+            'version' => $this->updater->version(),
+            'installed' => $installed,
+            'installedUrl' => $installed !== '' ? $this->updater->releaseUrl($installed) : null,
+            'available' => $this->updater->available(),
+            'newest' => $newest,
+            'newestUrl' => $newest ? $this->updater->releaseUrl((string) $newest) : null,
+            'waiting' => $this->updater->waiting(),
+            'checkedAt' => $state['checked_at'] ?? null,
+            'channel' => $this->updater->channel(),
+            'automatic' => $this->updater->automatic(),
+            'time' => (string) config('updates.time'),
             'busy' => $this->updater->running() || $this->updater->requested(),
+            'running' => $this->updater->running(),
+            'last' => [
+                'status' => $state['status'] ?? null,
+                'message' => $state['message'] ?? null,
+                'finishedAt' => $state['finished_at'] ?? null,
+                'automatic' => (bool) ($state['triggered_automatically'] ?? false),
+                'log' => array_values((array) ($state['log'] ?? [])),
+            ],
         ]);
     }
 
@@ -41,6 +61,7 @@ class UpdateController extends Controller
 
         return response()->json([
             'busy' => $this->updater->running() || $this->updater->requested(),
+            'running' => $this->updater->running(),
             'status' => $state['status'] ?? null,
             'message' => $state['message'] ?? null,
         ]);

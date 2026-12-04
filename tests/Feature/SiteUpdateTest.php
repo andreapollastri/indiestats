@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SiteUpdateTest extends TestCase
@@ -19,7 +20,7 @@ class SiteUpdateTest extends TestCase
             'allowed_domains' => 'example.com',
         ]);
 
-        $response = $this->actingAs($user)->put(route('sites.update', $site), [
+        $response = $this->actingAs($user)->from(route('sites.index'))->put(route('sites.update', $site), [
             'name' => 'Blog aggiornato',
             'allowed_domains' => 'nuovo.esempio.com, www.nuovo.esempio.com',
         ]);
@@ -43,17 +44,17 @@ class SiteUpdateTest extends TestCase
             'allowed_domains' => 'prima.com',
         ]);
 
-        $this->actingAs($user)->put(route('sites.update', $site), [
+        $this->actingAs($user)->from(route('sites.show', $site))->put(route('sites.update', $site), [
             'name' => 'Dopo',
             'allowed_domains' => 'dopo.com',
-        ])->assertRedirect(route('sites.index'));
+        ])->assertRedirect(route('sites.show', $site));
 
         $response = $this->actingAs($user)->get(route('sites.index'));
 
         $response->assertOk();
-        $response->assertSee('Dopo', false);
-        $response->assertSee('dopo.com', false);
-        $response->assertSee('id="editSiteModal"', false);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('sites.0.name', 'Dopo')
+            ->where('sites.0.allowed_domains', 'dopo.com'));
     }
 
     public function test_non_admin_cannot_update_site(): void
@@ -95,8 +96,7 @@ class SiteUpdateTest extends TestCase
 
         $response
             ->assertRedirect(route('sites.index'))
-            ->assertSessionHasErrors('allowed_domains')
-            ->assertSessionHas('edit_site_public_key', $site->public_key);
+            ->assertSessionHasErrors('allowed_domains');
 
         $site->refresh();
 
@@ -114,7 +114,7 @@ class SiteUpdateTest extends TestCase
 
         $publicKey = $site->public_key;
 
-        $this->actingAs($user)->put(route('sites.update', $site), [
+        $this->actingAs($user)->from(route('sites.index'))->put(route('sites.update', $site), [
             'name' => 'Nuovo nome',
             'allowed_domains' => 'nuovo.com',
         ])->assertRedirect(route('sites.index'));

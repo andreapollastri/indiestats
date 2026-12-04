@@ -10,6 +10,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Speaks the language of whoever is signed in (or of the browser, for guests). Also used by the API,
+ * after authentication, so country names and messages follow the owner of the token.
+ */
 class SetUserPreferences
 {
     /**
@@ -21,13 +25,11 @@ class SetUserPreferences
 
         if ($user !== null) {
             $locale = $user->locale;
-            if (is_string($locale) && UserPreferences::isAllowedLocale($locale)) {
-                App::setLocale($locale);
-            } else {
-                App::setLocale('en');
-            }
-        } else {
+            App::setLocale(is_string($locale) && UserPreferences::isAllowedLocale($locale) ? $locale : 'en');
+        } elseif ($request->hasSession()) {
             App::setLocale(LocaleResolver::resolveForGuest($request));
+        } else {
+            App::setLocale(LocaleResolver::fromAcceptLanguage((string) $request->header('Accept-Language', '')));
         }
 
         Carbon::setLocale(App::getLocale());

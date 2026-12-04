@@ -6,6 +6,7 @@ use App\Jobs\GenerateSiteAnalyticsExportJob;
 use App\Models\Site;
 use App\Models\SiteExport;
 use App\Support\AnalyticsFilters;
+use App\Support\UserAnalyticsRange;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -19,10 +20,18 @@ class SiteExportController extends Controller
         $this->authorize('view', $site);
 
         $validated = $request->validate([
-            'range' => 'required|string|in:today,7d,30d,3m,6m,1y',
+            'range' => ['required', 'string', UserAnalyticsRange::rule()],
         ]);
 
         $filters = AnalyticsFilters::fromRequest($request);
+        $payload = $filters->toQueryArray();
+
+        // A custom range travels with the filters: the job rebuilds the period from both.
+        if ($validated['range'] === 'custom') {
+            $bounds = UserAnalyticsRange::fromRequest($request, 'custom');
+            $payload['from'] = $bounds['from']->toDateString();
+            $payload['to'] = $bounds['to']->toDateString();
+        }
 
         $export = SiteExport::create([
             'uuid' => (string) Str::uuid(),
@@ -30,7 +39,7 @@ class SiteExportController extends Controller
             'site_id' => $site->id,
             'status' => SiteExport::STATUS_PENDING,
             'range' => $validated['range'],
-            'filters_payload' => $filters->toQueryArray(),
+            'filters_payload' => $payload,
             'expires_at' => now()->addDays(7),
         ]);
 

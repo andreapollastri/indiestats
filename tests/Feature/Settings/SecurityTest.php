@@ -5,6 +5,7 @@ namespace Tests\Feature\Settings;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -25,49 +26,37 @@ class SecurityTest extends TestCase
 
         $this->actingAs($user)
             ->withSession(['auth.password_confirmed_at' => time()])
-            ->get(route('account.edit'))
+            ->get(route('security.edit'))
             ->assertOk()
-            ->assertViewIs('settings.account')
-            ->assertViewHas('canManageTwoFactor', true)
-            ->assertViewHas('twoFactorEnabled', false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('settings/security')
+                ->where('twoFactor.available', true)
+                ->where('twoFactor.enabled', false)
+                ->where('twoFactor.pending', false)
+                ->where('provider', null)
+                ->has('passwordRules'));
     }
 
-    public function test_security_page_requires_password_confirmation_when_enabled()
+    public function test_security_page_requires_password_confirmation()
     {
-        $this->skipUnlessFortifyFeature(Features::twoFactorAuthentication());
-
         $user = User::factory()->create();
-
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-        ]);
-
-        $response = $this->actingAs($user)
-            ->get(route('account.edit'));
-
-        $response->assertOk();
-        $response->assertViewIs('settings.account');
-        $response->assertViewHas('requiresPasswordConfirmation', true);
-        $response->assertSee('id="pa-two-factor-password-confirm-form"', false);
-        $response->assertSee(__('Conferma password'), false);
-    }
-
-    public function test_security_page_does_not_require_password_confirmation_when_disabled()
-    {
-        $this->skipUnlessFortifyFeature(Features::twoFactorAuthentication());
-
-        $user = User::factory()->create();
-
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => false,
-        ]);
 
         $this->actingAs($user)
-            ->get(route('account.edit'))
-            ->assertOk()
-            ->assertViewIs('settings.account');
+            ->get(route('security.edit'))
+            ->assertRedirect(route('password.confirm'));
+    }
+
+    public function test_security_page_shows_a_setup_waiting_for_its_code()
+    {
+        $this->skipUnlessFortifyFeature(Features::twoFactorAuthentication());
+
+        $user = User::factory()->create();
+        $user->forceFill(['two_factor_secret' => encrypt('test-secret-key'), 'two_factor_confirmed_at' => null])->save();
+
+        $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => time()])
+            ->get(route('security.edit'))
+            ->assertInertia(fn (Assert $page) => $page->where('twoFactor.pending', true)->where('twoFactor.enabled', false));
     }
 
     public function test_security_page_renders_without_two_factor_when_feature_is_disabled()
@@ -79,10 +68,10 @@ class SecurityTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->get(route('account.edit'))
+            ->withSession(['auth.password_confirmed_at' => time()])
+            ->get(route('security.edit'))
             ->assertOk()
-            ->assertViewIs('settings.account')
-            ->assertViewHas('canManageTwoFactor', false);
+            ->assertInertia(fn (Assert $page) => $page->where('twoFactor.available', false));
     }
 
     public function test_password_can_be_updated()
@@ -91,7 +80,7 @@ class SecurityTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->from(route('account.edit'))
+            ->from(route('security.edit'))
             ->put(route('user-password.update'), [
                 'current_password' => 'password',
                 'password' => 'Valid-Test-P@ssw0rd',
@@ -100,7 +89,8 @@ class SecurityTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('account.edit'));
+            ->assertRedirect(route('security.edit'))
+            ->assertSessionHas('success');
 
         $this->assertTrue(Hash::check('Valid-Test-P@ssw0rd', $user->refresh()->password));
     }
@@ -111,7 +101,7 @@ class SecurityTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->from(route('account.edit'))
+            ->from(route('security.edit'))
             ->put(route('user-password.update'), [
                 'current_password' => 'wrong-password',
                 'password' => 'Another-Valid-P@ss1',
@@ -120,7 +110,7 @@ class SecurityTest extends TestCase
 
         $response
             ->assertSessionHasErrors('current_password')
-            ->assertRedirect(route('account.edit'));
+            ->assertRedirect(route('security.edit'));
     }
 
     public function test_pending_two_factor_setup_can_be_cancelled(): void
@@ -136,7 +126,7 @@ class SecurityTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('security.two-factor.cancel-setup'), []);
 
-        $response->assertRedirect(route('account.edit'));
+        $response->assertRedirect(route('security.edit'));
         $response->assertSessionHas('success');
         $this->assertNull($user->fresh()->two_factor_secret);
     }

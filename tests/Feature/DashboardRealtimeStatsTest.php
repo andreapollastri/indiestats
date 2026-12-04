@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PageView;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DashboardRealtimeStatsTest extends TestCase
@@ -62,7 +63,7 @@ class DashboardRealtimeStatsTest extends TestCase
         ]);
     }
 
-    public function test_dashboard_includes_realtime_panel_and_site_live_rows(): void
+    public function test_dashboard_sites_carry_the_ids_the_live_counts_refer_to(): void
     {
         $user = User::factory()->admin()->create(['locale' => 'en']);
         $site = $user->ownedSites()->create([
@@ -73,8 +74,7 @@ class DashboardRealtimeStatsTest extends TestCase
         $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertOk();
-        $response->assertSee('id="pa-realtime-panel"', false);
-        $response->assertSee('All sites', false);
-        $response->assertSee('id="pa-dashboard-site-live-'.$site->id.'"', false);
+        $response->assertInertia(fn (Assert $page) => $page->where('sites.0.id', $site->id)->where('sites.0.key', $site->public_key));
+        $this->actingAs($user)->getJson(route('dashboard.stats.realtime'))->assertJsonPath('sites.0.id', $site->id);
     }
 }

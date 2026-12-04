@@ -79,19 +79,13 @@ class SiteStatsDataTableService
     }
 
     /**
+     * Answers a DataTables request (`draw`, `start`, `length`, `search[value]`, `order[0][column|dir]`).
+     *
      * @return array{draw: int, recordsTotal: int, recordsFiltered: int, data: list<array<string, mixed>>}
      */
     public function handle(Request $request, Site $site, CarbonInterface $from, CarbonInterface $to): array
     {
-        $siteId = $site->id;
-
-        $from = $from->copy();
-        $to = $to->copy();
-
         $type = (string) $request->input('type', '');
-        if ($type === 'utm') {
-            $type = 'utm_source';
-        }
         $draw = (int) $request->input('draw', 1);
         $start = max(0, (int) $request->input('start', 0));
         $length = min(100, max(1, (int) $request->input('length', 10)));
@@ -100,8 +94,53 @@ class SiteStatsDataTableService
         $orderCol = (int) data_get($request->input('order'), '0.column', 1);
         $orderDir = strtolower((string) data_get($request->input('order'), '0.dir', 'desc')) === 'asc' ? 'asc' : 'desc';
 
-        $filters = AnalyticsFilters::fromRequest($request);
-        $displayTimezone = $request->user()?->timezone ?? 'UTC';
+        return $this->query(
+            $site,
+            $type,
+            $from,
+            $to,
+            AnalyticsFilters::fromRequest($request),
+            $search,
+            $orderCol,
+            $orderDir,
+            $start,
+            $length,
+            $request->user()?->timezone ?? 'UTC',
+            (string) $request->input('range', '7d'),
+            $draw,
+        );
+    }
+
+    /**
+     * One page of a breakdown: `$orderCol` is the index of the sort column in the list of the type
+     * (see each method), `$start` and `$length` the window.
+     *
+     * @return array{draw: int, recordsTotal: int, recordsFiltered: int, data: list<array<string, mixed>>}
+     */
+    public function query(
+        Site $site,
+        string $type,
+        CarbonInterface $from,
+        CarbonInterface $to,
+        AnalyticsFilters $filters,
+        string $search = '',
+        int $orderCol = 1,
+        string $orderDir = 'desc',
+        int $start = 0,
+        int $length = 10,
+        string $displayTimezone = 'UTC',
+        string $range = '7d',
+        int $draw = 1,
+    ): array {
+        $siteId = $site->id;
+
+        $from = $from->copy();
+        $to = $to->copy();
+
+        if ($type === 'utm') {
+            $type = 'utm_source';
+        }
+        $orderDir = $orderDir === 'asc' ? 'asc' : 'desc';
 
         return match ($type) {
             'paths', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'search', 'source', 'browser', 'device', 'os', 'country', 'language', 'timezone', 'page_title', 'browser_version', 'visitor_id' => $this->pageAggregated(
@@ -189,7 +228,7 @@ class SiteStatsDataTableService
                 $start,
                 $length,
                 $draw,
-                (string) $request->input('range', '7d'),
+                $range,
                 $filters
             ),
             default => [
@@ -300,8 +339,8 @@ class SiteStatsDataTableService
         AnalyticsFilters $filters
     ): array {
         $definitions = [
-            ['value' => false, 'label' => __('Visitatori umani')],
-            ['value' => true, 'label' => __('Bot / crawler')],
+            ['value' => false, 'key' => 'human', 'label' => __('Visitatori umani')],
+            ['value' => true, 'key' => 'bot', 'label' => __('Bot / crawler')],
         ];
 
         $rows = [];
@@ -311,6 +350,7 @@ class SiteStatsDataTableService
             $base->where('is_bot', $definition['value']);
 
             $rows[] = [
+                'type' => $definition['key'],
                 'name' => $definition['label'],
                 'pageviews' => (int) (clone $base)->count(),
                 'visitors' => (int) (clone $base)->distinct('visitor_id')->count('visitor_id'),
@@ -642,9 +682,11 @@ class SiteStatsDataTableService
 
             return [
                 'created_at' => $row->created_at->timezone($displayTimezone)->format('d/m/Y H:i'),
+                'occurred_at' => $row->created_at->copy()->utc()->toIso8601String(),
                 'name' => $row->name,
                 'visitor_id' => $row->visitor_id,
                 'path' => ($pathVal === null || $pathVal === '') ? '—' : (string) $pathVal,
+                'properties' => (object) ($props ?? []),
                 'payload_html' => $this->formatPayloadHtml($props),
             ];
         })->all();
@@ -733,6 +775,7 @@ class SiteStatsDataTableService
 
         $rows = $query->get()->map(function ($row) use ($sitePublicKey, $range, $filtersForUrls) {
             return [
+                'id' => (int) $row->id,
                 'label' => $row->label,
                 'event_name' => $row->event_name,
                 'count' => (int) $row->event_count,

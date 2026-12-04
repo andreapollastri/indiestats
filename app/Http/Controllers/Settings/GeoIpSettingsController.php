@@ -7,13 +7,38 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\GeoIpSettingsUpdateRequest;
 use App\Models\AppSetting;
+use App\Services\AsnLookupService;
 use App\Services\DbIpAsnDatabaseUpdater;
 use App\Services\GeoIpDatabaseUpdater;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response;
 use Throwable;
 
+/**
+ * Settings → Geolocation: the GeoLite2 country database and the DB-IP ASN database. Administrators only.
+ */
 class GeoIpSettingsController extends Controller
 {
+    public function edit(): Response
+    {
+        $settings = AppSetting::instance();
+        $env = config('services.geoip.maxmind_license_key');
+
+        return Inertia::render('settings/geoip', [
+            'geoip' => [
+                'license_configured' => $settings->geoip_maxmind_license_key !== null,
+                'license_from_environment' => is_string($env) && $env !== '',
+                'database_exists' => is_readable($this->countryDatabasePath()),
+                'database_updated_at' => $settings->geoip_database_updated_at?->toIso8601String(),
+            ],
+            'asn' => [
+                'database_exists' => is_readable(storage_path('app/geoip/'.AsnLookupService::DATABASE_FILENAME)),
+                'database_updated_at' => $settings->dbip_asn_database_updated_at?->toIso8601String(),
+            ],
+        ]);
+    }
+
     public function update(GeoIpSettingsUpdateRequest $request): RedirectResponse
     {
         $settings = AppSetting::instance();
@@ -65,6 +90,13 @@ class GeoIpSettingsController extends Controller
         }
 
         return back()->with('success', __('DB-IP ASN database updated successfully.'));
+    }
+
+    private function countryDatabasePath(): string
+    {
+        $configured = config('services.geoip.database');
+
+        return is_string($configured) && $configured !== '' ? $configured : storage_path('app/geoip/GeoLite2-Country.mmdb');
     }
 
     private function resolveLicenseKey(): ?string

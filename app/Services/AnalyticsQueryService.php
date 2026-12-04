@@ -71,7 +71,7 @@ class AnalyticsQueryService
     }
 
     /**
-     * @param  string|null  $range  When `today`, the `by_day` series uses clock-hour buckets in the viewer's timezone (`Y-m-d H:00:00`); otherwise calendar days (`Y-m-d`).
+     * @param  string|null  $range  Kept for callers; a range of a single day (today, yesterday, or one custom day) gets clock-hour buckets in the viewer's timezone (`Y-m-d H:00:00`) in `by_day`, any other calendar days (`Y-m-d`).
      * @return array{
      *   unique_visitors: int,
      *   total_pageviews: int,
@@ -101,7 +101,7 @@ class AnalyticsQueryService
             ->whereNotNull('duration_seconds')
             ->avg('duration_seconds');
 
-        $byDay = $range === 'today'
+        $byDay = UserAnalyticsRange::isSingleDay($from, $to)
             ? $this->pageViewsByHourBuckets($pvBase, $from)
             : $this->pageViewsByDayBuckets($pvBase, $dateExpr);
 
