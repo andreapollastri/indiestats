@@ -121,7 +121,7 @@ class TranslationCoverageTest extends TestCase
     }
 
     /**
-     * Literal texts passed to t(), msg() or plural() in the React interface.
+     * Literal texts passed to t(), msg() or plural() in the React interface, its unit tests aside.
      *
      * @return list<string>
      */
@@ -131,7 +131,8 @@ class TranslationCoverageTest extends TestCase
         $keys = [];
 
         foreach (File::allFiles(resource_path('js')) as $file) {
-            if (! in_array($file->getExtension(), ['ts', 'tsx'], true)) {
+            // The unit tests of the interface (*.test.ts) use texts of their own on purpose.
+            if (! in_array($file->getExtension(), ['ts', 'tsx'], true) || str_contains($file->getFilename(), '.test.')) {
                 continue;
             }
 
