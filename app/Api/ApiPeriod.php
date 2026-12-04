@@ -37,7 +37,7 @@ final readonly class ApiPeriod
         ]);
 
         // Two dates without a range name mean a custom period.
-        $range = (string) $request->query('range', $request->filled('from') ? 'custom' : '7d');
+        $range = (string) $request->input('range', $request->filled('from') ? 'custom' : '7d');
         $bounds = UserAnalyticsRange::fromRequest($request, $range);
 
         if ($range === 'custom' && $bounds['range'] !== 'custom') {
@@ -48,7 +48,7 @@ final readonly class ApiPeriod
         }
 
         /** @var array<string, mixed> $filter */
-        $filter = (array) $request->query('filter', []);
+        $filter = (array) $request->input('filter', []);
 
         return new self(
             range: $bounds['range'],
