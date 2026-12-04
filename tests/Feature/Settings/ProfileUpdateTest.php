@@ -103,7 +103,7 @@ class ProfileUpdateTest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page
             ->where('auth.user.name', 'After Save')
             ->where('auth.user.email', 'after@example.com')
-            ->where('flash.success', __('Profilo aggiornato.')));
+            ->where('flash.success', __('Profile updated.')));
     }
 
     public function test_legacy_profile_update_route_still_works(): void

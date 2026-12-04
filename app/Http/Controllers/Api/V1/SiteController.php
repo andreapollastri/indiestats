@@ -98,7 +98,7 @@ class SiteController extends Controller
         $data = $request->validate($rules, $this->siteValidationMessages());
 
         if (array_key_exists('allowed_domains', $data) && trim((string) $data['allowed_domains']) === '') {
-            throw ValidationException::withMessages(['allowed_domains' => __('Indica almeno un dominio consentito.')]);
+            throw ValidationException::withMessages(['allowed_domains' => __('Enter at least one allowed domain.')]);
         }
 
         return $data;

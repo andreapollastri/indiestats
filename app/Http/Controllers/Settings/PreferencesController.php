@@ -35,6 +35,6 @@ class PreferencesController extends Controller
         // The new language applies from the next request.
         app()->setLocale($request->user()->preferredLocale());
 
-        return back()->with('success', __('Preferenze salvate.'));
+        return back()->with('success', __('Preferences saved.'));
     }
 }

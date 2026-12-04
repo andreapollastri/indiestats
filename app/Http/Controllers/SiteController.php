@@ -57,7 +57,7 @@ class SiteController extends Controller
         ]);
 
         return redirect()->route('sites.index')
-            ->with('success', __('Sito aggiunto.'))
+            ->with('success', __('Site added.'))
             ->with('site_created', [
                 'name' => $site->name,
                 'key' => $site->public_key,
@@ -96,7 +96,7 @@ class SiteController extends Controller
             'allowed_domains' => $data['allowed_domains'],
         ]);
 
-        return back()->with('success', __('Sito aggiornato.'));
+        return back()->with('success', __('Site updated.'));
     }
 
     public function destroy(Request $request, Site $site): RedirectResponse
@@ -105,7 +105,7 @@ class SiteController extends Controller
 
         $site->delete();
 
-        return redirect()->route('sites.index')->with('success', __('Sito eliminato.'));
+        return redirect()->route('sites.index')->with('success', __('Site deleted.'));
     }
 
     /**

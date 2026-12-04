@@ -339,8 +339,8 @@ class SiteStatsDataTableService
         AnalyticsFilters $filters
     ): array {
         $definitions = [
-            ['value' => false, 'key' => 'human', 'label' => __('Visitatori umani')],
-            ['value' => true, 'key' => 'bot', 'label' => __('Bot / crawler')],
+            ['value' => false, 'key' => 'human', 'label' => __('Human visitors')],
+            ['value' => true, 'key' => 'bot', 'label' => __('Bots / crawlers')],
         ];
 
         $rows = [];
@@ -467,7 +467,7 @@ class SiteStatsDataTableService
     private function countryLabel(?string $code): string
     {
         if ($code === null || $code === '') {
-            return __('Sconosciuto');
+            return __('Unknown');
         }
         try {
             return \Locale::getDisplayRegion('-'.strtoupper($code), app()->getLocale()) ?: $code;

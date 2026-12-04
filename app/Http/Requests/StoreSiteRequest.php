@@ -56,7 +56,7 @@ class StoreSiteRequest extends FormRequest
                 if (is_string($allowedDomains) && trim($allowedDomains) === '') {
                     $validator->errors()->add(
                         'allowed_domains',
-                        __('Indica almeno un dominio consentito.'),
+                        __('Enter at least one allowed domain.'),
                     );
                 }
             },

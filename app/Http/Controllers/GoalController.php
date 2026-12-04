@@ -33,7 +33,7 @@ class GoalController extends Controller
             'event_name' => trim($data['event_name']),
         ]);
 
-        return $this->redirectToSiteShowGoalsTab($request, $site)->with('success', __('Evento salvato.'));
+        return $this->redirectToSiteShowGoalsTab($request, $site)->with('success', __('Goal saved.'));
     }
 
     public function destroy(Request $request, Site $site, Goal $goal): RedirectResponse
@@ -54,7 +54,7 @@ class GoalController extends Controller
             $goal->delete();
         });
 
-        return $this->redirectToSiteShowGoalsTab($request, $site)->with('success', __('Evento eliminato.'));
+        return $this->redirectToSiteShowGoalsTab($request, $site)->with('success', __('Goal deleted.'));
     }
 
     private function redirectToSiteShowGoalsTab(Request $request, Site $site): RedirectResponse

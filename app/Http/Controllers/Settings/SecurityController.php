@@ -58,7 +58,7 @@ class SecurityController extends Controller
         $user = $request->user();
 
         if (! $user->two_factor_secret) {
-            return redirect()->route('security.edit')->with('success', __('Nessuna configurazione 2FA da annullare.'));
+            return redirect()->route('security.edit')->with('success', __('There is no 2FA setup to cancel.'));
         }
 
         if ($user->two_factor_confirmed_at !== null) {
@@ -69,7 +69,7 @@ class SecurityController extends Controller
 
         return redirect()->route('security.edit')->with(
             'success',
-            __('Configurazione 2FA annullata. Puoi riattivarla quando vuoi.')
+            __('2FA setup cancelled. You can enable it again at any time.')
         );
     }
 }

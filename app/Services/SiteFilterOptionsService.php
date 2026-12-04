@@ -150,8 +150,8 @@ class SiteFilterOptionsService
     private function isBotOptions(): array
     {
         return [
-            ['value' => '0', 'text' => __('Visitatori umani')],
-            ['value' => '1', 'text' => __('Bot / crawler')],
+            ['value' => '0', 'text' => __('Human visitors')],
+            ['value' => '1', 'text' => __('Bots / crawlers')],
         ];
     }
 
