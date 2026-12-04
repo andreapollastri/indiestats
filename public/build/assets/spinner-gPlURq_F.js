@@ -1,1 +1,0 @@
-import{At as e,Kt as t,jt as n}from"./app-SdmUfyBU.js";var r=n();function i({className:n,...i}){return(0,r.jsx)(t,{role:`status`,"aria-label":`Loading`,className:e(`size-4 animate-spin`,n),...i})}export{i as t};
