@@ -5,8 +5,8 @@ $faq = [
     ['Does it use cookies?', 'No. Each browser keeps a random ID in <code>localStorage</code>, one per site, and a random ID per tab in <code>sessionStorage</code> — nothing that names a person, and nothing shared with anyone else. IP addresses are kept only to find the country and the network, and are deleted with the pageviews. <a href="/docs/what-is-collected/">Every field</a> is documented; what your privacy notice says is still yours to get right.'],
     ['What do I need to run it?', 'A server with PHP 8.4 and Composer, a database Laravel supports (SQLite is fine to start; MySQL, MariaDB or PostgreSQL for busy sites), a queue worker for the exports and a cron entry for the scheduler. Node is needed only to change the interface: the built files are part of every release. <a href="https://cipi.sh/">Cipi</a> sets a server up with one command.'],
     ['Which sites can I measure?', 'Any page that can load a script: static sites, WordPress, Laravel and other frameworks, single-page apps, documentation, shops. Each site lists the domains allowed to send data, so nobody else can fill your statistics.'],
-    ['I run version 1. What happens to my data?', 'It stays where it is, and so does the tracking code on your sites. An installation of 1.0.0 or newer updates itself to 2.0.0 — the update adds three tables for tokens and single sign-on, and nothing else changes in the database. The <a href="/docs/upgrading/">upgrade guide</a> says what is new and what to check.'],
-    ['Can my team sign in with their company accounts?', 'Yes: any OpenID Connect provider — Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and others. Accounts can be created at the first sign-in, limited to your email domains, with roles read from groups. Or keep passwords, with two-factor authentication.'],
+    ['I run version 1. What happens to my data?', 'It stays where it is, and so does the tracking code on your sites. An installation of 1.0.0 or newer updates itself to 2.0.0 — the update adds tables for API tokens, single sign-on and passkeys, and nothing else changes in the database. The <a href="/docs/upgrading/">upgrade guide</a> says what is new and what to check.'],
+    ['Can my team sign in with their company accounts?', 'Yes: any OpenID Connect provider — Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and others. Accounts can be created at the first sign-in, limited to your email domains, with roles read from groups. Or keep passwords, with a second factor: a passkey, an authenticator app or codes by email.'],
     ['Can I get the numbers out?', 'As an Excel file for any period and filters, in your language; and through a REST API described with OpenAPI, with tokens that can only do what you allow them.'],
 ];
 
@@ -184,10 +184,11 @@ return [
       <div class="feature-text reveal">
         <span class="eyebrow">05 — The team</span>
         <h2>Sign in with the account you already have</h2>
-        <p>Connect any OpenID Connect provider: people sign in with their company account, are created at their first sign-in if you want, and get their role from a group. Or keep passwords, with two-factor authentication.</p>
+        <p>Connect any OpenID Connect provider: people sign in with their company account, are created at their first sign-in if you want, and get their role from a group. Or keep passwords, with the second factor each person prefers.</p>
         <ul class="ticks">
           <li><strong>Presets</strong> — Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel</li>
           <li><strong>Single sign-on only</strong> — passwords stay for administrators, as the way back in</li>
+          <li><strong>Second factors</strong> — a passkey, an authenticator app or codes by email</li>
           <li><strong>Base users</strong> — see only the sites assigned to them</li>
         </ul>
         <a class="more" href="/docs/single-sign-on/">Single sign-on <?= icon('arrow') ?></a>
@@ -240,7 +241,7 @@ return [
       <?php foreach ([
           ['/docs/exports/', 'archive', 'Excel exports', 'Any period and filters, in your language'],
           ['/docs/geolocation/', 'globe', 'Countries and networks', 'GeoLite2 and DB-IP, downloaded for you'],
-          ['/docs/sign-in-security/', 'fingerprint', 'Two-factor', 'An authenticator app and recovery codes'],
+          ['/docs/sign-in-security/', 'fingerprint', 'Passkeys and two-factor', 'An authenticator app, codes by email, or no password at all'],
           ['/docs/users-roles/', 'users', 'Roles', 'Administrators and base users with their sites'],
           ['/docs/languages-time-zones/', 'clock', 'Five languages', 'And every day in your time zone'],
           ['/docs/updates/', 'refresh', 'Self-updates', 'Nightly, with a backup and a way back'],

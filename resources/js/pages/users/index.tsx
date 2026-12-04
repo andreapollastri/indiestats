@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Fingerprint, MoreHorizontal, Pencil, Plus, Search, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { Fingerprint, KeyRound, Mail, MoreHorizontal, Pencil, Plus, Search, ShieldCheck, ShieldOff, Trash2, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { initials } from '@/components/app-sidebar';
 import { Confirm } from '@/components/confirm';
@@ -23,15 +23,40 @@ interface UserRow {
     role: string | null;
     locale: string;
     two_factor_enabled: boolean;
+    email_codes: boolean;
+    passkeys: number;
     sites_count: number | null;
     sso: string[];
     last_login_at: string | null;
     is_self: boolean;
 }
 
+function hasSecondFactor(user: UserRow): boolean {
+    return user.two_factor_enabled || user.email_codes || user.passkeys > 0;
+}
+
+/** The second factors of a user, as small icons next to the name. */
+function SecondFactors({ user }: { user: UserRow }) {
+    const methods = [
+        user.two_factor_enabled && { key: 'app', icon: ShieldCheck, label: t('Authenticator app') },
+        user.passkeys > 0 && { key: 'passkeys', icon: KeyRound, label: plural(user.passkeys, ':count passkey', ':count passkeys') },
+        user.email_codes && { key: 'email', icon: Mail, label: t('Codes by email') },
+    ].filter((method) => method !== false);
+
+    return methods.map(({ key, icon: Icon, label }) => (
+        <Tooltip key={key}>
+            <TooltipTrigger asChild>
+                <Icon className="size-3.5 text-success" aria-label={label} />
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+    ));
+}
+
 export default function UsersIndex({ users, search }: { users: Paginated<UserRow>; search: string }) {
     const [typed, setTyped] = useState(search);
     const [deleting, setDeleting] = useState<UserRow | null>(null);
+    const [resetting, setResetting] = useState<UserRow | null>(null);
     const first = useRef(true);
 
     useEffect(() => {
@@ -86,14 +111,7 @@ export default function UsersIndex({ users, search }: { users: Paginated<UserRow
                                             <div className="flex items-center gap-1.5 font-medium">
                                                 {user.name}
                                                 {user.is_self && <span className="text-xs font-normal text-muted-foreground">({t('you')})</span>}
-                                                {user.two_factor_enabled && (
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <ShieldCheck className="size-3.5 text-success" aria-label={t('Two-factor authentication on')} />
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>{t('Two-factor authentication on')}</TooltipContent>
-                                                    </Tooltip>
-                                                )}
+                                                <SecondFactors user={user} />
                                                 {user.sso.length > 0 && (
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
@@ -128,6 +146,12 @@ export default function UsersIndex({ users, search }: { users: Paginated<UserRow
                                                     {t('Edit')}
                                                 </Link>
                                             </DropdownMenuItem>
+                                            {!user.is_self && hasSecondFactor(user) && (
+                                                <DropdownMenuItem onClick={() => setResetting(user)}>
+                                                    <ShieldOff />
+                                                    {t('Remove the second factor')}
+                                                </DropdownMenuItem>
+                                            )}
                                             {!user.is_self && (
                                                 <>
                                                     <DropdownMenuSeparator />
@@ -169,6 +193,16 @@ export default function UsersIndex({ users, search }: { users: Paginated<UserRow
                     </div>
                 )}
             </Card>
+
+            <Confirm
+                open={resetting !== null}
+                onOpenChange={(open) => !open && setResetting(null)}
+                title={t('Remove the second factor of :name?', { name: resetting?.name ?? '' })}
+                description={t('For somebody who lost the phone or the mailbox: the authenticator app, its recovery codes, codes by email and passkeys are removed, and the password alone signs them in until they add a second factor again.')}
+                confirmLabel={t('Remove')}
+                destructive
+                onConfirm={() => resetting && router.post(`/users/${resetting.id}/second-factor/reset`, {}, { preserveScroll: true, onFinish: () => setResetting(null) })}
+            />
 
             <Confirm
                 open={deleting !== null}

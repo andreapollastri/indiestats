@@ -132,6 +132,7 @@ return [
     'limiters' => [
         'login' => 'login',
         'two-factor' => 'two-factor',
+        'passkeys' => 'passkeys',
     ],
 
     /*
@@ -158,12 +159,34 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Passkeys
+    |--------------------------------------------------------------------------
+    |
+    | A passkey belongs to the address people sign in at: the relying party is the host of APP_URL,
+    | and only that origin may use it. Changing APP_URL's host makes the passkeys already
+    | registered stop working.
+    |
+    */
+
+    'passkeys' => [
+        'relying_party_id' => parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
+        'allowed_origins' => [rtrim((string) env('APP_URL', 'http://localhost'), '/')],
+        'user_handle_secret' => env('PASSKEYS_USER_HANDLE_SECRET', env('APP_KEY')),
+        'timeout' => 60000,
+    ],
+
     'features' => [
         Features::resetPasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
             // 'window' => 0
+        ]),
+        // Passkeys sign in without a password, and confirm it; adding one asks for the password again.
+        Features::passkeys([
+            'confirmPassword' => true,
         ]),
     ],
 

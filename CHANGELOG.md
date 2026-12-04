@@ -4,7 +4,7 @@ Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
 
 ## 2.0.0 — 2026-12-04
 
-A new interface, single sign-on and a REST API. Sites, their tracking code and the data they collected stay as they are; see [UPGRADING.md](UPGRADING.md).
+A new interface, more second factors, single sign-on and a REST API. Sites, their tracking code and the data they collected stay as they are; see [UPGRADING.md](UPGRADING.md).
 
 ### Interface
 
@@ -22,16 +22,17 @@ A new interface, single sign-on and a REST API. Sites, their tracking code and t
 
 ### Added
 
+- **Second factors to choose from**, in **Settings → Security**: the **authenticator app** (QR code, recovery codes) as before, **passkeys** — fingerprint, face or security key, signing in without the password and the code, and confirming the password — and **codes by email**, switched on with a first code to prove the mailbox. Whoever has the app and the email gets the app first and the email as the way in without the phone. Administrators can remove the second factors of somebody who lost them, from **Users**, where each person's factors are shown. Fortify 1.44 with `laravel/passkeys`; `PASSKEYS_USER_HANDLE_SECRET` optional.
 - **Single sign-on** with any OpenID Connect provider, from **Settings → Single sign-on** or the environment (`SSO_OIDC_*`): presets for Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and Checkin; Authorization Code with PKCE and verified ID tokens; accounts created at the first sign-in if you want, limited to email domains, with a role read from a groups claim; *single sign-on only* for everyone but administrators; sign-out at the provider.
 - **REST API** under `/api/v1`, with personal tokens (Laravel Sanctum) that carry only the permissions they are given — `stats:read`, `sites:write`, `exports:write`, `users:read`, `users:write` — and an expiry: sites, summary, time series, 21 breakdowns, countries, events, real time, filter values, goals, Excel exports and users. Described with OpenAPI 3.1 at `/api/v1/openapi.json`; `API_RATE_LIMIT` requests a minute per token.
 - **The docs site** [indiestats.web.ap.it](https://indiestats.web.ap.it/), built from this README by `tools/docs-site`, with screenshots of the real screens, clips over them and a recording.
-- Tests for the REST API, the API tokens page, single sign-on against a fake OpenID Connect provider, the error pages and the translations of the React interface.
+- Tests for the REST API, the API tokens page, single sign-on against a fake OpenID Connect provider, passkeys and codes by email, the error pages and the translations of the React interface.
 
 ### Changed
 
 - Every translation key is now its English text, in PHP and in React; the five catalogs were rebuilt and hold only texts in use.
 - The UTM tab is called **Campaigns** and the Visitor tab **Visitors**.
-- New dependencies: `laravel/sanctum`, `inertiajs/inertia-laravel` and `firebase/php-jwt`; React, Radix UI, Recharts and Tailwind CSS on the interface side. Bootstrap, jQuery, DataTables, Tom Select, Chart.js and Font Awesome are gone.
+- New dependencies: `laravel/sanctum`, `inertiajs/inertia-laravel` and `firebase/php-jwt`, and `laravel/fortify` 1.44 with `laravel/passkeys`; React, Radix UI, Recharts, Tailwind CSS and `@laravel/passkeys` on the interface side. Bootstrap, jQuery, DataTables, Tom Select, Chart.js and Font Awesome are gone.
 
 ## 1.0.1 — 2026-10-15
 

@@ -54,7 +54,7 @@ Privacy-friendly web analytics you host yourself, built with Laravel. One instal
 | **Real time** | Who is on a site in the last five minutes, the last thirty minute by minute, and the latest pageviews |
 | **Geography & networks** | A world map and a country table (MaxMind GeoLite2), and the provider of each connection (DB-IP ASN Lite) — both optional |
 | **Exports** | An Excel file of the period and the filters, one sheet per breakdown, built in the background in the user's language |
-| **People** | Administrators and base users who see only the sites assigned to them; two-factor authentication; single sign-on with any OpenID Connect provider |
+| **People** | Administrators and base users who see only the sites assigned to them; a second factor of their choice — authenticator app, passkey or codes by email; single sign-on with any OpenID Connect provider |
 | **REST API** | Versioned (`/api/v1`), described with OpenAPI, personal tokens with only the permissions you give them |
 | **Interface** | shadcn/ui on React: light and dark, <kbd>⌘K</kbd> to jump anywhere, on a phone too, in English, Italian, French, German and Spanish |
 | **Operations** | Data retention, GeoIP and ASN downloads, backups and self-updates on the scheduler; a realistic demo; a test suite that runs in CI |
@@ -282,7 +282,7 @@ Exports can also be asked for through the [REST API](#rest-api).
 | **Administrator** | See and manage every site, manage users, set up geolocation and single sign-on, install updates |
 | **Base user** | See the sites assigned to them, with their goals |
 
-Administrators add people from **Users**: name, email, password, role and — for base users — the sites they see. People who sign in through [single sign-on](#single-sign-on) can be created at their first sign-in. A user who created sites cannot be deleted, and nobody can take away their own administrator role.
+Administrators add people from **Users**: name, email, password, role and — for base users — the sites they see. People who sign in through [single sign-on](#single-sign-on) can be created at their first sign-in. A user who created sites cannot be deleted, and nobody can take away their own administrator role. The list shows each person's second factors, and **Remove the second factor** helps whoever lost theirs (see [Sign-in & Security](#sign-in--security)).
 
 ![Users: role, sites and last sign-in](docs/img/shots/users-1080.webp)
 
@@ -290,14 +290,30 @@ Administrators add people from **Users**: name, email, password, role and — fo
 
 ## Sign-in & Security
 
-- **Two-factor authentication**: a 6-digit code from an authenticator app (1Password, Google Authenticator, Authy…) after the password, with recovery codes. In **Settings → Security**, which asks for the password once more.
+A password can leak: a second factor keeps the account safe when it does. Everyone picks theirs in **Settings → Security**, which asks for the password once more, and can use more than one.
+
+| Second factor | How it works |
+| --- | --- |
+| **Authenticator app** | Scan a QR code with 1Password, Google Authenticator, Authy or any TOTP app; its 6-digit code is asked for after the password. Recovery codes sign in once each when the phone is lost. |
+| **Passkey** | A fingerprint, a face or a security key (Touch ID, Windows Hello, a YubiKey, a password manager) signs in **without the password and the code**, and confirms the password where IndieStats asks for it. A passkey only works on the address it was made for, so it cannot be phished. |
+| **Codes by email** | A 6-digit code sent to the person's address is asked for after the password. It is switched on with a first code, to prove the mailbox; each code works for 10 minutes, five times, in the browser that asked for it. |
+
+When someone has both the app and codes by email, the app is asked first and the email is offered as the way in when the phone is not at hand. A provider of [single sign-on](#single-sign-on) that is told to ask for the second factor of IndieStats hands over to the app or to the code by email the same way.
+
+![Settings → Security: the authenticator app, a passkey, codes by email and the password](docs/img/shots/security-1080.webp)
+
+![Signing in: single sign-on, a passkey, or the email and password](docs/img/shots/login-1080.webp)
+
+Lost the phone or the mailbox? An administrator chooses **Remove the second factor** for that person in **Users**: the app, its recovery codes, codes by email and passkeys go, and the password alone signs them in until they add a factor again.
+
+- **Passkeys need HTTPS and a domain name** (or `localhost` in development), and belong to the host of `APP_URL`: changing that host makes the passkeys already registered stop working. The user handles they carry are derived from `PASSKEYS_USER_HANDLE_SECRET` (the application key by default).
+- **Codes by email need mail**: configure `MAIL_*`. They are sent at once, not queued, in the person's language. Five codes can be asked for in a quarter of an hour, and ten wrong ones in an hour lock the codes of that person, whatever the browser.
 - **Password reset** by email (configure `MAIL_*`).
-- **Sign-in throttling**: five attempts a minute for each email and address.
+- **Sign-in throttling**: five attempts a minute for each email and address; ten passkey attempts a minute.
+- With *single sign-on only*, passkeys follow the password: administrators alone can use them.
 - Nobody signs up alone: accounts come from an administrator, or from single sign-on when a provider is allowed to create them.
 
-**Settings** gathers what belongs to each person: **Preferences** (language, time zone, theme), **Account** (name, email and the accounts at providers they signed in with), **Security** (password and two-factor authentication) and **API tokens**. Administrators also find **Geolocation** and **Single sign-on** there.
-
-![Settings → Security: the password and two-factor authentication](docs/img/shots/security-1080.webp)
+**Settings** gathers what belongs to each person: **Preferences** (language, time zone, theme), **Account** (name, email and the accounts at providers they signed in with), **Security** (password and second factors) and **API tokens**. Administrators also find **Geolocation** and **Single sign-on** there.
 
 ---
 
@@ -400,6 +416,7 @@ Periods, charts and exports follow the time zone of whoever is looking: "today" 
 | `ANALYTICS_RETENTION_DAYS` | Days of raw analytics to keep | `375` |
 | `TRACKING_EXTRA_ALLOWED_HOSTS` | Extra origins accepted for every site (comma-separated) | `localhost,127.0.0.1` when `APP_ENV=local` |
 | `API_RATE_LIMIT` | REST API requests a minute, per token | `120` |
+| `PASSKEYS_USER_HANDLE_SECRET` | The secret the passkeys' user handles are derived from; set it before the first passkey if `APP_KEY` may be rotated | `APP_KEY` |
 | `SSO_OIDC_*`, `SSO_ALLOW_INSECURE_HTTP` | A provider described in the environment; plain HTTP for development — see [Single Sign-On](#single-sign-on) | _empty_ |
 | `GEOIP_MAXMIND_LICENSE_KEY` | MaxMind key for the GeoLite2 downloads (wins over the key saved in Settings) | _empty_ |
 | `GEOIP_DATABASE` | Absolute path to an existing `GeoLite2-Country.mmdb` | _auto_ |
@@ -616,6 +633,9 @@ The interface is React with Inertia in `resources/js` (pages in `pages/`, shadcn
 | Every visitor comes from the same country | The proxy's address is taken for the visitor's: configure trusted proxies (Cloudflare is recognised by itself). |
 | An export never finishes | A queue worker must be running: `php artisan queue:work`. |
 | `Vite manifest not found` | The release has no `public/build/manifest.json`: run `npm ci && npm run build` after `composer install`, or upload `public/build/` from CI. |
+| No "Sign in with a passkey" button | Passkeys need HTTPS (or `localhost`) and a browser that supports them; with *single sign-on only*, they are shown at `/login?local=1`, for administrators. |
+| Passkeys stopped working | The host of `APP_URL`, or `PASSKEYS_USER_HANDLE_SECRET`/`APP_KEY`, changed: add the passkeys again, or have an administrator remove them. |
+| The code by email does not arrive | Check `MAIL_*` and the spam folder; "The code could not be sent" means the mail server refused it (the error is in the log). |
 | Single sign-on: "The provider must be reached over HTTPS." | Use the HTTPS issuer of the provider; `SSO_ALLOW_INSECURE_HTTP=true` is for development only. |
 | Single sign-on: "There is no account for this email address." | Create the user first, or let the provider create accounts at the first sign-in. |
 | Single sign-on: "The provider did not confirm your email address…" | The provider does not mark emails as verified: turn on **Trust the email address without verification** for it, if you control who is in it. |
@@ -636,7 +656,7 @@ The interface is React with Inertia in `resources/js` (pages in `pages/`, shadcn
 
 ## Tech Stack
 
-- **Backend:** Laravel 13, PHP 8.4+, Laravel Fortify (sign-in, password reset, two-factor authentication), Laravel Sanctum (API tokens), firebase/php-jwt (OpenID Connect)
+- **Backend:** Laravel 13, PHP 8.4+, Laravel Fortify (sign-in, password reset, two-factor authentication, passkeys with laravel/passkeys and WebAuthn), Laravel Sanctum (API tokens), firebase/php-jwt (OpenID Connect)
 - **Interface:** Inertia 3, React 19 and TypeScript, shadcn/ui on Radix and Tailwind CSS 4, Recharts, jsVectorMap, built with Vite
 - **Data:** SQLite, MySQL/MariaDB or PostgreSQL; the database queue by default
 - **Lookups:** MaxMind GeoLite2-Country and DB-IP ASN Lite (both optional)

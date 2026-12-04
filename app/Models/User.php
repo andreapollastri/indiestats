@@ -14,15 +14,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password', 'locale', 'timezone', 'role'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements HasLocalePreference
+class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
      * Get the attributes that should be cast.
@@ -35,6 +37,7 @@ class User extends Authenticatable implements HasLocalePreference
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'email_two_factor_at' => 'datetime',
             'last_login_at' => 'datetime',
             'role' => UserRole::class,
         ];
@@ -68,6 +71,39 @@ class User extends Authenticatable implements HasLocalePreference
     public function ssoIdentities(): HasMany
     {
         return $this->hasMany(SsoIdentity::class);
+    }
+
+    /**
+     * Whether a six-digit code sent by email is asked for after the password.
+     */
+    public function usesEmailCodes(): bool
+    {
+        return $this->email_two_factor_at !== null;
+    }
+
+    /**
+     * An authenticator app or codes by email, asked for after the password, or a passkey, which
+     * replaces the password and the second step together.
+     */
+    public function hasSecondFactor(): bool
+    {
+        return $this->hasEnabledTwoFactorAuthentication() || $this->usesEmailCodes() || $this->passkeys()->exists();
+    }
+
+    /**
+     * Takes away every second factor — the authenticator app with its recovery codes, codes by email
+     * and passkeys — for somebody who lost the phone or the mailbox. Returns how many passkeys went.
+     */
+    public function removeSecondFactors(): int
+    {
+        $this->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+            'email_two_factor_at' => null,
+        ])->save();
+
+        return $this->passkeys()->delete();
     }
 
     public function isAdmin(): bool

@@ -1,5 +1,6 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
-import { LogIn } from 'lucide-react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { usePasskeyVerify } from '@laravel/passkeys/react';
+import { KeyRound, LogIn } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { AuthCard } from '@/components/auth-card';
 import { Field } from '@/components/field';
@@ -19,9 +20,26 @@ interface Props {
     passwordSignIn: boolean;
 }
 
+function Divider() {
+    return (
+        <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
+            <span className="h-px flex-1 bg-border" />
+            {t('or')}
+            <span className="h-px flex-1 bg-border" />
+        </div>
+    );
+}
+
 export default function Login({ status, canResetPassword, providers, ssoOnly, passwordSignIn }: Props) {
     const { errors } = usePage().props;
     const form = useForm({ email: '', password: '', remember: false });
+    const passkey = usePasskeyVerify({
+        remember: () => form.data.remember,
+        onSuccess: (response) => router.visit((response as { redirect?: string }).redirect ?? '/dashboard'),
+    });
+
+    // A passkey is a local way in: hidden, like the password, when only single sign-on is allowed.
+    const withPasskey = passwordSignIn && passkey.isSupported;
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -52,7 +70,7 @@ export default function Login({ status, canResetPassword, providers, ssoOnly, pa
                 </p>
             )}
 
-            {providers.length > 0 && (
+            {(providers.length > 0 || withPasskey) && (
                 <div className="grid gap-2">
                     {providers.map((provider) => (
                         // A plain link: the browser leaves IndieStats for the provider.
@@ -63,21 +81,36 @@ export default function Login({ status, canResetPassword, providers, ssoOnly, pa
                             </a>
                         </Button>
                     ))}
+                    {withPasskey && (
+                        <>
+                            <Button type="button" variant="outline" className="w-full" onClick={() => void passkey.verify()} disabled={passkey.isLoading}>
+                                {passkey.isLoading ? <Spinner /> : <KeyRound className="size-4" />}
+                                {t('Sign in with a passkey')}
+                            </Button>
+                            {passkey.error && (
+                                <p className="text-center text-xs font-medium text-destructive" role="alert">
+                                    {passkey.error}
+                                </p>
+                            )}
+                        </>
+                    )}
                 </div>
             )}
 
             {passwordSignIn && (
                 <>
-                    {providers.length > 0 && (
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
-                            <span className="h-px flex-1 bg-border" />
-                            {t('or')}
-                            <span className="h-px flex-1 bg-border" />
-                        </div>
-                    )}
+                    {(providers.length > 0 || withPasskey) && <Divider />}
                     <form onSubmit={submit} className="grid gap-4">
                         <Field label={t('Email')} htmlFor="email" error={form.errors.email}>
-                            <Input id="email" type="email" autoComplete="username" autoFocus required value={form.data.email} onChange={(event) => form.setData('email', event.target.value)} />
+                            <Input
+                                id="email"
+                                type="email"
+                                autoComplete="username webauthn"
+                                autoFocus
+                                required
+                                value={form.data.email}
+                                onChange={(event) => form.setData('email', event.target.value)}
+                            />
                         </Field>
                         <Field
                             label={

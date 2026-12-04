@@ -24,6 +24,15 @@ class UsersTest extends ApiTestCase
         $this->getJson('/api/v1/users?role=base')->assertJsonCount(1, 'data');
         $this->getJson('/api/v1/users?search=bea@')->assertJsonCount(1, 'data');
         $this->getJson("/api/v1/users/{$member->id}")->assertOk()->assertJsonPath('data.email', 'bea@example.test')->assertJsonMissingPath('data.password');
+
+        // The second factors, without anything that could be used.
+        $member->forceFill(['email_two_factor_at' => now()])->save();
+        $member->passkeys()->create(['name' => 'Laptop', 'credential_id' => 'credential-1', 'credential' => ['publicKey' => 'x']]);
+        $this->getJson("/api/v1/users/{$member->id}")
+            ->assertJsonPath('data.two_factor_enabled', false)
+            ->assertJsonPath('data.email_codes_enabled', true)
+            ->assertJsonPath('data.passkeys', 1)
+            ->assertJsonMissingPath('data.two_factor_secret');
     }
 
     public function test_an_administrator_creates_changes_and_deletes_a_user(): void

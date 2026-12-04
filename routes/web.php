@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UpdateController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\EmailCodeController;
 use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\CollectController;
 use App\Http\Controllers\DashboardController;
@@ -25,6 +26,19 @@ Route::middleware('throttle:30,1')->group(function (): void {
     Route::get('/auth/sso/{provider}/callback', [SsoController::class, 'callback'])->name('sso.callback');
 });
 
+// The code sent by email after the password, for whoever uses it as second factor.
+Route::middleware(['guest', 'throttle:20,1'])->group(function (): void {
+    Route::get('/email-code', [EmailCodeController::class, 'show'])->name('email-code.show');
+    Route::post('/email-code', [EmailCodeController::class, 'store'])->name('email-code.store');
+    Route::post('/email-code/resend', [EmailCodeController::class, 'resend'])->name('email-code.resend');
+});
+
+// Where password managers find how to add and manage the passkeys of IndieStats.
+Route::get('/.well-known/passkey-endpoints', fn () => response()->json([
+    'enroll' => route('security.edit'),
+    'manage' => route('security.edit'),
+]))->name('well-known.passkeys');
+
 Route::middleware([HandleTrackingCors::class, 'throttle:300,1'])->group(function (): void {
     Route::options('/collect/pageview', fn () => response('', 204));
     Route::options('/collect/duration', fn () => response('', 204));
@@ -45,6 +59,9 @@ Route::get('/i/{publicKey}.js', [TrackerController::class, 'script'])
 
 Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::resource('users', UserController::class)->except(['show']);
+    Route::post('users/{user}/second-factor/reset', [UserController::class, 'resetSecondFactor'])
+        ->middleware('password.confirm')
+        ->name('users.second-factor.reset');
 
     Route::get('updates', [UpdateController::class, 'index'])->name('updates.index');
     Route::get('updates/status', [UpdateController::class, 'status'])->name('updates.status');

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\Fortify\RedirectToSecondFactor;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\LogoutResponse;
 use App\Models\SsoProvider;
@@ -15,9 +16,11 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Passkeys;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -61,6 +64,14 @@ class FortifyServiceProvider extends ServiceProvider
 
             return $user;
         });
+
+        // The step after the password also knows about codes by email.
+        $this->app->bind(RedirectIfTwoFactorAuthenticatable::class, RedirectToSecondFactor::class);
+
+        // A passkey is a local way in, like the password: with "single sign-on only", administrators alone.
+        Passkeys::authorizeLoginUsing(
+            fn (Request $request, mixed $user): bool => $user instanceof User && (! SsoProvider::isTheOnlyWayIn() || $user->isAdmin()),
+        );
     }
 
     /**
@@ -96,13 +107,17 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
+        // Whoever also switched on codes by email can ask for one when the app is not at hand.
+        Fortify::twoFactorChallengeView(fn (Request $request) => Inertia::render('auth/two-factor-challenge', [
+            'emailCodes' => (bool) User::query()->find($request->session()->get('login.id'))?->usesEmailCodes(),
+        ]));
 
         Fortify::confirmPasswordView(fn (Request $request) => Inertia::render('auth/confirm-password', [
             'provider' => ($session = SsoSession::of($request, $request->user())) === null ? null : [
                 'slug' => $session['provider'],
                 'name' => $session['name'],
             ],
+            'passkeys' => Features::canManagePasskeys() && $request->user()?->hasPasskeysEnabled() === true,
         ]));
     }
 
@@ -114,6 +129,10 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
+
+        RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(10)->by(
+            ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
+        ));
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());

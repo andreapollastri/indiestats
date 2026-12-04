@@ -132,11 +132,13 @@ Goal Purchases · 214 conversions · 202 visitors in 30 days
  05 — The team
  Sign in with the account you already have
 
- Connect any OpenID Connect provider: people sign in with their company account, are created at their first sign-in if you want, and get their role from a group. Or keep passwords, with two-factor authentication.
+ Connect any OpenID Connect provider: people sign in with their company account, are created at their first sign-in if you want, and get their role from a group. Or keep passwords, with the second factor each person prefers.
 
  Presets — Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel
 
  Single sign-on only — passwords stay for administrators, as the way back in
+
+ Second factors — a passkey, an authenticator app or codes by email
 
  Base users — see only the sites assigned to them
 
@@ -170,7 +172,7 @@ instagram 1,423 pageviews · 468 visitors
 
  Excel exportsAny period and filters, in your language
  Countries and networksGeoLite2 and DB-IP, downloaded for you
- Two-factorAn authenticator app and recovery codes
+ Passkeys and two-factorAn authenticator app, codes by email, or no password at all
  RolesAdministrators and base users with their sites
  Five languagesAnd every day in your time zone
  Self-updatesNightly, with a backup and a way back
@@ -202,9 +204,9 @@ A server with PHP 8.4 and Composer, a database Laravel supports (SQLite is fine 
 Which sites can I measure?
 Any page that can load a script: static sites, WordPress, Laravel and other frameworks, single-page apps, documentation, shops. Each site lists the domains allowed to send data, so nobody else can fill your statistics.
 I run version 1. What happens to my data?
-It stays where it is, and so does the tracking code on your sites. An installation of 1.0.0 or newer updates itself to 2.0.0 — the update adds three tables for tokens and single sign-on, and nothing else changes in the database. The upgrade guide says what is new and what to check.
+It stays where it is, and so does the tracking code on your sites. An installation of 1.0.0 or newer updates itself to 2.0.0 — the update adds tables for API tokens, single sign-on and passkeys, and nothing else changes in the database. The upgrade guide says what is new and what to check.
 Can my team sign in with their company accounts?
-Yes: any OpenID Connect provider — Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and others. Accounts can be created at the first sign-in, limited to your email domains, with roles read from groups. Or keep passwords, with two-factor authentication.
+Yes: any OpenID Connect provider — Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and others. Accounts can be created at the first sign-in, limited to your email domains, with roles read from groups. Or keep passwords, with a second factor: a passkey, an authenticator app or codes by email.
 Can I get the numbers out?
 As an Excel file for any period and filters, in your language; and through a REST API described with OpenAPI, with tokens that can only do what you allow them.
 
@@ -239,7 +241,7 @@ Filters21 filters with values from your own data, applied to every figure, chart
 Real timeWho is on a site in the last five minutes, the last thirty minute by minute, and the latest pageviews
 Geography & networksA world map and a country table (MaxMind GeoLite2), and the provider of each connection (DB-IP ASN Lite) — both optional
 ExportsAn Excel file of the period and the filters, one sheet per breakdown, built in the background in the user's language
-PeopleAdministrators and base users who see only the sites assigned to them; two-factor authentication; single sign-on with any OpenID Connect provider
+PeopleAdministrators and base users who see only the sites assigned to them; a second factor of their choice — authenticator app, passkey or codes by email; single sign-on with any OpenID Connect provider
 REST APIVersioned (/api/v1), described with OpenAPI, personal tokens with only the permissions you give them
 Interfaceshadcn/ui on React: light and dark, ⌘K to jump anywhere, on a phone too, in English, Italian, French, German and Spanish
 OperationsData retention, GeoIP and ASN downloads, backups and self-updates on the scheduler; a realistic demo; a test suite that runs in CI
@@ -478,7 +480,7 @@ RoleCan do
 AdministratorSee and manage every site, manage users, set up geolocation and single sign-on, install updates
 Base userSee the sites assigned to them, with their goals
 
-Administrators add people from Users: name, email, password, role and — for base users — the sites they see. People who sign in through single sign-on can be created at their first sign-in. A user who created sites cannot be deleted, and nobody can take away their own administrator role.
+Administrators add people from Users: name, email, password, role and — for base users — the sites they see. People who sign in through single sign-on can be created at their first sign-in. A user who created sites cannot be deleted, and nobody can take away their own administrator role. The list shows each person's second factors, and Remove the second factor helps whoever lost theirs (see Sign-in & Security).
 
 ---
 
@@ -486,14 +488,27 @@ Administrators add people from Users: name, email, password, role and — for ba
 
 URL: https://indiestats.web.ap.it/docs/sign-in-security/
 
-Two-factor authentication: a 6-digit code from an authenticator app (1Password, Google Authenticator, Authy…) after the password, with recovery codes. In S…
+A password can leak: a second factor keeps the account safe when it does. Everyone picks theirs in Settings → Security, which asks for the password once mo…
 
-Two-factor authentication: a 6-digit code from an authenticator app (1Password, Google Authenticator, Authy…) after the password, with recovery codes. In Settings → Security, which asks for the password once more.
+A password can leak: a second factor keeps the account safe when it does. Everyone picks theirs in Settings → Security, which asks for the password once more, and can use more than one.
+
+Second factorHow it works
+Authenticator appScan a QR code with 1Password, Google Authenticator, Authy or any TOTP app; its 6-digit code is asked for after the password. Recovery codes sign in once each when the phone is lost.
+PasskeyA fingerprint, a face or a security key (Touch ID, Windows Hello, a YubiKey, a password manager) signs in without the password and the code, and confirms the password where IndieStats asks for it. A passkey only works on the address it was made for, so it cannot be phished.
+Codes by emailA 6-digit code sent to the person's address is asked for after the password. It is switched on with a first code, to prove the mailbox; each code works for 10 minutes, five times, in the browser that asked for it.
+
+When someone has both the app and codes by email, the app is asked first and the email is offered as the way in when the phone is not at hand. A provider of single sign-on that is told to ask for the second factor of IndieStats hands over to the app or to the code by email the same way.
+
+Lost the phone or the mailbox? An administrator chooses Remove the second factor for that person in Users: the app, its recovery codes, codes by email and passkeys go, and the password alone signs them in until they add a factor again.
+
+Passkeys need HTTPS and a domain name (or localhost in development), and belong to the host of APP_URL: changing that host makes the passkeys already registered stop working. The user handles they carry are derived from PASSKEYS_USER_HANDLE_SECRET (the application key by default).
+Codes by email need mail: configure MAIL_*. They are sent at once, not queued, in the person's language. Five codes can be asked for in a quarter of an hour, and ten wrong ones in an hour lock the codes of that person, whatever the browser.
 Password reset by email (configure MAIL_*).
-Sign-in throttling: five attempts a minute for each email and address.
+Sign-in throttling: five attempts a minute for each email and address; ten passkey attempts a minute.
+With single sign-on only, passkeys follow the password: administrators alone can use them.
 Nobody signs up alone: accounts come from an administrator, or from single sign-on when a provider is allowed to create them.
 
-Settings gathers what belongs to each person: Preferences (language, time zone, theme), Account (name, email and the accounts at providers they signed in with), Security (password and two-factor authentication) and API tokens. Administrators also find Geolocation and Single sign-on there.
+Settings gathers what belongs to each person: Preferences (language, time zone, theme), Account (name, email and the accounts at providers they signed in with), Security (password and second factors) and API tokens. Administrators also find Geolocation and Single sign-on there.
 
 ---
 
@@ -601,6 +616,7 @@ MAIL_*Mail for password resets and backup notificationslog
 ANALYTICS_RETENTION_DAYSDays of raw analytics to keep375
 TRACKING_EXTRA_ALLOWED_HOSTSExtra origins accepted for every site (comma-separated)localhost,127.0.0.1 when APP_ENV=local
 API_RATE_LIMITREST API requests a minute, per token120
+PASSKEYS_USER_HANDLE_SECRETThe secret the passkeys' user handles are derived from; set it before the first passkey if APP_KEY may be rotatedAPP_KEY
 SSO_OIDC_*, SSO_ALLOW_INSECURE_HTTPA provider described in the environment; plain HTTP for development — see Single Sign-On_empty_
 GEOIP_MAXMIND_LICENSE_KEYMaxMind key for the GeoLite2 downloads (wins over the key saved in Settings)_empty_
 GEOIP_DATABASEAbsolute path to an existing GeoLite2-Country.mmdb_auto_
@@ -832,6 +848,9 @@ Countries or networks are unknownInstall the databases in Settings → Geolocati
 Every visitor comes from the same countryThe proxy's address is taken for the visitor's: configure trusted proxies (Cloudflare is recognised by itself).
 An export never finishesA queue worker must be running: php artisan queue:work.
 Vite manifest not foundThe release has no public/build/manifest.json: run npm ci && npm run build after composer install, or upload public/build/ from CI.
+No "Sign in with a passkey" buttonPasskeys need HTTPS (or localhost) and a browser that supports them; with single sign-on only, they are shown at /login?local=1, for administrators.
+Passkeys stopped workingThe host of APP_URL, or PASSKEYS_USER_HANDLE_SECRET/APP_KEY, changed: add the passkeys again, or have an administrator remove them.
+The code by email does not arriveCheck MAIL_* and the spam folder; "The code could not be sent" means the mail server refused it (the error is in the log).
 Single sign-on: "The provider must be reached over HTTPS."Use the HTTPS issuer of the provider; SSO_ALLOW_INSECURE_HTTP=true is for development only.
 Single sign-on: "There is no account for this email address."Create the user first, or let the provider create accounts at the first sign-in.
 Single sign-on: "The provider did not confirm your email address…"The provider does not mark emails as verified: turn on Trust the email address without verification for it, if you control who is in it.
@@ -856,7 +875,7 @@ URL: https://indiestats.web.ap.it/docs/upgrading/
 
 What the upgrade does, what changes for you, and what to check afterwards.
 
-IndieStats 2.0.0 brings a new interface, single sign-on and a REST API. Your sites, their tracking code, the data they collected, goals, users, passwords and two-factor authentication all stay as they are: nothing has to change on the sites you measure.
+IndieStats 2.0.0 brings a new interface, passkeys and codes by email next to the authenticator app, single sign-on and a REST API. Your sites, their tracking code, the data they collected, goals, users, passwords and two-factor authentication all stay as they are: nothing has to change on the sites you measure.
 
 How to upgrade
 
@@ -879,14 +898,15 @@ An installation older than 1.0.0 has no updater: bring it to 2.0.0 by hand as ab
 
 What the upgrade does
 
-Three migrations, nothing removed: personal_access_tokens (API tokens), sso_providers and sso_identities (single sign-on), and one column on app_settings (sso_only). The analytics tables are not touched.
+Three migrations, nothing removed: the tables personal_access_tokens (API tokens), sso_providers and sso_identities (single sign-on) and passkeys, and two columns, app_settings.sso_only and users.email_two_factor_at (codes by email). The analytics tables are not touched.
 A new interface: React with Inertia and shadcn/ui, light and dark. The Blade views, Bootstrap, jQuery, DataTables and Chart.js are gone.
-New dependencies: laravel/sanctum (API tokens), inertiajs/inertia-laravel and firebase/php-jwt (single sign-on).
+New dependencies: laravel/sanctum (API tokens), inertiajs/inertia-laravel, firebase/php-jwt (single sign-on); laravel/fortify goes to 1.44, which brings laravel/passkeys (WebAuthn).
 
 What changes for people
 
 Settings are now pages of their own: Preferences (language, time zone and theme), Account (name, email and single sign-on accounts), Security (password and two-factor authentication), API tokens; for administrators Geolocation (moved out of Preferences) and Single sign-on. The old addresses (/settings, /settings/profile) lead to the new pages.
-Security asks for the password once more before showing two-factor authentication, as single sign-on does for administrators.
+Security asks for the password once more — or a passkey — before showing the second factors, as single sign-on does for administrators.
+Second factors: next to the authenticator app, which keeps working as it is, everyone can add passkeys (sign in without the password and the code) and switch on codes by email. Administrators can remove the second factors of somebody who lost them, from Users.
 Periods: Yesterday and any two days on a calendar join the presets, and every figure is compared with the period before.
 The UTM tab is called Campaigns, the Visitor tab Visitors.
 ⌘K opens a palette to go to any site or page.
@@ -894,10 +914,11 @@ The theme follows the system until someone picks light or dark.
 
 New settings
 
-Both optional, in .env (see .env.example):
+All optional, in .env (see .env.example):
 
 VariableWhat for
 API_RATE_LIMITREST API requests a minute, per token (120)
+PASSKEYS_USER_HANDLE_SECRETThe secret of the passkeys' user handles (APP_KEY by default): set it before the first passkey if APP_KEY may change
 SSO_OIDC_*One single sign-on provider described in the environment instead of the interface
 SSO_ALLOW_INSECURE_HTTPPlain HTTP to a provider that is not on the same machine — development only
 
@@ -913,9 +934,10 @@ Afterwards
 Sign in and open a site: the figures should match what 1.x showed for the same period.
 Ask for an Excel export, to check that the queue worker is running.
 As an administrator, check Settings → Geolocation: the databases you had are still installed.
+Passkeys need the site on HTTPS with its final domain in APP_URL; codes by email need MAIL_*. Then add a passkey or switch codes on in Settings → Security.
 If you want them: create an API token in Settings → API tokens, and connect a provider in Settings → Single sign-on.
 
-If something goes wrong, the database backup of the update is in storage/app/updates/backups. To go back to 1.0.1 by hand, roll the new migrations back first — php artisan migrate:rollback --step=2, while the 2.0.0 files are still there — then check out 1.0.1 and run composer install --no-dev.
+If something goes wrong, the database backup of the update is in storage/app/updates/backups. To go back to 1.0.1 by hand, roll the new migrations back first — php artisan migrate:rollback --step=3, while the 2.0.0 files are still there — then check out 1.0.1 and run composer install --no-dev.
 
 ---
 
@@ -929,7 +951,7 @@ Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
 
 2.0.0 — 2026-12-04
 
-A new interface, single sign-on and a REST API. Sites, their tracking code and the data they collected stay as they are; see UPGRADING.md.
+A new interface, more second factors, single sign-on and a REST API. Sites, their tracking code and the data they collected stay as they are; see UPGRADING.md.
 
 Interface
 
@@ -947,16 +969,17 @@ Numbers are grouped in every language (2,701 — not 2701 — in Italian and Spa
 
 Added
 
+Second factors to choose from, in Settings → Security: the authenticator app (QR code, recovery codes) as before, passkeys — fingerprint, face or security key, signing in without the password and the code, and confirming the password — and codes by email, switched on with a first code to prove the mailbox. Whoever has the app and the email gets the app first and the email as the way in without the phone. Administrators can remove the second factors of somebody who lost them, from Users, where each person's factors are shown. Fortify 1.44 with laravel/passkeys; PASSKEYS_USER_HANDLE_SECRET optional.
 Single sign-on with any OpenID Connect provider, from Settings → Single sign-on or the environment (SSO_OIDC_*): presets for Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and Checkin; Authorization Code with PKCE and verified ID tokens; accounts created at the first sign-in if you want, limited to email domains, with a role read from a groups claim; single sign-on only for everyone but administrators; sign-out at the provider.
 REST API under /api/v1, with personal tokens (Laravel Sanctum) that carry only the permissions they are given — stats:read, sites:write, exports:write, users:read, users:write — and an expiry: sites, summary, time series, 21 breakdowns, countries, events, real time, filter values, goals, Excel exports and users. Described with OpenAPI 3.1 at /api/v1/openapi.json; API_RATE_LIMIT requests a minute per token.
 The docs site indiestats.web.ap.it, built from this README by tools/docs-site, with screenshots of the real screens, clips over them and a recording.
-Tests for the REST API, the API tokens page, single sign-on against a fake OpenID Connect provider, the error pages and the translations of the React interface.
+Tests for the REST API, the API tokens page, single sign-on against a fake OpenID Connect provider, passkeys and codes by email, the error pages and the translations of the React interface.
 
 Changed
 
 Every translation key is now its English text, in PHP and in React; the five catalogs were rebuilt and hold only texts in use.
 The UTM tab is called Campaigns and the Visitor tab Visitors.
-New dependencies: laravel/sanctum, inertiajs/inertia-laravel and firebase/php-jwt; React, Radix UI, Recharts and Tailwind CSS on the interface side. Bootstrap, jQuery, DataTables, Tom Select, Chart.js and Font Awesome are gone.
+New dependencies: laravel/sanctum, inertiajs/inertia-laravel and firebase/php-jwt, and laravel/fortify 1.44 with laravel/passkeys; React, Radix UI, Recharts, Tailwind CSS and @laravel/passkeys on the interface side. Bootstrap, jQuery, DataTables, Tom Select, Chart.js and Font Awesome are gone.
 
 1.0.1 — 2026-10-15
 

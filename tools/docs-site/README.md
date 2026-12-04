@@ -51,7 +51,10 @@ php build.php
 addresses on the screens — the tracking code, the callback of single sign-on, the base of the API — read like a real
 installation's. Sign in (`--email`, `--password`) as an administrator whose language is English. The pictures in the
 repository come from the demo plus a few records made by hand: two API tokens (*Weekly report script*, *Data warehouse
-sync*) and a Keycloak provider (*Company login*); the Updates page was taken with `APP_ENV=production` after a check.
+sync*), a Keycloak provider (*Company login*), a passkey of the administrator (*MacBook Pro*, made with Chrome's virtual
+authenticator) and a second factor for two of the team; the Updates page was taken with `APP_ENV=production` after a
+check. Chrome treats the demo address as a secure context (`--unsafely-treat-insecure-origin-as-secure`), so the pages
+show their passkey buttons.
 
 A clip is a list of shots in `clips.php`. `cam` is `[scale, focus x, focus y]` and `cur` is `[x, y]`, fractions of the
 screenshot: when a picture is taken again and its layout moved, check the clips that use it against `boxes.json`.
