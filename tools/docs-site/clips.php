@@ -76,7 +76,7 @@ return [
         'title' => 'One account, every door',
         'sub' => 'Single sign-on with roles, and an audit log',
         'shots' => [
-            ['img' => 'login', 'cam' => [1.6, .5, .38], 'cur' => [.5, .374], 'click' => true, 'cap' => 'Continue with Checkin — or Entra ID, Google, Okta, Keycloak, any OpenID Connect provider.', 'ms' => 2800],
+            ['img' => 'login', 'cam' => [1.6, .25, .38], 'cur' => [.244, .377], 'click' => true, 'cap' => 'Continue with Checkin — or Entra ID, Google, Okta, Keycloak, any OpenID Connect provider.', 'ms' => 2800],
             ['img' => 'sso-provider', 'cam' => [1.5, .8, .32], 'cur' => [.78, .352], 'cap' => 'The roles claim of the provider chooses the role: admin → Administrator, member → Base user.', 'ms' => 3200],
             ['img' => 'sso-provider', 'cam' => [1.5, .8, .52], 'cur' => [.977, .497], 'click' => true, 'cap' => 'Follow the provider at every sign-in, or only when the account is created.', 'ms' => 2800],
             ['img' => 'audit', 'cam' => [1.25, .5, .45], 'cur' => [.39, .862], 'cap' => 'The audit log: who signed in, who tried, and who changed what.', 'ms' => 3000],

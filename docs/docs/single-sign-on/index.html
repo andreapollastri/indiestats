@@ -89,7 +89,10 @@
 <span class="k">SSO_OIDC_CLIENT_ID</span>=
 <span class="k">SSO_OIDC_CLIENT_SECRET</span>=
 <span class="k">SSO_OIDC_CREATE_USERS</span>=false
-<span class="k">SSO_OIDC_ALLOWED_DOMAINS</span>=example.com</code></pre></div>
+<span class="k">SSO_OIDC_ALLOWED_DOMAINS</span>=example.com
+<span class="k">SSO_OIDC_ROLE_CLAIM</span>=roles
+<span class="k">SSO_OIDC_ROLE_MAP</span>=&quot;admin=admin,member=base&quot;
+<span class="k">SSO_OIDC_SYNC_ROLES</span>=true</code></pre></div>
 <p>Providers must be reached over HTTPS. Plain HTTP is accepted for a provider on the same machine, or everywhere with <code>SSO_ALLOW_INSECURE_HTTP=true</code> — for development only.</p>    </article>
     <nav class="pager" aria-label="Next and previous">
       <a class="prev" href="/docs/sign-in-security/"><small>← Previous</small>Sign-in and security</a>      <a class="next" href="/docs/audit-log/"><small>Next →</small>Audit log</a>    </nav>
