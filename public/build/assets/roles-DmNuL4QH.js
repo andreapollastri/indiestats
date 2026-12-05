@@ -1,0 +1,1 @@
+import{y as e}from"./app-OvgnuDY3.js";function t(t){return e(t===`admin`?`Administrator`:`Base user`)}export{t};

@@ -28,6 +28,7 @@ $map = [
     'Users & Roles' => ['/docs/users-roles/', 'Users and roles', null],
     'Sign-in & Security' => ['/docs/sign-in-security/', 'Sign-in and security', null],
     'Single Sign-On' => ['/docs/single-sign-on/', 'Single sign-on', 'Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.'],
+    'Audit Log' => ['/docs/audit-log/', 'Audit log', 'Who signed in, who tried, and who changed what — kept the way the GDPR asks.'],
     'REST API' => ['/docs/rest-api/', 'REST API', 'Versioned, described with OpenAPI, one token per integration.'],
     'Languages & Time Zones' => ['/docs/languages-time-zones/', 'Languages and time zones', null],
     'Configuration' => ['/docs/configuration/', 'Configuration', 'Every setting of <code>.env</code>, in one table.'],

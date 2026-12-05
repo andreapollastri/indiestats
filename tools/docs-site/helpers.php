@@ -9,7 +9,7 @@ function nav_sections(): array
         'Start' => ['/docs/', '/docs/requirements/', '/docs/installation/', '/docs/demo/'],
         'Tracking' => ['/docs/tracking/', '/docs/events-goals/', '/docs/what-is-collected/'],
         'Analytics' => ['/docs/statistics/', '/docs/filters/', '/docs/exports/'],
-        'People and security' => ['/docs/users-roles/', '/docs/sign-in-security/', '/docs/single-sign-on/'],
+        'People and security' => ['/docs/users-roles/', '/docs/sign-in-security/', '/docs/single-sign-on/', '/docs/audit-log/'],
         'Developers' => ['/docs/rest-api/', '/docs/public-endpoints/', '/docs/development/'],
         'Run' => ['/docs/configuration/', '/docs/geolocation/', '/docs/languages-time-zones/', '/docs/scheduler-queue-backups/', '/docs/updates/', '/docs/production/', '/docs/cipi/', '/docs/troubleshooting/'],
         'Version 2' => ['/docs/upgrading/', '/docs/changelog/'],

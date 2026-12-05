@@ -1,4 +1,6 @@
 <?php
+
+require_once dirname(__DIR__).'/family.php';
 /** @var array $page */
 $page = $GLOBALS['page'];
 $path = $page['path'];
@@ -146,6 +148,7 @@ $ld = [
 
 <footer class="site-footer">
   <div class="wrap">
+    <?= family_band('indiestats') ?>
     <div class="footer-grid">
       <div>
         <a class="brand" href="/"><?= logo() ?><span>IndieStats</span></a>
@@ -154,7 +157,6 @@ $ld = [
       <div><h4>Start</h4><ul><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/demo/">Try the demo</a></li><li><a href="/docs/upgrading/">Upgrading to 2</a></li><li><a href="/docs/changelog/">What’s new</a></li></ul></div>
       <div><h4>Docs</h4><ul><li><a href="/docs/tracking/">Tracking</a></li><li><a href="/docs/statistics/">Statistics</a></li><li><a href="/docs/single-sign-on/">Single sign-on</a></li><li><a href="/docs/rest-api/">REST API</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="<?= REPO ?>">GitHub</a></li><li><a href="<?= REPO ?>/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="<?= REPO ?>/releases">Releases</a></li><li><a href="<?= REPO ?>/issues">Issues</a></li></ul></div>
-      <div><h4>Family</h4><ul><li><a href="https://larapilot.web.ap.it/">Larapilot</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li><li><a href="https://newsletter.web.ap.it/">Newsletter</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li></ul></div>
     </div>
     <div class="footer-bottom"><span>© <?= date('Y') ?> Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
   </div>

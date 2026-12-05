@@ -25,6 +25,7 @@ Privacy-friendly web analytics you host yourself, built with Laravel. One instal
 - [Users & Roles](#users--roles)
 - [Sign-in & Security](#sign-in--security)
 - [Single Sign-On](#single-sign-on)
+- [Audit Log](#audit-log)
 - [REST API](#rest-api)
 - [Languages & Time Zones](#languages--time-zones)
 - [Configuration](#configuration)
@@ -323,7 +324,20 @@ Lost the phone or the mailbox? An administrator chooses **Remove the second fact
 
 1. **Add a provider** and register its **callback address** at the provider: `https://your-indiestats/auth/sso/{name}/callback`.
 2. Paste the client ID and secret. **Test the connection** reads the provider's configuration without signing anybody in.
-3. Decide who gets in: only people who already have an account, or everyone the provider vouches for — optionally only from some email domains — as base users or with a role read from a groups claim.
+3. Decide who gets in: only people who already have an account, or everyone the provider vouches for — optionally only from some email domains — as base users or with a role read from a groups claim (below).
+
+### Roles from the provider
+
+IndieStats has two roles, **administrator** and **base user**. The provider can choose between them:
+
+- **Claim that carries groups or roles** — the name of the claim in the ID token: `roles` with [Checkin](https://checkin.web.ap.it/), `groups` with Entra ID, Okta, Keycloak, Authentik and Pocket ID; a nested claim with dots, like `realm_access.roles`. Ask for it in the scopes when the provider needs that (`roles` with Checkin, `groups` with Okta).
+- **Rules** — *value → role*, in order: the first value found in the claim wins, so put `admin` (or `analytics-admins`) before the others.
+- **Role of new accounts** — what a new account gets when no rule matches (base user unless you say otherwise).
+- **Follow the provider at every sign-in** — off, the rules apply only when the account is created and the role is then yours to change in **Users**; on, each sign-in applies them again, except when no rule matches (the role stays) and to the last administrator (never demoted).
+
+![Single sign-on: a Checkin provider, the roles claim and its rules](docs/img/shots/sso-provider-1080.webp)
+
+With Checkin, give each person their roles in the application there (*Applications → IndieStats → Roles*, for example `admin`) or default roles to everyone (`member`), and map them here: `admin → Administrator`, `member → Base user`. The sites a base user sees are still assigned in **Users**.
 
 Sign-in uses the Authorization Code flow with PKCE, and ID tokens are verified against the provider's published keys. An account is found by its email only when the provider says the address is verified (or when you trust its addresses), and by the provider's subject from then on. The provider answers for the second factor unless you ask for IndieStats' own too, and signing out of IndieStats can sign out of the provider as well. The last administrator is never demoted by a groups claim.
 
@@ -343,6 +357,21 @@ SSO_OIDC_ALLOWED_DOMAINS=example.com
 ```
 
 Providers must be reached over HTTPS. Plain HTTP is accepted for a provider on the same machine, or everywhere with `SSO_ALLOW_INSECURE_HTTP=true` — for development only.
+
+---
+
+## Audit Log
+
+**Audit log** (administrators) answers *who signed in, who tried, and who changed what*: sign-ins and sign-outs, failed attempts and lockouts, second factors switched on and off, passkeys added, single sign-on (sign-ins, linked accounts, roles changed by the provider, refused attempts), and every change to users, sites, goals, single sign-on providers, geolocation and updates — with the person who did it, the address and the browser. Filter by kind, event, person, address and dates, open an entry for its details, and **Export CSV** what the filters show (the export is logged too).
+
+![The audit log: sign-ins, a lockout, single sign-on and the changes of the administrators](docs/img/shots/audit-1080.webp)
+
+It is built to be kept under the GDPR:
+
+- **Retention** — entries older than `AUDIT_RETENTION_DAYS` (365) are deleted every night by the scheduler (`model:prune`).
+- **Shortened addresses** — `AUDIT_MASK_IP=true` keeps only the network (IPv4 /24, IPv6 /48); `AUDIT_STORE_USER_AGENT=false` keeps no browser.
+- **No secrets** — passwords, tokens, client secrets, recovery codes and codes by email never reach an entry.
+- **Erasure** — deleting a user replaces their name and email with a pseudonym (`Deleted account #…`), and their address and browser with nothing, in every entry about them and in the failed attempts typed with their address: what happened stays, who it was does not.
 
 ---
 

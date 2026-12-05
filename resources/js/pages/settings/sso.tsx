@@ -216,7 +216,7 @@ function ProviderSheet({ provider, presets, roles, onClose }: { provider: Provid
                             />
                             <div className="grid items-start gap-5 sm:grid-cols-2">
                                 <Field label={t('Role of new accounts')} htmlFor="sso-default-role" error={errors.default_role}>
-                                    <Select value={form.data.default_role || NO_ROLE} onValueChange={(value) => form.setData('default_role', value === NO_ROLE ? '' : value)}>
+                                    <Select value={form.data.default_role && form.data.default_role !== 'base' ? form.data.default_role : NO_ROLE} onValueChange={(value) => form.setData('default_role', value === NO_ROLE ? '' : value)}>
                                         <SelectTrigger id="sso-default-role" className="w-full">
                                             <SelectValue />
                                         </SelectTrigger>
