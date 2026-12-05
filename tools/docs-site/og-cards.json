@@ -90,6 +90,12 @@
         "path": "/docs/single-sign-on/"
     },
     {
+        "slug": "audit-log",
+        "title": "Audit log",
+        "kicker": "Docs · People and security",
+        "path": "/docs/audit-log/"
+    },
+    {
         "slug": "rest-api",
         "title": "REST API",
         "kicker": "Docs · Developers",

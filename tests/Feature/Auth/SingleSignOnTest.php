@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Enums\UserRole;
 use App\Mail\SignInCode;
 use App\Models\AppSetting;
+use App\Models\AuditLog;
 use App\Models\SsoIdentity;
 use App\Models\SsoProvider;
 use App\Models\User;
@@ -12,12 +13,10 @@ use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
-use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\Support\FakeIdentityProvider;
@@ -38,7 +37,6 @@ class SingleSignOnTest extends TestCase
         parent::setUp();
 
         $this->idp = FakeIdentityProvider::start();
-        Log::spy();
     }
 
     private function provider(array $attributes = []): SsoProvider
@@ -66,7 +64,10 @@ class SingleSignOnTest extends TestCase
 
     private function assertLoggedFailure(string $reason): void
     {
-        Log::shouldHaveReceived('warning')->with('sso.failed', Mockery::on(fn (array $context): bool => $context['reason'] === $reason));
+        $this->assertTrue(
+            AuditLog::query()->where('event', 'auth.sso-failed')->get()->contains(fn (AuditLog $entry): bool => ($entry->properties['reason'] ?? null) === $reason),
+            "No audit entry for the refused sign-in ({$reason}).",
+        );
     }
 
     public function test_the_sign_in_page_offers_the_enabled_providers(): void
@@ -124,8 +125,10 @@ class SingleSignOnTest extends TestCase
         $this->assertSame('provider-secret', $this->idp->tokenRequests[0]['client_secret']);
         $this->assertSame($provider->callbackUrl(), $this->idp->tokenRequests[0]['redirect_uri']);
 
-        Log::shouldHaveReceived('info')->with('sso.linked', Mockery::any());
-        Log::shouldHaveReceived('info')->with('sso.login', ['provider' => 'acme', 'user' => $user->id]);
+        $this->assertSame(1, AuditLog::query()->where('event', 'auth.sso-linked')->where('subject_id', (string) $user->id)->count());
+        $login = AuditLog::query()->where('event', 'auth.sso-login')->sole();
+        $this->assertSame('acme', $login->properties['provider']);
+        $this->assertSame((string) $user->id, $login->actor_id);
     }
 
     public function test_later_sign_ins_follow_the_subject_not_the_email(): void
@@ -558,9 +561,14 @@ class SingleSignOnTest extends TestCase
             'create_users' => true,
             'allowed_domains' => 'example.com, example.org',
             'default_role' => 'admin',
+            'role_claim' => 'roles',
+            'role_map' => 'analysts=base, owners=admin, nonsense=superuser',
+            'sync_roles' => true,
         ]]);
 
         $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('providers.0.slug', 'company')->where('providers.0.name', 'Company login'));
+        $this->assertSame([['value' => 'analysts', 'role' => 'base'], ['value' => 'owners', 'role' => 'admin']], SsoProvider::fromEnvironment()->role_map);
+        $this->assertSame(['roles', true], [SsoProvider::fromEnvironment()->role_claim, SsoProvider::fromEnvironment()->sync_roles]);
 
         $this->signInThrough(SsoProvider::fromEnvironment())->assertRedirect(route('dashboard'));
 

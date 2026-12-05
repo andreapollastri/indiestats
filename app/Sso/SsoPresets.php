@@ -4,7 +4,7 @@ namespace App\Sso;
 
 /**
  * Starting points for well-known providers. A preset only pre-fills the form: every provider is
- * plain OpenID Connect underneath.
+ * plain OpenID Connect underneath. The list is the same in every application of the family.
  */
 final class SsoPresets
 {
@@ -14,6 +14,8 @@ final class SsoPresets
     public static function all(): array
     {
         return [
+            // Checkin (checkin.web.ap.it) sends the role of the person in this application in `roles`.
+            self::preset('checkin', 'Checkin', 'https://{host}', roleClaim: 'roles', scopes: 'openid profile email roles'),
             self::preset('entra', 'Microsoft Entra ID', 'https://login.microsoftonline.com/{tenant-id}/v2.0', roleClaim: 'groups'),
             self::preset('google', 'Google', 'https://accounts.google.com'),
             self::preset('okta', 'Okta', 'https://{your-domain}.okta.com', roleClaim: 'groups'),
@@ -21,7 +23,6 @@ final class SsoPresets
             self::preset('authentik', 'Authentik', 'https://{host}/application/o/{application}/', roleClaim: 'groups'),
             self::preset('pocket-id', 'Pocket ID', 'https://{host}', roleClaim: 'groups'),
             self::preset('zitadel', 'Zitadel', 'https://{instance}.zitadel.cloud'),
-            self::preset('checkin', 'Checkin', 'https://{host}'),
             self::preset('custom', 'OpenID Connect', ''),
         ];
     }
@@ -37,13 +38,13 @@ final class SsoPresets
     /**
      * @return array{id: string, name: string, issuer: string, scopes: string, email_claim: string, trust_email: bool, role_claim: ?string}
      */
-    private static function preset(string $id, string $name, string $issuer, ?string $roleClaim = null): array
+    private static function preset(string $id, string $name, string $issuer, ?string $roleClaim = null, string $scopes = 'openid profile email'): array
     {
         return [
             'id' => $id,
             'name' => $name,
             'issuer' => $issuer,
-            'scopes' => 'openid profile email',
+            'scopes' => $scopes,
             'email_claim' => 'email',
             'trust_email' => false,
             'role_claim' => $roleClaim,

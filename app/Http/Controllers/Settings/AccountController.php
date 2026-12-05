@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Audit\Audit;
 use App\Http\Controllers\Controller;
 use App\Models\SsoIdentity;
 use App\Models\SsoProvider;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,7 +34,7 @@ class AccountController extends Controller
 
         $identity->delete();
 
-        Log::info('sso.unlinked', ['provider' => $identity->provider, 'user' => $request->user()->id]);
+        Audit::access('auth.sso-unlinked', $request->user(), ['provider' => $identity->provider]);
 
         return back()->with('success', __('Sign-in removed.'));
     }

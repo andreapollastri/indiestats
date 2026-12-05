@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Audit\Audit;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
@@ -11,7 +12,6 @@ use App\Models\SsoIdentity;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -183,7 +183,7 @@ class UserController extends Controller
         abort_if($user->is($request->user()), 422, __('Use Settings → Security for your own account.'));
 
         $passkeys = $user->removeSecondFactors();
-        Log::info('users.second-factor-reset', ['user' => $user->id, 'by' => $request->user()->id, 'passkeys_removed' => $passkeys]);
+        Audit::action('users.second-factor-reset', $user, ['passkeys_removed' => $passkeys]);
 
         return back()->with('success', __('Second factor removed: :name now signs in with the password alone.', ['name' => $user->name]));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Audit\Audit;
 use App\Http\Controllers\Controller;
 use App\Updates\UpdateFailed;
 use App\Updates\Updater;
@@ -91,6 +92,7 @@ class UpdateController extends Controller
         }
 
         $this->updater->request($request->boolean('force'), $request->user()->email);
+        Audit::action('updates.requested', null, ['force' => $request->boolean('force')]);
 
         return back()->with('success', __('The update starts within a minute.'));
     }
@@ -99,6 +101,7 @@ class UpdateController extends Controller
     {
         $data = $request->validate(['channel' => ['required', 'in:stable,beta']]);
         $this->updater->setChannel($data['channel']);
+        Audit::action('updates.channel-changed', null, ['channel' => $this->updater->channel()]);
 
         return back()->with('success', $data['channel'] === 'beta'
             ? __(':app now follows the main branch.', ['app' => config('app.name')])
@@ -108,6 +111,7 @@ class UpdateController extends Controller
     public function automatic(Request $request): RedirectResponse
     {
         $this->updater->setAutomatic($request->boolean('auto'));
+        Audit::action('updates.automatic-changed', null, ['automatic' => $this->updater->automatic()]);
 
         return back()->with('success', $this->updater->automatic()
             ? __('Automatic updates are on.')

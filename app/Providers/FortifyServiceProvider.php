@@ -8,6 +8,7 @@ use App\Http\Responses\LogoutResponse;
 use App\Models\SsoProvider;
 use App\Models\User;
 use App\Sso\SsoSession;
+use App\Support\SecondFactor;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -108,9 +109,15 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         // Whoever also switched on codes by email can ask for one when the app is not at hand.
-        Fortify::twoFactorChallengeView(fn (Request $request) => Inertia::render('auth/two-factor-challenge', [
-            'emailCodes' => (bool) User::query()->find($request->session()->get('login.id'))?->usesEmailCodes(),
-        ]));
+        Fortify::twoFactorChallengeView(function (Request $request) {
+            $methods = ($user = User::query()->find($request->session()->get('login.id'))) === null ? [] : SecondFactor::methods($user);
+
+            return Inertia::render('auth/two-factor-challenge', [
+                'authenticatorApp' => in_array(SecondFactor::APP, $methods, true),
+                'passkeys' => in_array(SecondFactor::PASSKEY, $methods, true),
+                'emailCodes' => in_array(SecondFactor::EMAIL, $methods, true),
+            ]);
+        });
 
         Fortify::confirmPasswordView(fn (Request $request) => Inertia::render('auth/confirm-password', [
             'provider' => ($session = SsoSession::of($request, $request->user())) === null ? null : [

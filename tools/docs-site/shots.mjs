@@ -123,6 +123,7 @@ const screens = {
     'api-tokens': ['/settings/api-tokens', (p) => ({ create: button(p, /New token/), usage: text(p, 'Using the API') }), { themes: true }],
     geoip: ['/settings/geoip', () => ({}), {}],
     sso: ['/settings/sso', (p) => ({ add: button(p, /Add a provider/) }), {}],
+    audit: ['/audit-log', (p) => ({ export: p.getByText(/Export/).first() }), { themes: true }],
     updates: ['/updates', () => ({}), {}],
 };
 
@@ -174,6 +175,18 @@ if (wanted('site-create')) {
     await page.getByLabel(/Allowed domains/).fill('harbourbakery.example, shop.harbourbakery.example');
     await page.waitForTimeout(300);
     await shot(page, 'site-create', { name: page.getByLabel('Name'), domains: page.getByLabel(/Allowed domains/) });
+    await page.keyboard.press('Escape');
+}
+
+// Single sign-on: a provider open, with the claim that chooses the role and its rules.
+if (wanted('sso-provider')) {
+    await page.goto(`${base}/settings/sso`, { waitUntil: 'networkidle' });
+    await button(page, 'Actions').first().click();
+    await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
+    await page.waitForTimeout(600);
+    await page.getByText('Claim that carries groups or roles').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(300);
+    await shot(page, 'sso-provider', { claim: page.getByText('Claim that carries groups or roles'), rules: page.getByRole('button', { name: /Add a rule/ }) });
     await page.keyboard.press('Escape');
 }
 

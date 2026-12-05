@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Audit\Audit;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\EmailCodes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,7 +42,7 @@ class EmailCodeController extends Controller
         $data = $request->validate(['code' => ['required', 'string', 'max:12']]);
 
         if (! $codes->check($user, $request->session(), 'login', $data['code'])) {
-            Log::notice('auth.email-code-failed', ['user' => $user->id]);
+            Audit::access('auth.two-factor-failed', $user, ['method' => 'email']);
 
             // After the last attempt, or once it expired, the code is gone: back to the password.
             if (! $codes->isPending($request->session(), 'login')) {

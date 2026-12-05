@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Audit\AccessEventSubscriber;
 use App\Models\SiteExport;
 use App\Models\User;
 use App\Policies\SiteExportPolicy;
@@ -60,6 +61,9 @@ class AppServiceProvider extends ServiceProvider
 
         // People who came through a provider set up for it are signed out there too.
         Event::listen(Logout::class, EndProviderSession::class);
+
+        // Sign-ins, failed attempts and every change to the ways of getting in: the audit log.
+        Event::subscribe(AccessEventSubscriber::class);
 
         $this->configureDefaults();
     }

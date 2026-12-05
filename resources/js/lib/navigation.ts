@@ -1,4 +1,4 @@
-import { Globe, KeyRound, LayoutDashboard, MapPinned, RefreshCw, Settings, Fingerprint, Users } from 'lucide-react';
+import { Fingerprint, Globe, KeyRound, LayoutDashboard, MapPinned, RefreshCw, ScrollText, Settings, Users } from 'lucide-react';
 import { msg } from '@/lib/i18n';
 import type { NavItem } from '@/types';
 
@@ -16,6 +16,7 @@ export const navigation: Array<{ label: string; items: NavItem[] }> = [
             { title: msg('Users'), href: '/users', icon: Users, admin: true },
             { title: msg('Geolocation'), href: '/settings/geoip', icon: MapPinned, admin: true },
             { title: msg('Single sign-on'), href: '/settings/sso', icon: Fingerprint, admin: true },
+            { title: msg('Audit log'), href: '/audit-log', icon: ScrollText, admin: true },
             { title: msg('Updates'), href: '/updates', icon: RefreshCw, admin: true },
         ],
     },
