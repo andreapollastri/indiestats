@@ -561,9 +561,14 @@ class SingleSignOnTest extends TestCase
             'create_users' => true,
             'allowed_domains' => 'example.com, example.org',
             'default_role' => 'admin',
+            'role_claim' => 'roles',
+            'role_map' => 'analysts=base, owners=admin, nonsense=superuser',
+            'sync_roles' => true,
         ]]);
 
         $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('providers.0.slug', 'company')->where('providers.0.name', 'Company login'));
+        $this->assertSame([['value' => 'analysts', 'role' => 'base'], ['value' => 'owners', 'role' => 'admin']], SsoProvider::fromEnvironment()->role_map);
+        $this->assertSame(['roles', true], [SsoProvider::fromEnvironment()->role_claim, SsoProvider::fromEnvironment()->sync_roles]);
 
         $this->signInThrough(SsoProvider::fromEnvironment())->assertRedirect(route('dashboard'));
 

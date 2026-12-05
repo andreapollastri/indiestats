@@ -99,6 +99,15 @@ class SsoProvider extends Model
 
         $role = UserRole::tryFrom((string) ($config['default_role'] ?? ''));
 
+        // `SSO_OIDC_ROLE_MAP`: "provider-value=role, other-value=other-role" (admin or base).
+        $roleMap = [];
+        foreach (explode(',', (string) ($config['role_map'] ?? '')) as $rule) {
+            [$value, $mapped] = array_map(trim(...), explode('=', $rule, 2) + [1 => '']);
+            if ($value !== '' && UserRole::tryFrom($mapped) !== null) {
+                $roleMap[] = ['value' => $value, 'role' => $mapped];
+            }
+        }
+
         $provider = new self;
         $provider->forceFill([
             'slug' => Str::slug((string) ($config['slug'] ?? '')) ?: 'sso',
@@ -113,6 +122,9 @@ class SsoProvider extends Model
             'create_users' => (bool) ($config['create_users'] ?? false),
             'allowed_domains' => $domains === [] ? null : $domains,
             'default_role' => $role?->value,
+            'role_claim' => ($config['role_claim'] ?? null) ?: null,
+            'role_map' => $roleMap === [] ? null : $roleMap,
+            'sync_roles' => (bool) ($config['sync_roles'] ?? false),
             'requires_second_factor' => (bool) ($config['requires_second_factor'] ?? false),
             'logout_at_provider' => (bool) ($config['logout_at_provider'] ?? false),
         ]);

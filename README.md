@@ -354,6 +354,9 @@ SSO_OIDC_CLIENT_ID=
 SSO_OIDC_CLIENT_SECRET=
 SSO_OIDC_CREATE_USERS=false
 SSO_OIDC_ALLOWED_DOMAINS=example.com
+SSO_OIDC_ROLE_CLAIM=roles
+SSO_OIDC_ROLE_MAP="admin=admin,member=base"
+SSO_OIDC_SYNC_ROLES=true
 ```
 
 Providers must be reached over HTTPS. Plain HTTP is accepted for a provider on the same machine, or everywhere with `SSO_ALLOW_INSECURE_HTTP=true` — for development only.

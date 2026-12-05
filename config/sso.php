@@ -26,6 +26,11 @@ return [
         'create_users' => (bool) env('SSO_OIDC_CREATE_USERS', false),
         'allowed_domains' => env('SSO_OIDC_ALLOWED_DOMAINS'),
         'default_role' => env('SSO_OIDC_DEFAULT_ROLE'),
+        // The claim that carries roles or groups (dots reach inside objects: `realm_access.roles`), and
+        // how its values become roles here: "provider-value=role, other-value=other-role".
+        'role_claim' => env('SSO_OIDC_ROLE_CLAIM'),
+        'role_map' => env('SSO_OIDC_ROLE_MAP'),
+        'sync_roles' => (bool) env('SSO_OIDC_SYNC_ROLES', false),
         'requires_second_factor' => (bool) env('SSO_OIDC_REQUIRES_SECOND_FACTOR', false),
         'logout_at_provider' => (bool) env('SSO_OIDC_LOGOUT_AT_PROVIDER', false),
     ],
