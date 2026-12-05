@@ -1,4 +1,4 @@
-# IndieStats 2.0.1 — the documentation
+# IndieStats 2.1.0 — the documentation
 
 Source: https://indiestats.web.ap.it/
 
@@ -8,7 +8,7 @@ URL: https://indiestats.web.ap.it/
 
 IndieStats is open-source, self-hosted web analytics built with Laravel: many sites, real time, 21 filters, events and goals, Excel exports, single sign-on and a REST API — no cookies, no third parties.
 
-v2.0.1A new interface, single sign-on and a REST API
+v2.1.0A new interface, single sign-on and a REST API
  Know your visitors.Not who they are.
 
  IndieStats is web analytics you host yourself: every site you run in one place, pageviews and sources, campaigns and countries, events and goals, in real time and over any period. No cookies, no third parties — a Laravel app on your server, open source, yours.
@@ -979,6 +979,27 @@ URL: https://indiestats.web.ap.it/docs/changelog/
 Every release, newest first.
 
 Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
+
+2.1.0 — 2026-12-05
+
+Passkeys as a second factor, an audit log, roles from the provider in .env, and the sign-in page every product of the family shares. One new migration.
+
+Added
+
+Passkeys as a second factor. After the password, a passkey or security key of the same account counts too, beside the authenticator app (and its recovery codes) and codes by email.
+Audit log for administrators: sign-ins, failures, lockouts, second factors, single sign-on and the changes people make, with filters and CSV export.
+GDPR: entries are kept AUDIT_RETENTION_DAYS (365) and pruned every night, addresses can be shortened (AUDIT_MASK_IP), no secrets are written, and deleted accounts keep their history under a pseudonym.
+Roles from the provider in the environment: SSO_OIDC_ROLE_CLAIM, SSO_OIDC_ROLE_MAP (value=role,…, admin or base) and SSO_OIDC_SYNC_ROLES, for the provider described in .env, like the one set up in the interface.
+Single sign-on: a Checkin preset (with its roles claim), Zitadel, role claims nested in objects, and its events in the audit log.
+
+Changed
+
+The sign-in page of the family. The sign-in, the second factor, the code by email, the password reset and the confirmation share one full-screen layout with the other products: the form on one side and, from 1024px, a dark panel in IndieStats' teal with the motto Visits, not visitors. It fits the window at any size — a 13" laptop included — and keeps still when the system asks for reduced motion. In every language of the interface.
+The default role of a provider shows Base user when it is set to base explicitly.
+
+Docs
+
+Single sign-on: how the roles claim and its rules choose administrators and base users, with Checkin as the example; a page for the audit log and its GDPR rules; new screenshots and a new clip in the tour; the family of products in the footer.
 
 2.0.1 — 2026-12-04
 
