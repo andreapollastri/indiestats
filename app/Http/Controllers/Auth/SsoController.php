@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Audit\Audit;
 use App\Http\Controllers\Controller;
 use App\Models\SsoProvider;
 use App\Models\User;
@@ -13,7 +14,6 @@ use App\Support\EmailCodes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -126,14 +126,12 @@ class SsoController extends Controller
         // Coming back from the provider is a fresh proof of identity, like typing the password.
         $session->put('auth.password_confirmed_at', now()->getTimestamp());
 
-        Log::info('sso.login', ['provider' => $provider->slug, 'user' => $user->id]);
-
         return redirect()->intended(route('dashboard'));
     }
 
     private function fail(Request $request, SsoProvider $provider, SsoException $exception): RedirectResponse
     {
-        Log::warning('sso.failed', ['provider' => $provider->slug, 'reason' => $exception->reason]);
+        Audit::access('auth.sso-failed', null, ['provider' => $provider->slug, 'reason' => $exception->reason]);
 
         $target = $request->user() === null ? route('login') : url()->previous(route('dashboard'));
 

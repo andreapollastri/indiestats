@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Audit\Audit;
+use App\Audit\Audited;
 use App\Enums\UserRole;
 use App\Support\UserPreferences;
 use Database\Factories\UserFactory;
@@ -24,6 +26,8 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
+    use Audited;
+
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
@@ -31,6 +35,12 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
      *
      * @return array<string, string>
      */
+    protected static function booted(): void
+    {
+        // What the account did stays in the audit log; who it was does not (GDPR, art. 17).
+        static::deleted(fn (User $user) => Audit::forget($user));
+    }
+
     protected function casts(): array
     {
         return [
@@ -145,5 +155,13 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
         }
 
         return 'en';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function auditExcept(): array
+    {
+        return ['last_login_at', 'two_factor_confirmed_at', 'email_two_factor_at'];
     }
 }

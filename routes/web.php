@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\UpdateController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\EmailCodeController;
+use App\Http\Controllers\Auth\PasskeyChallengeController;
 use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\CollectController;
 use App\Http\Controllers\DashboardController;
@@ -31,6 +33,12 @@ Route::middleware(['guest', 'throttle:20,1'])->group(function (): void {
     Route::get('/email-code', [EmailCodeController::class, 'show'])->name('email-code.show');
     Route::post('/email-code', [EmailCodeController::class, 'store'])->name('email-code.store');
     Route::post('/email-code/resend', [EmailCodeController::class, 'resend'])->name('email-code.resend');
+});
+
+// A passkey or a security key of the same account as the second factor, after the password.
+Route::middleware(['guest', 'throttle:two-factor'])->group(function (): void {
+    Route::get('/two-factor-challenge/passkey/options', [PasskeyChallengeController::class, 'options'])->name('two-factor.passkey.options');
+    Route::post('/two-factor-challenge/passkey', [PasskeyChallengeController::class, 'store'])->name('two-factor.passkey');
 });
 
 // Where password managers find how to add and manage the passkeys of IndieStats.
@@ -71,6 +79,10 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::post('updates', [UpdateController::class, 'update'])->name('updates.update');
     Route::put('updates/channel', [UpdateController::class, 'channel'])->name('updates.channel');
     Route::put('updates/automatic', [UpdateController::class, 'automatic'])->name('updates.automatic');
+
+    // Who signed in, who tried, and who changed what.
+    Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit.index');
+    Route::get('audit-log/export', [AuditLogController::class, 'export'])->middleware('throttle:12,1')->name('audit.export');
 });
 
 Route::middleware(['auth'])->group(function (): void {

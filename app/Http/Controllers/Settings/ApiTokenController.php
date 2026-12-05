@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Api\TokenAbility;
+use App\Audit\Audit;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -52,7 +52,7 @@ class ApiTokenController extends Controller
         $expiresAt = isset($data['expires_in_days']) ? now()->addDays((int) $data['expires_in_days']) : null;
         $token = $request->user()->createToken($data['name'], array_values(array_unique($data['abilities'])), $expiresAt);
 
-        Log::info('api.token-created', ['user' => $request->user()->id, 'token' => $token->accessToken->id, 'abilities' => $data['abilities']]);
+        Audit::action('api-tokens.created', $request->user(), ['token' => $token->accessToken->name, 'abilities' => $data['abilities']]);
 
         // Shown once, on the next page load only.
         return back()->with('newToken', $token->plainTextToken)->with('success', __('Token created.'));
@@ -63,7 +63,7 @@ class ApiTokenController extends Controller
         $record = $request->user()->tokens()->whereKey($token)->firstOrFail();
         $record->delete();
 
-        Log::info('api.token-revoked', ['user' => $request->user()->id, 'token' => $token]);
+        Audit::action('api-tokens.revoked', $request->user(), ['token_id' => $token]);
 
         return back()->with('success', __('Token revoked.'));
     }

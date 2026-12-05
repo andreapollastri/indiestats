@@ -3,42 +3,22 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
-use App\Support\EmailCodes;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+use App\Support\SecondFactor;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
-use Laravel\Fortify\Fortify;
 
 /**
- * The step after the password. An authenticator app is asked for its code, as Fortify does; without
- * one, whoever switched on codes by email is sent a code and asked for it. Bound in place of
- * Fortify's own step.
+ * After the password, the second step for every account that has one: an authenticator app, a
+ * passkey or security key, or codes by email. Bound in place of Fortify's own step, which knows
+ * only the authenticator app.
  */
 class RedirectToSecondFactor extends RedirectIfTwoFactorAuthenticatable
 {
-    /**
-     * @param  Request  $request
-     * @param  callable  $next
-     * @return mixed
-     */
     public function handle($request, $next)
     {
         $user = $this->validateCredentials($request);
 
-        if ($user instanceof User && $user->hasEnabledTwoFactorAuthentication()) {
-            return $this->twoFactorChallengeResponse($request, $user);
-        }
-
-        if ($user instanceof User && $user->usesEmailCodes()) {
-            if (($problem = app(EmailCodes::class)->send($user, $request->session(), 'login')) !== null) {
-                throw ValidationException::withMessages([Fortify::username() => $problem]);
-            }
-
-            $request->session()->put(['login.id' => $user->getKey(), 'login.remember' => $request->boolean('remember')]);
-
-            return $request->wantsJson()
-                ? response()->json(['two_factor' => true, 'email_code' => true])
-                : redirect()->route('email-code.show');
+        if ($user instanceof User && ($response = SecondFactor::handOver($request, $user, $request->boolean('remember'))) !== null) {
+            return $response;
         }
 
         return $next($request);

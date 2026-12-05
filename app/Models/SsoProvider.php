@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Audit\Audited;
 use App\Enums\UserRole;
 use Database\Factories\SsoProviderFactory;
 use Illuminate\Database\Eloquent\Collection;
@@ -33,6 +34,8 @@ use Illuminate\Support\Str;
  */
 class SsoProvider extends Model
 {
+    use Audited;
+
     /** @use HasFactory<SsoProviderFactory> */
     use HasFactory;
 

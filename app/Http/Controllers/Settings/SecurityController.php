@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Audit\Audit;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Sso\SsoSession;
 use App\Support\EmailCodes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -72,7 +72,7 @@ class SecurityController extends Controller
         }
 
         $user->forceFill(['email_two_factor_at' => now()])->save();
-        Log::info('auth.email-codes-enabled', ['user' => $user->id]);
+        Audit::access('auth.two-factor-enabled', $user, ['method' => 'email']);
 
         return back()->with('success', __('Codes by email are on: you will be asked for one after your password.'));
     }
@@ -80,7 +80,7 @@ class SecurityController extends Controller
     public function disableEmailCodes(Request $request): RedirectResponse
     {
         $request->user()->forceFill(['email_two_factor_at' => null])->save();
-        Log::info('auth.email-codes-disabled', ['user' => $request->user()->id]);
+        Audit::access('auth.two-factor-disabled', $request->user(), ['method' => 'email']);
 
         return back()->with('success', __('Codes by email are off.'));
     }

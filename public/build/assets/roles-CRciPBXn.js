@@ -1,0 +1,1 @@
+import{y as e}from"./app-BRckC8xh.js";function t(t){return e(t===`admin`?`Administrator`:`Base user`)}export{t};

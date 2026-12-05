@@ -2,13 +2,13 @@
 
 namespace App\Sso;
 
+use App\Audit\Audit;
 use App\Enums\UserRole;
 use App\Models\SsoIdentity;
 use App\Models\SsoProvider;
 use App\Models\User;
 use App\Support\UserPreferences;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -60,7 +60,7 @@ final class SsoProvisioner
         $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
 
         if ($user !== null) {
-            Log::info('sso.linked', ['provider' => $provider->slug, 'user' => $user->id]);
+            Audit::access('auth.sso-linked', $user, ['provider' => $provider->slug]);
 
             return $user;
         }
@@ -83,7 +83,7 @@ final class SsoProvisioner
         $user->email_verified_at = now();
         $user->save();
 
-        Log::info('sso.user-created', ['provider' => $provider->slug, 'user' => $user->id, 'role' => $role->value]);
+        Audit::action('users.created-by-sso', $user, ['provider' => $provider->slug, 'role' => $role->value], $user);
 
         return $user;
     }
@@ -141,7 +141,7 @@ final class SsoProvisioner
             return null;
         }
 
-        $values = array_map(strval(...), array_filter((array) ($claims[$provider->role_claim] ?? []), is_scalar(...)));
+        $values = array_map(strval(...), array_filter((array) (array_key_exists($provider->role_claim, $claims) ? $claims[$provider->role_claim] : data_get($claims, $provider->role_claim, [])), is_scalar(...)));
 
         foreach ($provider->role_map as $rule) {
             if (in_array((string) ($rule['value'] ?? ''), $values, true)) {
@@ -181,6 +181,6 @@ final class SsoProvisioner
             $user->assignedSites()->sync([]);
         }
 
-        Log::info('sso.role-changed', ['provider' => $provider->slug, 'user' => $user->id, 'role' => $role->value]);
+        Audit::action('users.role-changed', $user, ['to' => $role->value, 'provider' => $provider->slug], $user);
     }
 }

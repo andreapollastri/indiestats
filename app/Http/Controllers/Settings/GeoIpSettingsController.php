@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
+use App\Audit\Audit;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\GeoIpSettingsUpdateRequest;
 use App\Models\AppSetting;
@@ -46,6 +47,7 @@ class GeoIpSettingsController extends Controller
         if ($request->boolean('clear_geoip_license_key')) {
             $settings->geoip_maxmind_license_key = null;
             $settings->save();
+            Audit::action('settings.geoip-license-removed');
 
             return back()->with('success', __('GeoIP license key removed.'));
         }
@@ -54,6 +56,7 @@ class GeoIpSettingsController extends Controller
         if (is_string($key) && $key !== '') {
             $settings->geoip_maxmind_license_key = $key;
             $settings->save();
+            Audit::action('settings.geoip-license-saved');
 
             return back()->with('success', __('GeoIP license key saved.'));
         }
@@ -76,6 +79,8 @@ class GeoIpSettingsController extends Controller
             return back()->with('error', __('GeoIP download failed: :message', ['message' => $e->getMessage()]));
         }
 
+        Audit::action('settings.geoip-database-downloaded');
+
         return back()->with('success', __('GeoIP database updated successfully.'));
     }
 
@@ -88,6 +93,8 @@ class GeoIpSettingsController extends Controller
 
             return back()->with('error', __('DB-IP ASN download failed: :message', ['message' => $e->getMessage()]));
         }
+
+        Audit::action('settings.asn-database-downloaded');
 
         return back()->with('success', __('DB-IP ASN database updated successfully.'));
     }

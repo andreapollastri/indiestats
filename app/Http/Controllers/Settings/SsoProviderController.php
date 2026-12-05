@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Audit\Audit;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
@@ -12,7 +13,6 @@ use App\Sso\SsoException;
 use App\Sso\SsoPresets;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -73,8 +73,6 @@ class SsoProviderController extends Controller
         $provider->slug = $this->uniqueSlug($data['name']);
         $provider->save();
 
-        Log::info('sso.provider-added', ['provider' => $provider->slug, 'by' => $request->user()->id]);
-
         return back()->with('success', __('Provider added. Register its callback address at the provider, then try it.'));
     }
 
@@ -106,8 +104,6 @@ class SsoProviderController extends Controller
         OidcClient::for($provider)->forget();
         SsoIdentity::query()->where('provider', $provider->slug)->delete();
         $provider->delete();
-
-        Log::info('sso.provider-removed', ['provider' => $provider->slug, 'by' => $request->user()->id]);
 
         $this->leaveOnlyModeWithoutProviders();
 
@@ -146,6 +142,8 @@ class SsoProviderController extends Controller
         $settings = AppSetting::instance();
         $settings->sso_only = $enabled;
         $settings->save();
+
+        Audit::action($enabled ? 'sso.only-enabled' : 'sso.only-disabled');
 
         return back()->with('success', __('Settings saved.'));
     }
