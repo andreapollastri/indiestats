@@ -56,6 +56,11 @@ not somebody else’s.
 
  Pick the period, add a filter: every figure, chart and table follows, and every number is set against the period before.
 
+WatchIndieStats, in a minute
+A hand-drawn explainer, then the real panel at work. Pick one, sound on.
+
+What is IndieStats? Which posts people read and where they come from — without cookies, without profiles, on your own server.
+
  01 — Analytics
  One site, nine ways to look at it
 
@@ -178,6 +183,67 @@ instagram 1,423 pageviews · 468 visitors
  Self-updatesNightly, with a backup and a way back
  Backups and retentionOn the scheduler, to any disk
  CipiA server and zero-downtime deploys, in one command
+
+Privacy · GDPR · ownershipMeasure your sites.
+Not your visitors.
+Most analytics follow people from site to site and keep the data somewhere else. IndieStats counts what a report needs, without cookies, on a server you own.
+
+ You own the numbers
+Pageviews, sources, events and goals live in your database. Nothing is sent to an ad network or a data broker.
+ Self-hosted, MIT licence
+ As many sites as you like
+ Excel exports and a REST API
+
+ Privacy by design
+Only what a report needs, kept only as long as you decide.
+ No cookies: a random ID per site and browser
+ No names, no emails, no cross-site profiles
+ Raw data deleted after the retention you set
+ GeoIP lookups run locally
+
+ Secure by default
+Each person sees only what they should, and every change is on the record.
+ Users who see only their sites
+ Passkeys, two factors, single sign-on
+ Tokens with chosen permissions, an audit log
+
+Built forOne analytics,
+four ways to use it
+No per-pageview pricing, no per-site plan: one install measures them all.
+
+ ForDevelopers
+One line of code, then events and goals from anywhere.
+ Custom events with properties
+ REST API with OpenAPI
+ A realistic demo to build against
+
+ ForAgencies
+Every client site in one dashboard, and each client sees only theirs.
+ Users assigned to their sites
+ Excel exports in their language
+ Five interface languages
+
+ ForHosting providers
+Include privacy-friendly analytics with your hosting, on your own servers.
+ Many sites, one installation
+ Allowed domains per site
+ Single sign-on with your accounts
+
+ ForSysadmins & DPOs
+Analytics you can explain to a data protection officer, and run without surprises.
+ What is collected, documented
+ Retention, backups and updates on the scheduler
+ Audit log of sign-ins and changes
+
+Works withPart of a family of tools
+you host yourself
+Deploy it in minutes, sign in with the accounts you already have.
+
+ Cipi
+IndieStats is a Laravel app: Cipi deploys it on a subdomain of your VPS with HTTPS, the queue and the scheduler, and every site you host can be tracked from there.
+Deploying with Cipi Checkin
+Single sign-on with Checkin, the family’s own login portal, among the presets — roles read from a groups claim.
+Single sign-on
 
  Quickstart
  Five steps, a few minutes

@@ -1,0 +1,52 @@
+{
+  "what-is-indiestats": {
+    "title": "What is IndieStats?",
+    "kind": "explainer",
+    "summary": "Which posts people read and where they come from — without cookies, without profiles, on your own server.",
+    "transcript": "Meet IndieStats: know what your visitors read, not who they are. You want to know which posts people read and where they come from; most analytics answer by filling your pages with cookies and following people from site to site for ad networks. IndieStats needs one line of code before </body>: no cookies, a random ID per site and browser, and the data goes to your server only. Every figure sits next to the period before, 2,506 visitors this month, up 23 percent, with pages, sources, campaigns, countries, devices and events. Did the autumn campaign work on phones? Two filters, and every chart, table and export follows. And the real-time view shows who is on the site right now. On your server, without profiles, for every site you run.",
+    "poster": 3.6,
+    "music": {
+      "style": "bright",
+      "seed": 59
+    },
+    "pages": [
+      "/docs/"
+    ],
+    "seconds": 58.4,
+    "thumb": 25.6
+  },
+  "demo-panel": {
+    "title": "Every site, every visit, in real time",
+    "kind": "demo",
+    "label": "Demo · Web panel",
+    "summary": "The real panel in about a minute: every site at a glance, one site in depth, filters, real time and a new site.",
+    "transcript": "The dashboard of every site against the period before; one site with visitors, pageviews, time on page and outbound clicks, day by day and in nine views; the period picker and filters by page, source, campaign, device and country, with every figure following; the real-time view, the latest pageviews and the map; and a new site with its allowed domains and its one line of code.",
+    "poster": 3.0,
+    "music": {
+      "style": "calm",
+      "seed": 61
+    },
+    "pages": [
+      "/docs/statistics/",
+      "/docs/filters/"
+    ],
+    "seconds": 67.1,
+    "thumb": 12
+  },
+  "privacy": {
+    "title": "Measured, not followed",
+    "kind": "explainer",
+    "summary": "What IndieStats keeps and for how long: no cookies, no profiles, nothing sent to a third party, raw data deleted on schedule.",
+    "transcript": "What IndieStats collects, and what it does not. Each visitor gets a random ID per site and browser in localStorage: no cookies, no name, no email, no profile across sites. It keeps only what a report needs, the page, title and query, the source and UTM tags, the browser, system and device, language and time zone, the country if you enable it, time on page and outbound clicks, and deletes raw data every night after the retention you set, while sites and goals stay. Everything stays on your server: nothing is sent to ad networks or data brokers, and GeoIP lookups run locally. Passkeys and two factors, single sign-on, users who see only their sites, tokens with chosen permissions, an audit log, backups and self-updates: secure by default, and open source under the MIT licence.",
+    "poster": 3.3,
+    "music": {
+      "style": "steady",
+      "seed": 67
+    },
+    "pages": [
+      "/docs/what-is-collected/"
+    ],
+    "seconds": 44.8,
+    "thumb": 9
+  }
+}
