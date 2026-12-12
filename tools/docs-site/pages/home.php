@@ -48,6 +48,8 @@ return [
   </div>
 </section>
 
+<?= mk_videos(['Watch', 'IndieStats, <span class="mark">in a minute</span>', 'Hand-drawn explainers and a demo of the real panel. Sound on.'], 'what-is-indiestats', ['demo-panel', 'privacy', 'access']) ?>
+
 <section class="section section-alt">
   <div class="wrap">
     <div class="section-head reveal">
@@ -253,6 +255,24 @@ return [
     </div>
   </div>
 </section>
+
+<?= mk_trust(['Privacy · GDPR · ownership', 'Measure your sites.<br>Not your visitors.', 'Most analytics follow people from site to site and keep the data somewhere else. IndieStats counts what a report needs, without cookies, on a server you own.'], [
+    ['server', 'You own the numbers', 'Pageviews, sources, events and goals live in your database. Nothing is sent to an ad network or a data broker.', ['Self-hosted, MIT licence', 'As many sites as you like', 'Excel exports and a REST API']],
+    ['scale', 'Privacy by design', 'Only what a report needs, kept only as long as you decide.', ['No cookies: a random ID per site and browser', 'No names, no emails, no cross-site profiles', 'Raw data deleted after the retention you set', 'GeoIP lookups run locally']],
+    ['shield', 'Secure by default', 'Each person sees only what they should, and every change is on the record.', ['Users who see only their sites', 'Passkeys, two factors, single sign-on', 'Tokens with chosen permissions, an audit log']],
+], 'privacy') ?>
+
+<?= mk_audiences(['Built for', 'One analytics,<br>four ways to use it', 'No per-pageview pricing, no per-site plan: one install measures them all.'], [
+    ['code', 'Developers', 'One line of code, then events and goals from anywhere.', ['Custom events with properties', 'REST API with OpenAPI', 'A realistic demo to build against']],
+    ['building', 'Agencies', 'Every client site in one dashboard, and each client sees only theirs.', ['Users assigned to their sites', 'Excel exports in their language', 'Five interface languages']],
+    ['cloud', 'Hosting providers', 'Include privacy-friendly analytics with your hosting, on your own servers.', ['Many sites, one installation', 'Allowed domains per site', 'Single sign-on with your accounts']],
+    ['server', 'Sysadmins & DPOs', 'Analytics you can explain to a data protection officer, and run without surprises.', ['What is collected, documented', 'Retention, backups and updates on the scheduler', 'Audit log of sign-ins and changes']],
+]) ?>
+
+<?= mk_family(['Works with', 'Part of a family of tools<br>you host yourself', 'Deploy it in minutes, sign in with the accounts you already have.'], [
+    ['Cipi', '/docs/cipi/', 'IndieStats is a Laravel app: Cipi deploys it on a subdomain of your VPS with HTTPS, the queue and the scheduler, and every site you host can be tracked from there.', 'Deploying with Cipi'],
+    ['Checkin', 'https://github.com/andreapollastri/checkin', 'Single sign-on with Checkin, the family’s own login portal, among the presets — roles read from a groups claim.', 'Single sign-on'],
+]) ?>
 
 <section class="section section-alt" id="quickstart">
   <div class="wrap">
