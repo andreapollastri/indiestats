@@ -32,17 +32,6 @@ docs
 shops
 any page with a script tag
 
-WatchIndieStats, in a minute
-Hand-drawn explainers and a demo of the real panel. Sound on.
-
-What is IndieStats? Privacy-friendly web analytics on your own server: one line of code, no cookies, nine views per site and every site in one dashboard.
-
-Every site, every visitor, in real time The real panel: the dashboard of every site, one site in depth, filters, real time and a new site with its tracking code.
-
-Measured, not followed What IndieStats keeps and for how long: no cookies, no profiles, nothing sent to a third party, raw data deleted on schedule.
-
-One account, every door A second factor for everyone, single sign-on with your organisation’s account, users who see only their sites, an audit log.
-
  Why
  Your visitors are your business,
 not somebody else’s.
@@ -66,6 +55,11 @@ not somebody else’s.
  Answers in two clicks
 
  Pick the period, add a filter: every figure, chart and table follows, and every number is set against the period before.
+
+WatchIndieStats, in a minute
+A hand-drawn explainer, then the real panel at work. Pick one, sound on.
+
+What is IndieStats? Which posts people read and where they come from — without cookies, without profiles, on your own server.
 
  01 — Analytics
  One site, nine ways to look at it
@@ -213,8 +207,6 @@ Each person sees only what they should, and every change is on the record.
  Passkeys, two factors, single sign-on
  Tokens with chosen permissions, an audit log
 
-Measured, not followed What IndieStats keeps and for how long: no cookies, no profiles, nothing sent to a third party, raw data deleted on schedule.
-
 Built forOne analytics,
 four ways to use it
 No per-pageview pricing, no per-site plan: one install measures them all.
@@ -300,8 +292,7 @@ URL: https://indiestats.web.ap.it/docs/
 
 Everything IndieStats does, and where each part is explained.
 
-What is IndieStats? Privacy-friendly web analytics on your own server: one line of code, no cookies, nine views per site and every site in one dashboard.
- Install itClone, set up, sign in: a few minutes on a server with PHP 8.4.
+Install itClone, set up, sign in: a few minutes on a server with PHP 8.4.
  Track a siteIts allowed domains and one line of code on its pages.
  Read the numbersThe dashboard, nine tabs per site, periods, filters, real time.
  IntegrateSingle sign-on for your team, a REST API for your scripts.
@@ -459,7 +450,6 @@ URL: https://indiestats.web.ap.it/docs/what-is-collected/
 
 Every field IndieStats stores, where it comes from, and how long it stays.
 
-Measured, not followed What IndieStats keeps and for how long: no cookies, no profiles, nothing sent to a third party, raw data deleted on schedule.
 DataSourceNotes
 Visitor IDA random UUID in localStoragePer site and browser; no cookies
 Session IDA random UUID in sessionStoragePer tab; stored for analysis, not shown as a filter
@@ -486,7 +476,6 @@ URL: https://indiestats.web.ap.it/docs/statistics/
 
 The dashboard, the nine tabs of a site, periods and real time.
 
-Every site, every visitor, in real time The real panel: the dashboard of every site, one site in depth, filters, real time and a new site with its tracking code.
 The Dashboard shows every site you can see: visitors and pageviews of the period against the period before, who is online right now, a trend for each site, and the latest pageviews across all of them.
 
 A site opens on its Summary: visitors, pageviews, time on page, pages per visitor, outbound clicks and outbound rate, each one against the period before, a chart day by day (hour by hour for a single day), and the top pages and sources.
@@ -595,7 +584,6 @@ URL: https://indiestats.web.ap.it/docs/single-sign-on/
 
 Any OpenID Connect provider: Entra ID, Google, Okta, Keycloak, Authentik and more.
 
-One account, every door A second factor for everyone, single sign-on with your organisation’s account, users who see only their sites, an audit log.
 Settings → Single sign-on (administrators) connects any OpenID Connect provider. Presets fill in the usual values for Microsoft Entra ID, Google, Okta, Keycloak, Authentik, Pocket ID, Zitadel and Checkin; any other provider works from its issuer address.
 
 Add a provider and register its callback address at the provider: https://your-indiestats/auth/sso/{name}/callback.

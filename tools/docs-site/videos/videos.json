@@ -2,8 +2,8 @@
   "what-is-indiestats": {
     "title": "What is IndieStats?",
     "kind": "explainer",
-    "summary": "Privacy-friendly web analytics on your own server: one line of code, no cookies, nine views per site and every site in one dashboard.",
-    "transcript": "Meet IndieStats, privacy-friendly web analytics on your own server. Most analytics fill your site with cookies and follow your visitors from site to site for ad networks. IndieStats needs one line of code: the stats go to your server, with no cookies, a random ID per browser, nothing sent to anyone else, and raw data deleted after the retention you set. Each site has nine views, Summary, Real time, Content, Traffic, Campaigns, Technology, Geography, Visitors and Events, every figure compared with the period before, and twenty-one filters a click away. Measure as many sites as you like in one dashboard, with goals and custom events, Excel exports and a REST API. Know your visitors, not who they are.",
+    "summary": "Which posts people read and where they come from — without cookies, without profiles, on your own server.",
+    "transcript": "Meet IndieStats: know what your visitors read, not who they are. You want to know which posts people read and where they come from; most analytics answer by filling your pages with cookies and following people from site to site for ad networks. IndieStats needs one line of code before </body>: no cookies, a random ID per site and browser, and the data goes to your server only. Every figure sits next to the period before, 2,506 visitors this month, up 23 percent, with pages, sources, campaigns, countries, devices and events. Did the autumn campaign work on phones? Two filters, and every chart, table and export follows. And the real-time view shows who is on the site right now. On your server, without profiles, for every site you run.",
     "poster": 3.6,
     "music": {
       "style": "bright",
@@ -12,23 +12,26 @@
     "pages": [
       "/docs/"
     ],
-    "seconds": 45.8
+    "seconds": 58.4,
+    "thumb": 25.6
   },
   "demo-panel": {
-    "title": "Every site, every visitor, in real time",
+    "title": "Every site, every visit, in real time",
     "kind": "demo",
     "label": "Demo · Web panel",
-    "summary": "The real panel: the dashboard of every site, one site in depth, filters, real time and a new site with its tracking code.",
-    "transcript": "The dashboard with every site, its trend and who is online; a site with visitors, pageviews, time on page and outbound clicks against the period before; filters that apply to every figure; the real-time view; and a new site with its allowed domains and its line of tracking code.",
+    "summary": "The real panel in about a minute: every site at a glance, one site in depth, filters, real time and a new site.",
+    "transcript": "The dashboard of every site against the period before; one site with visitors, pageviews, time on page and outbound clicks, day by day and in nine views; the period picker and filters by page, source, campaign, device and country, with every figure following; the real-time view, the latest pageviews and the map; and a new site with its allowed domains and its one line of code.",
     "poster": 3.0,
     "music": {
       "style": "calm",
       "seed": 61
     },
     "pages": [
-      "/docs/statistics/"
+      "/docs/statistics/",
+      "/docs/filters/"
     ],
-    "seconds": 78.3
+    "seconds": 67.1,
+    "thumb": 12
   },
   "privacy": {
     "title": "Measured, not followed",
@@ -43,21 +46,7 @@
     "pages": [
       "/docs/what-is-collected/"
     ],
-    "seconds": 44.8
-  },
-  "access": {
-    "title": "One account, every door",
-    "kind": "explainer",
-    "summary": "A second factor for everyone, single sign-on with your organisation’s account, users who see only their sites, an audit log.",
-    "transcript": "Sign-in and security in IndieStats. A password, then a second factor of each person's choice: an authenticator app, a passkey or a code by email. Single sign-on with the account of your organisation through Checkin, Entra ID, Google, Okta, Keycloak or any OpenID Connect provider, with PKCE and verified ID tokens, roles from the provider and accounts created at the first sign-in. Administrators, and users who see only the sites assigned to them, and an audit log of who did what, from where and when, kept as long as the GDPR asks and then deleted.",
-    "poster": 3.3,
-    "music": {
-      "style": "airy",
-      "seed": 37
-    },
-    "pages": [
-      "/docs/single-sign-on/"
-    ],
-    "seconds": 36.2
+    "seconds": 44.8,
+    "thumb": 9
   }
 }
