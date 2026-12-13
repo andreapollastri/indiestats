@@ -2,6 +2,17 @@
 
 Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
 
+## 2.2.0 — 2026-12-13
+
+**MCP server** for AI clients: the statistics of your sites over the Model Context Protocol, with the tokens of the REST API.
+
+### Added
+
+- **MCP server** at `/mcp` (every site the token's owner can open) and `/mcp/sites/{site}` (one site, by its public key, to put straight in the repository of its website).
+- On the page of a site, the **AI clients (MCP)** button shows its address, makes a token limited to that site and writes the configuration for Claude Code, Cursor and VS Code.
+- Tools: `list-sites`, `site-summary`, `site-breakdown`, `site-realtime`, `site-events`, `tracking-setup`, `create-goal` (the only one that writes, and only with `sites:write`). Two prompts, `traffic-report` and `setup-tracking`.
+- A token never sees more than its owner can: totals, never visitor identifiers; only the sites it opens; reading by default. `MCP_ENABLED=false` switches the server off.
+
 ## 2.1.0 — 2026-12-05
 
 Passkeys as a second factor, an audit log, roles from the provider in `.env`, and the sign-in page every product of the family shares. One new migration.
