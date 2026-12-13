@@ -45,8 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // The API answers in JSON whatever the client asked for.
-        $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*') || $request->expectsJson());
+        // The API and the MCP server answer in JSON whatever the client asked for.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*', 'mcp', 'mcp/*') || $request->expectsJson());
     })
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('analytics:prune')->dailyAt('02:00');

@@ -82,6 +82,11 @@ class SiteController extends Controller
             'period' => ['from' => $bounds['from']->toDateString(), 'to' => $bounds['to']->toDateString()],
             'filters' => (object) $filters->toQueryArray(),
             'tab' => $this->tab($request),
+            // The MCP server bound to this site, for AI clients; the token just made for it is shown once.
+            'mcp' => config('api.mcp.enabled', true) ? [
+                'endpoint' => route('mcp.site', $site->public_key),
+                'new_token' => $request->session()->get('newToken'),
+            ] : null,
             // Only the Summary tab shows these: switching tabs reloads the tab alone.
             'summary' => fn () => $summary->summary($site->id, $bounds['from'], $bounds['to'], $filters, $bounds['range']),
         ]);

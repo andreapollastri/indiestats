@@ -16,4 +16,20 @@ return [
 
     'max_per_page' => 100,
 
+    /*
+    |--------------------------------------------------------------------------
+    | MCP server
+    |--------------------------------------------------------------------------
+    |
+    | For AI clients, with the same personal access tokens and the same limit
+    | of requests as the REST API: /mcp answers every site the owner of the
+    | token reaches, /mcp/sites/{key} one site. What it serves is aggregated:
+    | no visitor identifiers.
+    |
+    */
+
+    'mcp' => [
+        'enabled' => (bool) env('MCP_ENABLED', true),
+    ],
+
 ];

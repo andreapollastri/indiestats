@@ -1,7 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
-import { Trash2 } from 'lucide-react';
+import { KeyRound, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { CodeBlock } from '@/components/copy-button';
+import { CodeBlock, CopyButton } from '@/components/copy-button';
 import { Confirm } from '@/components/confirm';
 import { Field } from '@/components/field';
 import { Button } from '@/components/ui/button';
@@ -146,6 +146,79 @@ export function SnippetDialog({ open, onOpenChange, site }: { open: boolean; onO
                     <DialogDescription>{t('A small async script, with a pixel for browsers without JavaScript.')}</DialogDescription>
                 </DialogHeader>
                 <SnippetBody snippet={site.embed_code} />
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => onOpenChange(false)}>
+                        {t('Close')}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/**
+ * The MCP server bound to a site: its address, a token that opens this site only, and how to add
+ * both to an AI client.
+ */
+export function McpDialog({ open, onOpenChange, site, mcp }: { open: boolean; onOpenChange: (open: boolean) => void; site: { key: string; name: string }; mcp: { endpoint: string; new_token: string | null } }) {
+    const [creating, setCreating] = useState(false);
+    const token = mcp.new_token ?? '<token>';
+
+    const createToken = () =>
+        router.post(
+            '/settings/api-tokens',
+            { name: `MCP · ${site.name}`, abilities: ['stats:read'], site: site.key, expires_in_days: null },
+            { preserveScroll: true, preserveState: true, onStart: () => setCreating(true), onFinish: () => setCreating(false) },
+        );
+
+    const claude = `claude mcp add --transport http indiestats ${mcp.endpoint} \\\n  --header "Authorization: Bearer ${token}"`;
+    const cursor = JSON.stringify({ mcpServers: { indiestats: { url: mcp.endpoint, headers: { Authorization: `Bearer ${token}` } } } }, null, 2);
+    const vscode = JSON.stringify({ servers: { indiestats: { type: 'http', url: mcp.endpoint, headers: { Authorization: `Bearer ${token}` } } } }, null, 2);
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="sm:max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle>{t('MCP server for :name', { name: site.name })}</DialogTitle>
+                    <DialogDescription>{t('Your AI client reads the statistics of this site and sets up its tracking in the repository of the website, with a token that opens this site only.')}</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4">
+                    {mcp.new_token ? (
+                        <div className="grid gap-2 rounded-lg border border-success/40 bg-success/5 p-4">
+                            <p className="text-sm font-medium">{t('Copy your new token now')}</p>
+                            <p className="text-xs text-muted-foreground">{t('It is shown only this once. Keep it like a password: whoever has it can do what it allows.')}</p>
+                            <div className="flex items-center gap-2">
+                                <code className="min-w-0 flex-1 truncate rounded-md border bg-background px-3 py-2 font-mono text-xs">{mcp.new_token}</code>
+                                <CopyButton text={mcp.new_token} />
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+                            <p className="min-w-0 flex-1 text-sm text-muted-foreground">{t('A token for this site reads its statistics and nothing else: no other site, and nothing about single visitors.')}</p>
+                            <Button type="button" onClick={createToken} disabled={creating}>
+                                {creating ? <Spinner /> : <KeyRound className="size-4" />}
+                                {t('Create a token for this site')}
+                            </Button>
+                        </div>
+                    )}
+                    <Tabs defaultValue="claude" className="gap-3">
+                        <TabsList>
+                            <TabsTrigger value="claude">Claude Code</TabsTrigger>
+                            <TabsTrigger value="cursor">Cursor</TabsTrigger>
+                            <TabsTrigger value="vscode">VS Code</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="claude">
+                            <CodeBlock code={claude} />
+                        </TabsContent>
+                        <TabsContent value="cursor">
+                            <CodeBlock code={cursor} />
+                        </TabsContent>
+                        <TabsContent value="vscode">
+                            <CodeBlock code={vscode} />
+                        </TabsContent>
+                    </Tabs>
+                    <p className="text-xs text-muted-foreground">{t('Add it from the repository of the website, and keep the token out of the repository. Then ask in plain words: how the site did this week, which pages are read the most, or to track a signup.')}</p>
+                </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={() => onOpenChange(false)}>
                         {t('Close')}

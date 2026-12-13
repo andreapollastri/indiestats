@@ -33,6 +33,7 @@ Install: `git clone https://github.com/andreapollastri/indiestats.git && cd indi
 ## Developers
 
 - [REST API](https://indiestats.web.ap.it/docs/rest-api/): Versioned, described with OpenAPI, one token per integration.
+- [MCP server](https://indiestats.web.ap.it/docs/mcp/): Your statistics for an AI client: one address and one token per site, totals and never single visitors.
 - [Public endpoints](https://indiestats.web.ap.it/docs/public-endpoints/): The /collect/* endpoints are exempt from CSRF and answer CORS requests from any origin: the site's allowed domains decide whether data is stored.
 - [Development](https://indiestats.web.ap.it/docs/development/): Terminalphp artisan serve # or Laravel Herd php artisan queue:listen # runs the Excel exports npm run dev # Vite with hot reload Terminalphp artisan test -…
 

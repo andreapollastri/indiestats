@@ -102,6 +102,12 @@
         "path": "/docs/rest-api/"
     },
     {
+        "slug": "mcp",
+        "title": "MCP server",
+        "kicker": "Docs · Developers",
+        "path": "/docs/mcp/"
+    },
+    {
         "slug": "languages-time-zones",
         "title": "Languages and time zones",
         "kicker": "Docs · Run",

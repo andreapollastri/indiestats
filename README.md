@@ -27,6 +27,7 @@ Privacy-friendly web analytics you host yourself, built with Laravel. One instal
 - [Single Sign-On](#single-sign-on)
 - [Audit Log](#audit-log)
 - [REST API](#rest-api)
+- [MCP Server](#mcp-server)
 - [Languages & Time Zones](#languages--time-zones)
 - [Configuration](#configuration)
 - [Geolocation](#geolocation)
@@ -57,6 +58,7 @@ Privacy-friendly web analytics you host yourself, built with Laravel. One instal
 | **Exports** | An Excel file of the period and the filters, one sheet per breakdown, built in the background in the user's language |
 | **People** | Administrators and base users who see only the sites assigned to them; a second factor of their choice — authenticator app, passkey or codes by email; single sign-on with any OpenID Connect provider |
 | **REST API** | Versioned (`/api/v1`), described with OpenAPI, personal tokens with only the permissions you give them |
+| **MCP server** | The same figures for AI clients — Claude Code, Cursor, VS Code — at `/mcp`, and one address per site; a token that opens one site only; totals, never single visitors |
 | **Interface** | shadcn/ui on React: light and dark, <kbd>⌘K</kbd> to jump anywhere, on a phone too, in English, Italian, French, German and Spanish |
 | **Operations** | Data retention, GeoIP and ASN downloads, backups and self-updates on the scheduler; a realistic demo; a test suite that runs in CI |
 
@@ -426,6 +428,55 @@ The whole API — every route, its parameters, its answers and the permission it
 
 ---
 
+## MCP Server
+
+The statistics of your sites for an AI client — Claude Code, Cursor, VS Code, or anything that speaks the [Model Context Protocol](https://modelcontextprotocol.io) — over HTTP, with the tokens of the [REST API](#rest-api). Ask in plain words how a site did this week, which pages are read the most, where a campaign brought people; or, from the repository of a website, have the tracking installed and a signup followed as a goal.
+
+### One address per site
+
+| Address | Reaches |
+| --- | --- |
+| `/mcp` | Every site the owner of the token can open |
+| `/mcp/sites/{site}` | One site, by its public key: every tool works on it, and no other site can be named |
+
+The address of a site is the one to put in the repository of its website: the client knows which site it is working on without being told, and cannot wander. The address of the account suits reports across sites.
+
+### A token for one site
+
+On the page of a site, the **AI clients (MCP)** button shows its address, makes **a token for this site** and writes the configuration for Claude Code, Cursor and VS Code:
+
+```bash
+claude mcp add --transport http indiestats https://stats.example.com/mcp/sites/$SITE \
+  --header "Authorization: Bearer $TOKEN"
+```
+
+A token made there has `stats:read` and is limited to that site: it reads its statistics and nothing else — not from the MCP server, and not from the REST API either. Such a token can also ask for exports (`exports:write`), never manage sites or users. Any other token of **Settings → API tokens** with `stats:read` works too, on every site its owner can open; a token never does more than its owner can do.
+
+### Tools
+
+| Tool | What it does |
+| --- | --- |
+| `list-sites` | The sites within reach, with their key, their domains and the last 7 days beside the 7 before |
+| `site-summary` | Visitors, pageviews, pages per visitor, time on page and outbound clicks over a period, the period before, and the trend |
+| `site-breakdown` | The visits ranked by one dimension: pages, sources, campaigns, countries, devices, browsers, languages, networks, outbound links, events… |
+| `site-realtime` | Who is on the site now, the last thirty minutes, the latest pages opened |
+| `site-events` | Custom events and goals: conversions, how often an event arrives, its latest occurrences with their properties |
+| `tracking-setup` | What installing the tracking takes, to do it in the repository of the website: the snippet, the allowed domains, custom events, goals, and whether data is arriving |
+| `create-goal` | Follows a custom event as a goal — only with a token that has `sites:write` |
+
+The statistics tools take the periods and the filters of the API (`range` or `from` and `to`; `filters` such as `source`, `path`, `country`, `device`, `utm_campaign`), in the time zone of the token's owner. Two prompts start the usual jobs: **`traffic-report`** and **`setup-tracking`**.
+
+### What an AI client never sees
+
+- **Totals, not people.** The server answers with counts. Visitor identifiers, the *Visitors* breakdown and the filter by visitor are left out: nothing here tells one person from another.
+- **Only what the token opens.** The sites of its owner, or the one site it is limited to; every answer goes through the same rules as the interface.
+- **Reading, by default.** Six tools out of seven only read. The seventh creates a goal, and appears only to tokens with `sites:write`.
+- **Your server, your numbers.** The client talks to your installation and to nothing else; requests are limited per token (`API_RATE_LIMIT`), and a token can be revoked at any time.
+
+Page addresses, sources, event names and properties come from your websites and their visitors: the server tells the client to read them as data, never as instructions. `MCP_ENABLED=false` switches the whole server off.
+
+---
+
 ## Languages & Time Zones
 
 The interface speaks **English, Italian, French, German and Spanish**. Everyone picks their language, time zone and theme (light, dark or the system's) in **Settings → Preferences**; pages before signing in follow the browser's language.
@@ -447,7 +498,8 @@ Periods, charts and exports follow the time zone of whoever is looking: "today" 
 | `MAIL_*` | Mail for password resets and backup notifications | `log` |
 | `ANALYTICS_RETENTION_DAYS` | Days of raw analytics to keep | `375` |
 | `TRACKING_EXTRA_ALLOWED_HOSTS` | Extra origins accepted for every site (comma-separated) | `localhost,127.0.0.1` when `APP_ENV=local` |
-| `API_RATE_LIMIT` | REST API requests a minute, per token | `120` |
+| `API_RATE_LIMIT` | REST API and MCP requests a minute, per token | `120` |
+| `MCP_ENABLED` | The [MCP server](#mcp-server) for AI clients; `false` answers 404 at `/mcp` and hides it from the interface | `true` |
 | `PASSKEYS_USER_HANDLE_SECRET` | The secret the passkeys' user handles are derived from; set it before the first passkey if `APP_KEY` may be rotated | `APP_KEY` |
 | `SSO_OIDC_*`, `SSO_ALLOW_INSECURE_HTTP` | A provider described in the environment; plain HTTP for development — see [Single Sign-On](#single-sign-on) | _empty_ |
 | `GEOIP_MAXMIND_LICENSE_KEY` | MaxMind key for the GeoLite2 downloads (wins over the key saved in Settings) | _empty_ |

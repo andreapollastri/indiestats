@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Audit\AccessEventSubscriber;
+use App\Mcp\McpScope;
 use App\Models\SiteExport;
 use App\Models\User;
 use App\Policies\SiteExportPolicy;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(Updater::class, fn (): Updater => new Updater(new UpdateState((string) config('updates.state'))));
+
+        // One per request: who is calling the MCP server, and the site the endpoint is bound to.
+        $this->app->scoped(McpScope::class);
     }
 
     /**

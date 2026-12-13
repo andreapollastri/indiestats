@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Api\TokenAbility;
 use App\Audit\Audit;
 use App\Audit\Audited;
 use App\Enums\UserRole;
@@ -123,6 +124,12 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 
     public function canAccessSite(Site $site): bool
     {
+        $limit = TokenAbility::siteKeys($this->currentAccessToken());
+
+        if ($limit !== null && ! in_array($site->public_key, $limit, true)) {
+            return false;
+        }
+
         if ($this->isAdmin()) {
             return true;
         }
@@ -131,17 +138,20 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
     }
 
     /**
-     * Query for sites visible in the UI (admin: all; base: assigned only).
+     * Query for sites visible in the UI (admin: all; base: assigned only). Through a token
+     * limited to one site, that site only.
      *
      * @return Builder<Site>
      */
     public function accessibleSitesQuery(): Builder
     {
-        if ($this->isAdmin()) {
-            return Site::query();
-        }
+        $query = $this->isAdmin()
+            ? Site::query()
+            : Site::query()->whereHas('assignedUsers', fn ($q) => $q->where('users.id', $this->id));
 
-        return Site::query()->whereHas('assignedUsers', fn ($q) => $q->where('users.id', $this->id));
+        $limit = TokenAbility::siteKeys($this->currentAccessToken());
+
+        return $limit === null ? $query : $query->whereIn('sites.public_key', $limit);
     }
 
     /**
