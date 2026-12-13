@@ -1,4 +1,4 @@
-# IndieStats 2.1.0 — the documentation
+# IndieStats 2.2.0 — the documentation
 
 Source: https://indiestats.web.ap.it/
 
@@ -8,7 +8,7 @@ URL: https://indiestats.web.ap.it/
 
 IndieStats is open-source, self-hosted web analytics built with Laravel: many sites, real time, 21 filters, events and goals, Excel exports, single sign-on and a REST API — no cookies, no third parties.
 
-v2.1.0A new interface, single sign-on and a REST API
+v2.2.0A new interface, single sign-on and a REST API
  Know your visitors.Not who they are.
 
  IndieStats is web analytics you host yourself: every site you run in one place, pageviews and sources, campaigns and countries, events and goals, in real time and over any period. No cookies, no third parties — a Laravel app on your server, open source, yours.
@@ -1099,6 +1099,17 @@ URL: https://indiestats.web.ap.it/docs/changelog/
 Every release, newest first.
 
 Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
+
+2.2.0 — 2026-12-13
+
+MCP server for AI clients: the statistics of your sites over the Model Context Protocol, with the tokens of the REST API.
+
+Added
+
+MCP server at /mcp (every site the token's owner can open) and /mcp/sites/{site} (one site, by its public key, to put straight in the repository of its website).
+On the page of a site, the AI clients (MCP) button shows its address, makes a token limited to that site and writes the configuration for Claude Code, Cursor and VS Code.
+Tools: list-sites, site-summary, site-breakdown, site-realtime, site-events, tracking-setup, create-goal (the only one that writes, and only with sites:write). Two prompts, traffic-report and setup-tracking.
+A token never sees more than its owner can: totals, never visitor identifiers; only the sites it opens; reading by default. MCP_ENABLED=false switches the server off.
 
 2.1.0 — 2026-12-05
 
