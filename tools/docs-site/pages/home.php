@@ -214,6 +214,7 @@ return [
           <li>One token per integration, with only the permissions you give it</li>
           <li>The same periods and filters as the interface, in your time zone</li>
           <li>A rate limit per token, and an expiry if you want one</li>
+          <li>An <a href="/docs/mcp/">MCP server</a> for AI clients: one token per site, totals and never single visitors</li>
         </ul>
         <a class="more" href="/docs/rest-api/">The API <?= icon('arrow') ?></a>
       </div>

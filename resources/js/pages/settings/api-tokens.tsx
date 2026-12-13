@@ -22,6 +22,7 @@ interface Token {
     id: number;
     name: string;
     abilities: string[];
+    site: string | null;
     last_used_at: string | null;
     expires_at: string | null;
     created_at: string | null;
@@ -33,6 +34,7 @@ interface Props {
     newToken: string | null;
     baseUrl: string;
     specUrl: string;
+    mcpUrl: string | null;
 }
 
 const ABILITIES: Record<string, [string, string]> = {
@@ -45,7 +47,7 @@ const ABILITIES: Record<string, [string, string]> = {
 
 const NEVER = 'never';
 
-export default function ApiTokens({ tokens, abilities, newToken, baseUrl, specUrl }: Props) {
+export default function ApiTokens({ tokens, abilities, newToken, baseUrl, specUrl, mcpUrl }: Props) {
     const [creating, setCreating] = useState(false);
     const [revoking, setRevoking] = useState<Token | null>(null);
     const [shown, setShown] = useState<string | null>(newToken);
@@ -128,6 +130,7 @@ export default function ApiTokens({ tokens, abilities, newToken, baseUrl, specUr
                                                     {ability}
                                                 </span>
                                             ))}
+                                            {token.site && <span className="rounded bg-muted px-1.5 py-0.5 text-[11px]">{t('only :site', { site: token.site })}</span>}
                                         </div>
                                         <div className="mt-1 text-xs text-muted-foreground">
                                             {t('Created')} <DateTime value={token.created_at} relative /> · {t('last used')} {token.last_used_at ? <DateTime value={token.last_used_at} relative /> : t('never')} ·{' '}
@@ -168,6 +171,11 @@ export default function ApiTokens({ tokens, abilities, newToken, baseUrl, specUr
                     <p className="text-xs text-muted-foreground">
                         {t('Statistics take range=7d (or from and to) and filters such as filter[source]=google. Days follow your time zone.')}
                     </p>
+                    {mcpUrl && (
+                        <p className="text-xs text-muted-foreground">
+                            {t('AI clients read the same statistics through the MCP server, with the same tokens:')} <code className="font-mono">{mcpUrl}</code>. {t('Each site has an address and a token of its own, on its page.')}
+                        </p>
+                    )}
                 </CardContent>
             </Card>
 

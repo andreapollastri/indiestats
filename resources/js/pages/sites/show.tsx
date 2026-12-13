@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Check, ChevronsUpDown, Code2, Settings2 } from 'lucide-react';
+import { Bot, Check, ChevronsUpDown, Code2, Settings2 } from 'lucide-react';
 import { useState } from 'react';
 import { ExportButton } from '@/components/analytics/export-button';
 import { FiltersBar } from '@/components/analytics/filters-bar';
@@ -8,7 +8,7 @@ import { LiveDot, useRealtime } from '@/components/analytics/realtime';
 import { ContentTab, EventsTab, GeoTab, RealtimeTab, SummaryTab, TechTab, TrafficTab, UtmTab, VisitorTab, type TabProps } from '@/components/analytics/site-tabs';
 import { SiteDot } from '@/components/app-sidebar';
 import { Page } from '@/components/page';
-import { SiteFormDialog, SnippetDialog } from '@/components/site-dialogs';
+import { McpDialog, SiteFormDialog, SnippetDialog } from '@/components/site-dialogs';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -25,6 +25,7 @@ interface Props {
     period: { from: string; to: string };
     filters: Record<string, string>;
     tab: string;
+    mcp: { endpoint: string; new_token: string | null } | null;
     summary?: Summary;
 }
 
@@ -95,8 +96,9 @@ function LiveNow({ siteKey, onClick }: { siteKey: string; onClick: () => void })
     );
 }
 
-export default function SiteShow({ site, range, period, filters, tab, summary }: Props) {
+export default function SiteShow({ site, range, period, filters, tab, mcp, summary }: Props) {
     const [snippetOpen, setSnippetOpen] = useState(false);
+    const [mcpOpen, setMcpOpen] = useState(false);
     const [editOpen, setEditOpen] = useState(false);
     const current: Period = range === 'custom' ? { range, from: period.from, to: period.to } : { range };
     const domains = site.allowed_domains.split(',').map((domain) => domain.trim()).filter(Boolean);
@@ -142,6 +144,11 @@ export default function SiteShow({ site, range, period, filters, tab, summary }:
                     <Button variant="outline" size="icon" onClick={() => setSnippetOpen(true)} aria-label={t('Tracking code')} title={t('Tracking code')}>
                         <Code2 className="size-4" />
                     </Button>
+                    {mcp && (
+                        <Button variant="outline" size="icon" onClick={() => setMcpOpen(true)} aria-label={t('AI clients (MCP)')} title={t('AI clients (MCP)')}>
+                            <Bot className="size-4" />
+                        </Button>
+                    )}
                     {site.can_manage && (
                         <Button variant="outline" size="icon" onClick={() => setEditOpen(true)} aria-label={t('Site settings')} title={t('Site settings')}>
                             <Settings2 className="size-4" />
@@ -195,6 +202,7 @@ export default function SiteShow({ site, range, period, filters, tab, summary }:
             </div>
 
             <SnippetDialog open={snippetOpen} onOpenChange={setSnippetOpen} site={site} />
+            {mcp && <McpDialog open={mcpOpen} onOpenChange={setMcpOpen} site={site} mcp={mcp} />}
             {site.can_manage && <SiteFormDialog open={editOpen} onOpenChange={setEditOpen} site={site} />}
         </Page>
     );
