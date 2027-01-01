@@ -68,7 +68,7 @@ Privacy-friendly web analytics you host yourself, built with Laravel. One instal
 
 ## Requirements
 
-- PHP 8.4 or newer with the usual Laravel extensions (`openssl`, `pdo`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, `zip`, `gd`)
+- PHP 8.6 (8.4 or newer) with the usual Laravel extensions (`openssl`, `pdo`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, `zip`, `gd`)
 - Composer 2
 - Node.js 22 or newer and npm — only to build the interface; the built files are part of every release
 - SQLite (the default), MySQL/MariaDB or PostgreSQL
@@ -644,7 +644,7 @@ The installed release is in the `VERSION` file (`config('app.version')`). Coming
 # On the server, once
 wget -O - https://cipi.sh/setup.sh | bash
 
-# The app: domain, Git repository, branch and PHP version (8.4 or newer)
+# The app: domain, Git repository, branch and PHP version (8.6; 8.4 or newer)
 cipi app create
 
 # Deploy and turn HTTPS on
@@ -697,7 +697,7 @@ npm test                     # the unit tests of the interface (Vitest)
 composer run lint            # format with Laravel Pint
 ```
 
-GitHub Actions runs Pint and the test suite on PHP 8.4 and 8.5, and checks, tests and builds the interface, for every push to `main` and every pull request.
+GitHub Actions runs Pint and the test suite on PHP 8.4, 8.5 and 8.6, and checks, tests and builds the interface, for every push to `main` and every pull request.
 
 The interface is React with Inertia in `resources/js` (pages in `pages/`, shadcn/ui components in `components/ui/`); the application talks to it through Inertia props, never through a separate API.
 
@@ -740,7 +740,7 @@ The interface is React with Inertia in `resources/js` (pages in `pages/`, shadcn
 
 ## Tech Stack
 
-- **Backend:** Laravel 13, PHP 8.4+, Laravel Fortify (sign-in, password reset, two-factor authentication, passkeys with laravel/passkeys and WebAuthn), Laravel Sanctum (API tokens), firebase/php-jwt (OpenID Connect)
+- **Backend:** Laravel 13, PHP 8.6 (8.4+), Laravel Fortify (sign-in, password reset, two-factor authentication, passkeys with laravel/passkeys and WebAuthn), Laravel Sanctum (API tokens), firebase/php-jwt (OpenID Connect)
 - **Interface:** Inertia 3, React 19 and TypeScript, shadcn/ui on Radix and Tailwind CSS 4, Recharts, jsVectorMap, built with Vite
 - **Data:** SQLite, MySQL/MariaDB or PostgreSQL; the database queue by default
 - **Lookups:** MaxMind GeoLite2-Country and DB-IP ASN Lite (both optional)

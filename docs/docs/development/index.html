@@ -80,7 +80,7 @@
 <span class="k">npm</span> run types                <span class="c"># TypeScript</span>
 <span class="k">npm</span> test                     <span class="c"># the unit tests of the interface (Vitest)</span>
 <span class="k">composer</span> run lint            <span class="c"># format with Laravel Pint</span></code></pre></div>
-<p>GitHub Actions runs Pint and the test suite on PHP 8.4 and 8.5, and checks, tests and builds the interface, for every push to <code>main</code> and every pull request.</p>
+<p>GitHub Actions runs Pint and the test suite on PHP 8.4, 8.5 and 8.6, and checks, tests and builds the interface, for every push to <code>main</code> and every pull request.</p>
 <p>The interface is React with Inertia in <code>resources/js</code> (pages in <code>pages/</code>, shadcn/ui components in <code>components/ui/</code>); the application talks to it through Inertia props, never through a separate API.</p>
 <p><strong>Translations.</strong> Every text is written in English and is its own key: <code>__(&#039;Site added.&#039;)</code> in PHP, <code>t(&#039;Add site&#039;)</code> in React. The translations live in <code>lang/extensions/{locale}.json</code> (the framework&#039;s in <code>lang/{locale}.json</code> and <code>lang/{locale}/*.php</code>). <code>TranslationCoverageTest</code> reads the PHP and the React code and fails when a text is missing in one of the five languages, or when the catalog keeps a text nothing uses.</p>
 <p><strong>The docs site</strong> (<a href="/">indiestats.web.ap.it</a>) is built from this README by <code>tools/docs-site</code>: see its <a href="https://github.com/andreapollastri/indiestats/blob/main/tools/docs-site/README.md">README</a> for the screenshots, the recording and the build.</p>    </article>

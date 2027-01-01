@@ -268,7 +268,7 @@ Yes. IndieStats is open source under the MIT license. Install it on as many serv
 Does it use cookies?
 No. Each browser keeps a random ID in localStorage, one per site, and a random ID per tab in sessionStorage — nothing that names a person, and nothing shared with anyone else. IP addresses are kept only to find the country and the network, and are deleted with the pageviews. Every field is documented; what your privacy notice says is still yours to get right.
 What do I need to run it?
-A server with PHP 8.4 and Composer, a database Laravel supports (SQLite is fine to start; MySQL, MariaDB or PostgreSQL for busy sites), a queue worker for the exports and a cron entry for the scheduler. Node is needed only to change the interface: the built files are part of every release. Cipi sets a server up with one command.
+A server with PHP 8.6 (8.4 or newer) and Composer, a database Laravel supports (SQLite is fine to start; MySQL, MariaDB or PostgreSQL for busy sites), a queue worker for the exports and a cron entry for the scheduler. Node is needed only to change the interface: the built files are part of every release. Cipi sets a server up with one command.
 Which sites can I measure?
 Any page that can load a script: static sites, WordPress, Laravel and other frameworks, single-page apps, documentation, shops. Each site lists the domains allowed to send data, so nobody else can fill your statistics.
 I run version 1. What happens to my data?
@@ -294,7 +294,7 @@ URL: https://indiestats.web.ap.it/docs/
 
 Everything IndieStats does, and where each part is explained.
 
-Install itClone, set up, sign in: a few minutes on a server with PHP 8.4.
+Install itClone, set up, sign in: a few minutes on a server with PHP 8.6 (8.4 or newer).
  Track a siteIts allowed domains and one line of code on its pages.
  Read the numbersThe dashboard, nine tabs per site, periods, filters, real time.
  IntegrateSingle sign-on for your team, a REST API for your scripts.
@@ -321,9 +321,9 @@ OperationsData retention, GeoIP and ASN downloads, backups and self-updates on t
 
 URL: https://indiestats.web.ap.it/docs/requirements/
 
-PHP 8.4 or newer with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)Composer 2Node.js 22 or newer an…
+PHP 8.6 (8.4 or newer) with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)Composer 2Node.js 22 or ne…
 
-PHP 8.4 or newer with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)
+PHP 8.6 (8.4 or newer) with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)
 Composer 2
 Node.js 22 or newer and npm — only to build the interface; the built files are part of every release
 SQLite (the default), MySQL/MariaDB or PostgreSQL
@@ -920,7 +920,7 @@ Terminal
 # On the server, once
 wget -O - https://cipi.sh/setup.sh | bash
 
-# The app: domain, Git repository, branch and PHP version (8.4 or newer)
+# The app: domain, Git repository, branch and PHP version (8.6; 8.4 or newer)
 cipi app create
 
 # Deploy and turn HTTPS on
@@ -976,7 +976,7 @@ npm run types # TypeScript
 npm test # the unit tests of the interface (Vitest)
 composer run lint # format with Laravel Pint
 
-GitHub Actions runs Pint and the test suite on PHP 8.4 and 8.5, and checks, tests and builds the interface, for every push to main and every pull request.
+GitHub Actions runs Pint and the test suite on PHP 8.4, 8.5 and 8.6, and checks, tests and builds the interface, for every push to main and every pull request.
 
 The interface is React with Inertia in resources/js (pages in pages/, shadcn/ui components in components/ui/); the application talks to it through Inertia props, never through a separate API.
 
@@ -1109,6 +1109,10 @@ Security
 Laravel 13.50, Fortify 1.45, Guzzle 7.19, league/commonmark 2.13, Carbon 3.17, nette/utils 4.1.7, egulias/email-validator 4.0.7 and the Symfony components on their latest patch.
 What reads passkeys: spomky-labs/cbor-php 3.5.2 and spomky-labs/pki-framework 1.7.
 composer audit finds nothing any more. Nothing changes in how IndieStats works, and there is nothing to do but update.
+
+PHP 8.6
+
+IndieStats runs on PHP 8.6, the one the documentation now suggests. 8.4 or newer still works, so an update never stops on the PHP you have. The tests run on 8.4, 8.5 and 8.6.
 
 2.2.0 — 2026-12-13
 

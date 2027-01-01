@@ -12,6 +12,10 @@ Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
 - What reads passkeys: `spomky-labs/cbor-php` 3.5.2 and `spomky-labs/pki-framework` 1.7.
 - `composer audit` finds nothing any more. Nothing changes in how IndieStats works, and there is nothing to do but update.
 
+### PHP 8.6
+
+- IndieStats runs on PHP 8.6, the one the documentation now suggests. 8.4 or newer still works, so an update never stops on the PHP you have. The tests run on 8.4, 8.5 and 8.6.
+
 ## 2.2.0 — 2026-12-13
 
 **MCP server** for AI clients: the statistics of your sites over the Model Context Protocol, with the tokens of the REST API.

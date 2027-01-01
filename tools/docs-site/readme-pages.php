@@ -245,7 +245,7 @@ foreach ($sources as $key => $markdown) {
         'body' => static function () use ($html, $path): void {
             if ($path === '/docs/') {
                 echo cards([
-                    ['/docs/installation/', 'Install it', 'Clone, set up, sign in: a few minutes on a server with PHP 8.4.', 'terminal'],
+                    ['/docs/installation/', 'Install it', 'Clone, set up, sign in: a few minutes on a server with PHP 8.6 (8.4 or newer).', 'terminal'],
                     ['/docs/tracking/', 'Track a site', 'Its allowed domains and one line of code on its pages.', 'code'],
                     ['/docs/statistics/', 'Read the numbers', 'The dashboard, nine tabs per site, periods, filters, real time.', 'activity'],
                     ['/docs/rest-api/', 'Integrate', 'Single sign-on for your team, a REST API for your scripts.', 'key'],

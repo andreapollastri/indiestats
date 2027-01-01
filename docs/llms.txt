@@ -2,12 +2,12 @@
 
 > IndieStats is open-source (MIT), self-hosted, privacy-friendly web analytics built with Laravel (andreapollastri/indiestats): many sites in one installation; pageviews, sources, campaigns, countries, networks, devices, custom events and goals; real time; 21 filters; Excel exports; no cookies and no third parties. Administrators and base users, two-factor authentication, single sign-on with any OpenID Connect provider, a REST API described with OpenAPI, self-updates. The interface speaks five languages.
 
-Install: `git clone https://github.com/andreapollastri/indiestats.git && cd indiestats && composer run setup` on a server with PHP 8.4 and Composer. The whole documentation as one text file: https://indiestats.web.ap.it/llms-full.txt
+Install: `git clone https://github.com/andreapollastri/indiestats.git && cd indiestats && composer run setup` on a server with PHP 8.6 (8.4 or newer) and Composer. The whole documentation as one text file: https://indiestats.web.ap.it/llms-full.txt
 
 ## Start
 
 - [Overview](https://indiestats.web.ap.it/docs/): Everything IndieStats does, and where each part is explained.
-- [Requirements](https://indiestats.web.ap.it/docs/requirements/): PHP 8.4 or newer with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)Composer 2Node.js 22 or newer an…
+- [Requirements](https://indiestats.web.ap.it/docs/requirements/): PHP 8.6 (8.4 or newer) with the usual Laravel extensions (openssl, pdo, mbstring, tokenizer, xml, ctype, json, fileinfo, zip, gd)Composer 2Node.js 22 or ne…
 - [Installation](https://indiestats.web.ap.it/docs/installation/): From an empty folder to the first sign-in.
 - [Try the demo](https://indiestats.web.ap.it/docs/demo/): Five sites and a year of traffic, to see every screen at work.
 

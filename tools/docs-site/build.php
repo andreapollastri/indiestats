@@ -145,7 +145,7 @@ $llms = "# IndieStats
 > IndieStats is open-source (MIT), self-hosted, privacy-friendly web analytics built with Laravel (andreapollastri/indiestats): many sites in one installation; pageviews, sources, campaigns, countries, networks, devices, custom events and goals; real time; 21 filters; Excel exports; no cookies and no third parties. Administrators and base users, two-factor authentication, single sign-on with any OpenID Connect provider, a REST API described with OpenAPI, self-updates. The interface speaks five languages.
 
 "
-    .'Install: `'.INSTALL.'` on a server with PHP 8.4 and Composer. The whole documentation as one text file: '.SITE.'/llms-full.txt
+    .'Install: `'.INSTALL.'` on a server with PHP 8.6 (8.4 or newer) and Composer. The whole documentation as one text file: '.SITE.'/llms-full.txt
 ';
 foreach (nav_sections() as $section => $paths) {
     $llms .= "

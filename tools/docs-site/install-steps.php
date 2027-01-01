@@ -9,7 +9,7 @@
 return [
     [
         'label' => 'Clone',
-        'text' => 'Get the code, on a server with PHP 8.4 and Composer.',
+        'text' => 'Get the code, on a server with PHP 8.6 (8.4 or newer) and Composer.',
         'title' => 'indiestats — clone',
         'script' => [
             ['c' => 'git clone https://github.com/andreapollastri/indiestats.git && cd indiestats'],
