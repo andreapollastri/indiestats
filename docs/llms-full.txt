@@ -1,4 +1,4 @@
-# IndieStats 2.2.0 — the documentation
+# IndieStats 2.2.1 — the documentation
 
 Source: https://indiestats.web.ap.it/
 
@@ -8,7 +8,7 @@ URL: https://indiestats.web.ap.it/
 
 IndieStats is open-source, self-hosted web analytics built with Laravel: many sites, real time, 21 filters, events and goals, Excel exports, single sign-on and a REST API — no cookies, no third parties.
 
-v2.2.0A new interface, single sign-on and a REST API
+v2.2.1A new interface, single sign-on and a REST API
  Know your visitors.Not who they are.
 
  IndieStats is web analytics you host yourself: every site you run in one place, pageviews and sources, campaigns and countries, events and goals, in real time and over any period. No cookies, no third parties — a Laravel app on your server, open source, yours.
@@ -1099,6 +1099,16 @@ URL: https://indiestats.web.ap.it/docs/changelog/
 Every release, newest first.
 
 Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
+
+2.2.1 — 2027-01-01
+
+Security: the packages IndieStats is built on, without the vulnerabilities published for them. Update as soon as you can.
+
+Security
+
+Laravel 13.50, Fortify 1.45, Guzzle 7.19, league/commonmark 2.13, Carbon 3.17, nette/utils 4.1.7, egulias/email-validator 4.0.7 and the Symfony components on their latest patch.
+What reads passkeys: spomky-labs/cbor-php 3.5.2 and spomky-labs/pki-framework 1.7.
+composer audit finds nothing any more. Nothing changes in how IndieStats works, and there is nothing to do but update.
 
 2.2.0 — 2026-12-13
 

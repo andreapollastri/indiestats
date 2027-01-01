@@ -2,6 +2,16 @@
 
 Notable changes to IndieStats. Dates are in YYYY-MM-DD format.
 
+## 2.2.1 — 2027-01-01
+
+**Security**: the packages IndieStats is built on, without the vulnerabilities published for them. Update as soon as you can.
+
+### Security
+
+- **Laravel 13.50**, Fortify 1.45, Guzzle 7.19, `league/commonmark` 2.13, Carbon 3.17, `nette/utils` 4.1.7, `egulias/email-validator` 4.0.7 and the Symfony components on their latest patch.
+- What reads passkeys: `spomky-labs/cbor-php` 3.5.2 and `spomky-labs/pki-framework` 1.7.
+- `composer audit` finds nothing any more. Nothing changes in how IndieStats works, and there is nothing to do but update.
+
 ## 2.2.0 — 2026-12-13
 
 **MCP server** for AI clients: the statistics of your sites over the Model Context Protocol, with the tokens of the REST API.
